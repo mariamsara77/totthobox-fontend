@@ -107,12 +107,12 @@ export default function TourismClient({
 
   const { data, size, setSize, isValidating, error } =
     useSWRInfinite(getKey, fetcher, {
-      fallbackData: [initialData],
+      fallbackData: initialData ? [initialData] : undefined,
       revalidateFirstPage: false,
       revalidateOnFocus: false,
     });
 
-  const items: Item[] = data ? data.flatMap((p) => p.data || []) : [];
+  const items: Item[] = data?.flatMap((page) => page?.data ?? []) ?? [];
   const hasMore = data?.[data.length - 1]?.meta?.has_more ?? false;
   const total = data?.[0]?.meta?.total ?? 0;
   const isLoading = !data && !error;
@@ -135,7 +135,7 @@ export default function TourismClient({
     setThanaId("");
   };
   return (
-    <div className="max-w-2xl mx-auto space-y-8 px-4 py-6 sm:py-8">
+    <div className="max-w-2xl mx-auto space-y-8 px-3 sm:px-4 py-6 sm:py-8">
       {/* Header */}
       <header className="space-y-2">
         <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2.5 tracking-tight">

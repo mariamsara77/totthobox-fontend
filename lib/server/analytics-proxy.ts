@@ -108,6 +108,8 @@ export function isBotOrIgnored(req: NextRequest, path?: string | null): boolean 
   }
   if (!path) return false;
   return (
+    path === "/api" ||
+    path.startsWith("/api/") ||
     path === "/offline" ||
     path.startsWith("/offline/") ||
     path === "/auth" ||
@@ -188,60 +190,8 @@ export async function proxyPageView(req: NextRequest): Promise<NextResponse> {
       typeof visitor_id === "string" ? visitor_id : null,
     );
     const isDev = process.env.NODE_ENV !== "production";
-    const cachedCapability = getCapability("pageview");
 
-    // Try modern endpoint if capability is modern or unknown
-    if (cachedCapability !== "fallback") {
-      const modernUrl = `${LARAVEL_API}/analytics/pageview`;
-      try {
-        const modernRes = await fetch(modernUrl, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            visitor_id: String(visitor_id || "vis_anonymous"),
-            session_id: String(session_id || "ses_anonymous"),
-            is_first_visit: Boolean(is_first_visit),
-            is_pwa: Boolean(is_pwa),
-            has_installed: Boolean(has_installed),
-            referrer: referrer || "",
-            path: currentPath,
-            url: fullUrl,
-            title: title || "",
-            utm_source: utm_source || null,
-            utm_medium: utm_medium || null,
-            utm_campaign: utm_campaign || null,
-            load_time_ms: Number(load_time_ms) || 0,
-            screen_res: screen_res || "",
-            timezone: timezone || "Asia/Dhaka",
-            device_type: device_type || "desktop",
-            language: language || "bn",
-            timestamp: Number(timestamp) || Date.now(),
-          }),
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        });
-
-        if (modernRes.status === 404 || modernRes.status === 405) {
-          // Backend doesn't support modern route yet -> flag fallback
-          setCapability("pageview", "fallback");
-        } else {
-          // Backend responded (success or non-404) -> mark modern
-          setCapability("pageview", "modern");
-          const modernData = await modernRes.json().catch(() => null);
-          if (isDev) {
-            return NextResponse.json(modernData ?? { status: "ok" }, {
-              status: modernRes.status,
-              headers: { "x-tracking-upstream": modernUrl },
-            });
-          }
-          return NextResponse.json({ status: "ok" }, { status: 200 });
-        }
-      } catch (err) {
-        // Network or timeout on modern route -> try fallback
-        logUpstreamErrorRateLimited("Modern pageview attempt failed", err);
-      }
-    }
-
-    // --- FALLBACK ROUTE: /api/tracking/event ---
+    // --- /api/tracking/event ---
     const fallbackUrl = `${LARAVEL_API}/tracking/event`;
     const fallbackPayload = {
       category: "page",
@@ -334,46 +284,8 @@ export async function proxyHeartbeat(req: NextRequest): Promise<NextResponse> {
       typeof visitor_id === "string" ? visitor_id : null,
     );
     const isDev = process.env.NODE_ENV !== "production";
-    const cachedCapability = getCapability("heartbeat");
 
-    // Try modern endpoint if capability is modern or unknown
-    if (cachedCapability !== "fallback") {
-      const modernUrl = `${LARAVEL_API}/analytics/heartbeat`;
-      try {
-        const modernRes = await fetch(modernUrl, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            visitor_id: String(visitor_id || "vis_anonymous"),
-            session_id: String(session_id || "ses_anonymous"),
-            path: currentPath,
-            url: fullUrl,
-            is_pwa: Boolean(is_pwa),
-            has_installed: Boolean(has_installed),
-            timestamp: Number(timestamp) || Date.now(),
-          }),
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        });
-
-        if (modernRes.status === 404 || modernRes.status === 405) {
-          setCapability("heartbeat", "fallback");
-        } else {
-          setCapability("heartbeat", "modern");
-          const modernData = await modernRes.json().catch(() => null);
-          if (isDev) {
-            return NextResponse.json(modernData ?? { status: "ok" }, {
-              status: modernRes.status,
-              headers: { "x-tracking-upstream": modernUrl },
-            });
-          }
-          return NextResponse.json({ status: "ok" }, { status: 200 });
-        }
-      } catch (err) {
-        logUpstreamErrorRateLimited("Modern heartbeat attempt failed", err);
-      }
-    }
-
-    // --- FALLBACK ROUTE: /api/tracking/event (+ /api/tracking/sync-pwa) ---
+    // --- /api/tracking/event (+ /api/tracking/sync-pwa) ---
     const fallbackUrl = `${LARAVEL_API}/tracking/event`;
     const fallbackPayload = {
       category: "heartbeat",
@@ -440,43 +352,8 @@ export async function proxyHeartbeat(req: NextRequest): Promise<NextResponse> {
 
 export async function proxyStats(): Promise<NextResponse> {
   const isDev = process.env.NODE_ENV !== "production";
-  const cachedCapability = getCapability("stats");
 
-  // Try modern endpoint if capability is modern or unknown
-  if (cachedCapability !== "fallback") {
-    const modernUrl = `${LARAVEL_API}/analytics/stats`;
-    try {
-      const modernRes = await fetch(modernUrl, {
-        headers: { Accept: "application/json" },
-        next: { revalidate: 60 },
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
-
-      if (modernRes.status === 404 || modernRes.status === 405) {
-        setCapability("stats", "fallback");
-      } else {
-        setCapability("stats", "modern");
-        const modernData = await modernRes.json().catch(() => null);
-        const cacheHeaders = {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-        };
-        if (isDev) {
-          return NextResponse.json(modernData ?? { status: "ok" }, {
-            status: modernRes.status,
-            headers: { ...cacheHeaders, "x-tracking-upstream": modernUrl },
-          });
-        }
-        return NextResponse.json(modernData, {
-          status: modernRes.status,
-          headers: cacheHeaders,
-        });
-      }
-    } catch (err) {
-      logUpstreamErrorRateLimited("Modern stats attempt failed", err);
-    }
-  }
-
-  // --- FALLBACK ROUTE: /api/analytics/user-count ---
+  // --- /api/analytics/user-count ---
   const fallbackUrl = `${LARAVEL_API}/analytics/user-count`;
   try {
     const res = await fetch(fallbackUrl, {

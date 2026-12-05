@@ -83,7 +83,7 @@ export default function SavedHistorySheet() {
                   key={fav.id}
                   href={fav.path}
                   onClick={closeSaved}
-                  className="flex min-h-11 items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 active:scale-[0.99] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="flex min-h-11 items-center justify-between rounded-xl border border-[var(--surface-border)] bg-zinc-400/10 px-3.5 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-400/15 active:scale-[0.99] dark:text-zinc-200"
                 >
                   <span className="truncate">{fav.title}</span>
                   {fav.category && (

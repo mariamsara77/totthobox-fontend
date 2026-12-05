@@ -23,6 +23,38 @@ export interface NavCategory {
 
 export const NAVIGATION_REGISTRY: NavCategory[] = [
   {
+    id: "blog",
+    title: "ব্লগ ও কমিউনিটি",
+    shortTitle: "ব্লগ",
+    description: "দরকারি লেখা পড়ুন, প্রশ্ন করুন এবং অভিজ্ঞতা ভাগ করুন",
+    icon: "Newspaper",
+    viewAllHref: "/community",
+    items: [
+      {
+        id: "blog-articles",
+        label: "ব্লগ আর্টিকেল",
+        description: "নির্বাচিত গাইড ও তথ্যবহুল লেখা",
+        href: "/community/article",
+        icon: "BookOpen",
+        category: "blog",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "blog-questions",
+        label: "প্রশ্ন ও উত্তর",
+        description: "কমিউনিটির কাছে প্রশ্ন করুন ও সমাধান খুঁজুন",
+        href: "/community/question",
+        icon: "MessageCircleQuestion",
+        category: "blog",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+    ],
+  },
+  {
     id: "tools",
     title: "প্রয়োজনীয় অনলাইন টুলস",
     shortTitle: "টুলস",
@@ -44,7 +76,7 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
       },
       {
         id: "tool-tax",
-        label: "আয়কর ও ভ্যাট গণক",
+        label: "আয়কর ও ভ্যাট ক্যালকুলেটর",
         description: "এনবিআর ২০২৪-২৫ অর্থবছর অনুযায়ী কর নির্ধারণ",
         href: "/tools/tax-vat-calculator",
         icon: "Calculator",
@@ -68,7 +100,7 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
       },
       {
         id: "tool-percentage",
-        label: "শতকরা নির্ণায়ক",
+        label: "শতকরা ক্যালকুলেটর",
         description: "লাভ-ক্ষতি, ছাড় ও শতাংশের হিসাব",
         href: "/tools/percentage-calculator",
         icon: "Percent",
@@ -101,11 +133,23 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
       },
       {
         id: "tool-word-count",
-        label: "শব্দ ও বর্ণ গণক",
+        label: "শব্দ ও বর্ণ কাউন্টার",
         description: "বাংলা বাক্য ও লেখার বিস্তারিত পরিসংখ্যান",
         href: "/tools/word-and-character-counter",
         icon: "FileText",
         category: "tools",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "tool-ai-checker",
+        label: "AI কনটেন্ট চেকার",
+        description: "লেখা AI দিয়ে তৈরি কি না তা যাচাই করুন",
+        href: "/tools/ai-content-checker",
+        icon: "Sparkles",
+        category: "tools",
+        badge: "নতুন",
         enabled: true,
         indexable: true,
         adsEnabled: true,
@@ -134,10 +178,21 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
       },
       {
         id: "tool-zodiac",
-        label: "রাশিফল নির্দেশক",
+        label: "রাশি জানুন",
         description: "জন্মতারিখ অনুযায়ী রাশি ও তথ্য",
         href: "/tools/zodiac-calculator",
         icon: "Compass",
+        category: "tools",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "tool-pdf-editor",
+        label: "পিডিএফ টুল",
+        description: "পিডিএফ সম্পাদনা ও প্রয়োজনীয় ফাইলের কাজ",
+        href: "/pdf-editor",
+        icon: "FileEdit",
         category: "tools",
         enabled: true,
         indexable: true,
@@ -147,8 +202,8 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
   },
   {
     id: "converter",
-    title: "একক ও পরিমাপ রূপান্তর",
-    shortTitle: "রূপান্তর",
+    title: "একক ও পরিমাপ কনভার্টার",
+    shortTitle: "কনভার্টার",
     description: "ভূমি, মুদ্রা, ওজন ও বিভিন্ন পরিমাপের আন্তর্জাতিক কনভার্টার",
     icon: "Repeat",
     viewAllHref: "/services#converter",
@@ -178,7 +233,7 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
       },
       {
         id: "conv-currency",
-        label: "মুদ্রা রূপান্তর (Forex)",
+        label: "মুদ্রা কনভার্টার (Forex)",
         description: "বাংলাদেশি টাকা ও বৈশ্বিক বৈদেশিক মুদ্রার হার",
         href: "/converter/currency",
         icon: "BadgeDollarSign",
@@ -200,7 +255,7 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
       },
       {
         id: "conv-weight",
-        label: "ওজন ও ভর রূপান্তর",
+        label: "ওজন ও ভর কনভার্টার",
         description: "কেজি, মন, সের, পাউন্ড ও টনের হিসাব",
         href: "/converter/weight",
         icon: "Scale",
@@ -221,8 +276,19 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
         adsEnabled: true,
       },
       {
+        id: "conv-volume",
+        label: "আয়তন পরিমাপ",
+        description: "লিটার, সিএফটি (CFT), সিসি ও গ্যালনের রূপান্তর",
+        href: "/converter/volume",
+        icon: "Boxes",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
         id: "conv-time",
-        label: "সময় রূপান্তর",
+        label: "সময় কনভার্টার",
         description: "ঘণ্টা, মিনিট, সেকেন্ড ও দিনের বিনিময়",
         href: "/converter/time",
         icon: "Clock",
@@ -242,6 +308,126 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
         indexable: true,
         adsEnabled: true,
       },
+      {
+        id: "conv-speed",
+        label: "গতি কনভার্টার",
+        description: "কিলোমিটার, মাইল ও অন্যান্য গতির একক",
+        href: "/converter/speed",
+        icon: "Gauge",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "conv-data",
+        label: "ডেটা কনভার্টার",
+        description: "বিট, বাইট, এমবি ও জিবির হিসাব",
+        href: "/converter/data",
+        icon: "HardDrive",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "conv-energy",
+        label: "শক্তি কনভার্টার",
+        description: "জুল, ক্যালরি ও শক্তির একক",
+        href: "/converter/energy",
+        icon: "Zap",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "conv-document",
+        label: "ডকুমেন্ট কনভার্টার",
+        description: "ডকুমেন্ট ও পিডিএফ ফাইলের প্রয়োজনীয় কাজ",
+        href: "/converter/document",
+        icon: "FileText",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "conv-image",
+        label: "ছবি কনভার্টার",
+        description: "ছবির ফরম্যাট বদলান",
+        href: "/converter/image",
+        icon: "Image",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "conv-media",
+        label: "মিডিয়া কনভার্টার",
+        description: "অডিও ও ভিডিও ফাইলের কাজ",
+        href: "/converter/media",
+        icon: "AudioLines",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "conv-file-data",
+        label: "ফাইল কনভার্টার",
+        description: "ডেটা ও আর্কাইভ ফাইলের কাজ",
+        href: "/converter/file-data",
+        icon: "FolderArchive",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "conv-adarshalipi",
+        label: "আদর্শলিপি",
+        description: "বাংলা লেখা রূপান্তর সহায়তা",
+        href: "/converter/adarshalipi",
+        icon: "Languages",
+        category: "converter",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+    ],
+  },
+  {
+    id: "bangla",
+    title: "ক্যালেন্ডার ও ছুটি",
+    shortTitle: "ক্যালেন্ডার",
+    description: "বাংলা তারিখ ও সরকারি ছুটির নির্ভরযোগ্য তথ্য",
+    icon: "CalendarDays",
+    viewAllHref: "/bangla/calendar",
+    items: [
+      {
+        id: "bd-calendar",
+        label: "বাংলা ক্যালেন্ডার",
+        description: "বাংলা, ইংরেজি তারিখ ও পঞ্জিকা",
+        href: "/bangla/calendar",
+        icon: "Calendar",
+        category: "bangla",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
+      {
+        id: "bd-holiday",
+        label: "সরকারি ছুটি",
+        description: "সরকারি অনুমোদিত ছুটির তালিকা",
+        href: "/bangla/holiday",
+        icon: "CalendarCheck",
+        category: "bangla",
+        enabled: true,
+        indexable: true,
+        adsEnabled: true,
+      },
     ],
   },
   {
@@ -252,29 +438,6 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
     icon: "Landmark",
     viewAllHref: "/services#bangladesh",
     items: [
-      {
-        id: "bd-calendar",
-        label: "বাংলা ক্যালেন্ডার ১৪৩২",
-        description: "বঙ্গাব্দ সাল, ঋতু, তারিখ ও তিথি পঞ্জিকা",
-        href: "/bangla/calendar",
-        icon: "Calendar",
-        category: "bangladesh",
-        badge: "নতুন বছর",
-        enabled: true,
-        indexable: true,
-        adsEnabled: true,
-      },
-      {
-        id: "bd-holiday",
-        label: "সরকারি ছুটির তালিকা",
-        description: "জাতীয় দিবস ও অনুমোদিত ছুটির সরকারি ক্যালেন্ডার",
-        href: "/bangla/holiday",
-        icon: "CheckCircle2",
-        category: "bangladesh",
-        enabled: true,
-        indexable: true,
-        adsEnabled: true,
-      },
       {
         id: "bd-history",
         label: "বাংলাদেশের ইতিহাস",
@@ -505,28 +668,6 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
     viewAllHref: "/services#media",
     items: [
       {
-        id: "media-news-main",
-        label: "সংবাদ বুলেটিন",
-        description: "দৈনিক জাতীয় সংবাদ পর্যালোচনা ও আপডেট",
-        href: "/news",
-        icon: "Newspaper",
-        category: "media",
-        enabled: true,
-        indexable: false, // AdSense syndicated news guard: noindex
-        adsEnabled: false, // No ads on news aggregation
-      },
-      {
-        id: "media-headlines",
-        label: "গুরুত্বপূর্ণ শিরোনাম",
-        description: "সাম্প্রতিক শীর্ষ ঘটনাবলীর সংক্ষেপ",
-        href: "/news/headlines",
-        icon: "Radio",
-        category: "media",
-        enabled: true,
-        indexable: false,
-        adsEnabled: false,
-      },
-      {
         id: "media-livetv",
         label: "লাইভ সম্প্রচার ডিরেক্টরি",
         description: "বিটিভি ও সংসদ টেলিভিশনের অফিশিয়াল সম্প্রচার তথ্য",
@@ -537,27 +678,6 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
         enabled: true,
         indexable: false, // Protected live broadcast directory
         adsEnabled: false, // Strictly no ads on live stream guides
-      },
-    ],
-  },
-  {
-    id: "document-tools",
-    title: "ডকুমেন্ট ও ফাইল টুলস",
-    shortTitle: "পিডিএফ",
-    description: "অনলাইন ডকুমেন্ট প্রসেসিং ও ফাইল রূপান্তর",
-    icon: "FileCode2",
-    viewAllHref: "/services#document-tools",
-    items: [
-      {
-        id: "doc-pdf-editor",
-        label: "পিডিএফ এডিটর",
-        description: "ব্রাউজারেই পিডিএফ ফাইল এডিট ও কম্প্রেশন",
-        href: "/pdf-editor",
-        icon: "FileEdit",
-        category: "document-tools",
-        enabled: true,
-        indexable: true,
-        adsEnabled: true,
       },
     ],
   },
@@ -576,4 +696,35 @@ export function getNavItemByHref(href: string): NavItem | undefined {
 // Get items by category
 export function getNavCategory(categoryId: string): NavCategory | undefined {
   return NAVIGATION_REGISTRY.find((cat) => cat.id === categoryId);
+}
+
+// Derived presentation grouping. Built from the single registry above; it never
+// adds URLs, so every href stays defined once.
+export interface NavGroup {
+  id: string;
+  title: string;
+  categoryIds: string[];
+}
+
+export const NAV_GROUPS: NavGroup[] = [
+  { id: "tools", title: "টুলস", categoryIds: ["tools"] },
+  { id: "converter", title: "কনভার্টার", categoryIds: ["converter"] },
+  { id: "calendar", title: "ক্যালেন্ডার ও ছুটি", categoryIds: ["bangla"] },
+  { id: "blog", title: "ব্লগ ও কমিউনিটি", categoryIds: ["blog"] },
+  { id: "emergency", title: "জরুরি যোগাযোগ", categoryIds: ["emergency"] },
+  {
+    id: "infobank",
+    title: "তথ্যভান্ডার",
+    categoryIds: ["bangladesh", "international", "islam", "signs"],
+  },
+  { id: "other", title: "সংবাদ ও সম্প্রচার", categoryIds: ["media"] },
+];
+
+export function getNavGroups(): { group: NavGroup; categories: NavCategory[] }[] {
+  return NAV_GROUPS.map((group) => ({
+    group,
+    categories: group.categoryIds
+      .map((id) => getNavCategory(id))
+      .filter((cat): cat is NavCategory => Boolean(cat)),
+  }));
 }

@@ -39,11 +39,11 @@ export default function CryptoForexPage() {
         featureList={[
           "বিটকয়েন ও শীর্ষ ক্রিপ্টোর লাইভ মূল্য",
           "ডলার, ইউরো ও রিয়াল সহ আন্তর্জাতিক ফরেক্স রেট",
-          "তাত্ক্ষণিক ক্রিপ্টো-টু-ফিয়াট রূপান্তর ক্যালকুলেটর",
+          "তাত্ক্ষণিক ক্রিপ্টো-টু-ফিয়াট কনভার্টার",
           "২৪ ঘণ্টার মূল্য পরিবর্তন নির্দেশক",
         ]}
       />
-      <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
         <div className="max-w-2xl mx-auto">
           <CryptoForexClient />
         </div>

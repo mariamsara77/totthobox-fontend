@@ -107,7 +107,7 @@ export const adarshalipiConverterGuide: ToolGuideData = {
   ],
   relatedLinks: [
     {
-      title: "সংখ্যা থেকে শব্দ রূপান্তরকারী (Number to Word)",
+      title: "সংখ্যা থেকে শব্দ কনভার্টার (Number to Word)",
       href: "/converter/number-to-word",
       description: "টাকা ও সংখ্যার ইউনিকোড এবং আদর্শলিপি বাংলা বানান রূপান্তর।",
     },

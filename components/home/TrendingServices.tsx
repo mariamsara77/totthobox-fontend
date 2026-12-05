@@ -3,14 +3,12 @@ import Icon from "@/components/ui/Icon";
 import ServiceCard from "@/components/home/ServiceCard";
 
 const TRENDING_ITEM_IDS = [
-  "bd-calendar",
   "conv-land",
   "tool-tax",
-  "conv-number-word",
   "tool-resizer",
   "tool-age",
+  "conv-currency",
   "emg-999",
-  "intl-world-clock",
 ];
 
 const trendingList: NavItem[] = TRENDING_ITEM_IDS.map((id) =>
@@ -35,15 +33,15 @@ export default function TrendingServices() {
             id="trending-heading"
             className="text-lg font-semibold leading-snug text-zinc-900 sm:text-xl dark:text-zinc-100"
           >
-            জনপ্রিয় ও সর্বাধিক ব্যবহৃত সেবা
+            দ্রুত ব্যবহার করুন
           </h2>
           <p className="truncate text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-            প্রতিদিন যেসব সেবা সবচেয়ে বেশি ব্যবহার হয়
+            সবচেয়ে প্রয়োজনীয় কয়েকটি সেবা
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
         {trendingList.map((item) => (
           <ServiceCard key={item.id} item={item} tone="trending" />
         ))}

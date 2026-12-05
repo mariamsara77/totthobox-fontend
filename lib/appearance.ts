@@ -22,6 +22,7 @@ export interface AppearancePreferences {
   fontSize: FontSizePreset;
   reduceMotion: boolean;
   sidebarStyle: SidebarStyle;
+  showBorders: boolean;
 }
 
 export interface AccentOption {
@@ -38,14 +39,19 @@ export const DENSITY_STORAGE_KEY = "totthobox-density";
 export const FONT_SIZE_STORAGE_KEY = "totthobox-font-size";
 export const REDUCE_MOTION_STORAGE_KEY = "totthobox-reduce-motion";
 export const SIDEBAR_STYLE_STORAGE_KEY = "totthobox-sidebar-style";
+export const SHOW_BORDERS_STORAGE_KEY = "totthobox-show-borders";
 
 export const DEFAULT_THEME_MODE: ThemeMode = "light";
-export const DEFAULT_ACCENT: AccentId = "emerald";
+export const DEFAULT_ACCENT: AccentId = "teal";
 export const DEFAULT_RADIUS: RadiusPreset = "medium";
 export const DEFAULT_DENSITY: DensityPreset = "comfortable";
 export const DEFAULT_FONT_SIZE: FontSizePreset = "md";
 export const DEFAULT_REDUCE_MOTION = false;
-export const DEFAULT_SIDEBAR_STYLE: SidebarStyle = "auto";
+export const DEFAULT_SHOW_BORDERS = false;
+// Content pages should prioritise the page a visitor came to from search.
+// The full navigation remains one click away, while first-time visitors get a
+// calmer, wider reading surface by default.
+export const DEFAULT_SIDEBAR_STYLE: SidebarStyle = "expanded";
 
 export const DEFAULT_APPEARANCE: AppearancePreferences = {
   mode: DEFAULT_THEME_MODE,
@@ -55,11 +61,12 @@ export const DEFAULT_APPEARANCE: AppearancePreferences = {
   fontSize: DEFAULT_FONT_SIZE,
   reduceMotion: DEFAULT_REDUCE_MOTION,
   sidebarStyle: DEFAULT_SIDEBAR_STYLE,
+  showBorders: DEFAULT_SHOW_BORDERS,
 };
 
 export const THEME_COLOR_BY_MODE: Record<ResolvedThemeMode, string> = {
   light: "#ffffff",
-  dark: "#141415",
+  dark: "#262626",
 };
 
 export const THEME_MODE_OPTIONS: ReadonlyArray<{
@@ -188,6 +195,12 @@ export function resolveStoredSidebarStyle(raw: string | null): SidebarStyle {
   return isValidSidebarStyle(raw) ? raw : DEFAULT_SIDEBAR_STYLE;
 }
 
+export function resolveStoredShowBorders(raw: string | null): boolean {
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  return DEFAULT_SHOW_BORDERS;
+}
+
 export function resolveEffectiveTheme(mode: ThemeMode): ResolvedThemeMode {
   if (mode === "dark") return "dark";
   if (mode === "light") return "light";
@@ -204,17 +217,27 @@ export function resolveEffectiveTheme(mode: ThemeMode): ResolvedThemeMode {
 export function applyAppearanceToDocument(
   prefs: Pick<
     AppearancePreferences,
-    "mode" | "accent" | "radius" | "density" | "fontSize" | "reduceMotion" | "sidebarStyle"
+    | "mode"
+    | "accent"
+    | "radius"
+    | "density"
+    | "fontSize"
+    | "reduceMotion"
+    | "sidebarStyle"
+    | "showBorders"
   >,
 ): ResolvedThemeMode {
   const resolved = resolveEffectiveTheme(prefs.mode);
   if (typeof document === "undefined") return resolved;
 
   const root = document.documentElement;
-  root.classList.remove("light", "dark", "reduce-motion");
+  root.classList.remove("light", "dark", "reduce-motion", "bordered-mode");
   root.classList.add(resolved);
   if (prefs.reduceMotion) {
     root.classList.add("reduce-motion");
+  }
+  if (prefs.showBorders) {
+    root.classList.add("bordered-mode");
   }
 
   root.setAttribute("data-theme", resolved);
@@ -225,6 +248,7 @@ export function applyAppearanceToDocument(
   root.setAttribute("data-font-size", prefs.fontSize);
   root.setAttribute("data-reduce-motion", String(prefs.reduceMotion));
   root.setAttribute("data-sidebar-style", prefs.sidebarStyle);
+  root.setAttribute("data-show-borders", String(prefs.showBorders));
   root.style.colorScheme = resolved;
 
   const themeColor = THEME_COLOR_BY_MODE[resolved];
@@ -261,12 +285,14 @@ export const APPEARANCE_INIT_SCRIPT = `
     var fs = localStorage.getItem('${FONT_SIZE_STORAGE_KEY}');
     var fontSize = (fs === 'sm' || fs === 'md' || fs === 'lg') ? fs : '${DEFAULT_FONT_SIZE}';
     var rm = localStorage.getItem('${REDUCE_MOTION_STORAGE_KEY}') === 'true';
+    var sb = localStorage.getItem('${SHOW_BORDERS_STORAGE_KEY}') === 'true';
     var ss = localStorage.getItem('${SIDEBAR_STYLE_STORAGE_KEY}');
     var sidebarStyle = (ss === 'expanded' || ss === 'rail' || ss === 'auto') ? ss : '${DEFAULT_SIDEBAR_STYLE}';
     var root = document.documentElement;
-    root.classList.remove('light', 'dark', 'reduce-motion');
+    root.classList.remove('light', 'dark', 'reduce-motion', 'bordered-mode');
     root.classList.add(resolved);
     if (rm) root.classList.add('reduce-motion');
+    if (sb) root.classList.add('bordered-mode');
     root.setAttribute('data-theme', resolved);
     root.setAttribute('data-theme-mode', mode);
     root.setAttribute('data-accent', accent);
@@ -275,8 +301,9 @@ export const APPEARANCE_INIT_SCRIPT = `
     root.setAttribute('data-font-size', fontSize);
     root.setAttribute('data-reduce-motion', String(rm));
     root.setAttribute('data-sidebar-style', sidebarStyle);
+    root.setAttribute('data-show-borders', String(sb));
     root.style.colorScheme = resolved;
-    var colors = { light: '#ffffff', dark: '#141415' };
+    var colors = { light: '#ffffff', dark: '#262626' };
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', colors[resolved]);
   } catch (e) {}

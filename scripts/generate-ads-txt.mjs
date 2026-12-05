@@ -1,6 +1,13 @@
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import nextEnv from "@next/env";
+
+const { loadEnvConfig } = nextEnv;
+
+// This script runs directly with Node (outside the Next.js runtime), so load
+// the same .env* files that Next.js uses before evaluating AdSense settings.
+loadEnvConfig(process.cwd());
 
 const clientId =
   process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() ||

@@ -6,6 +6,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
 import { useAppearance } from "@/context/AppearanceContext";
@@ -14,18 +15,19 @@ type SidebarContextType = {
   isOpen: boolean; // mobile overlay
   setIsOpen: (open: boolean) => void;
   isCollapsed: boolean; // desktop icon-only mode
+  isMounted: boolean;
   setIsCollapsed: (collapsed: boolean) => void;
   toggleCollapsed: () => void;
 };
 
 const SidebarContext = createContext<SidebarContextType | null>(null);
 
-const AUTO_RAIL_BREAKPOINT = 1280;
+const AUTO_RAIL_MEDIA_QUERY = "(max-width: 1279px)";
 
 export const SidebarProvider = ({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [autoCollapsed, setAutoCollapsed] = useState(false);
@@ -33,18 +35,26 @@ export const SidebarProvider = ({
   const { sidebarStyle, setSidebarStyle, mounted } = useAppearance();
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const update = () => {
-      setAutoCollapsed(window.innerWidth < AUTO_RAIL_BREAKPOINT);
-    };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
+
+    const media = window.matchMedia(AUTO_RAIL_MEDIA_QUERY);
+    const sync = () => setAutoCollapsed(media.matches);
+    sync();
+
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    if (isOpen) setIsOpen(false);
+  }
 
   const isCollapsed = !mounted
     ? false
@@ -71,6 +81,7 @@ export const SidebarProvider = ({
         isOpen,
         setIsOpen,
         isCollapsed,
+        isMounted: mounted,
         setIsCollapsed,
         toggleCollapsed,
       }}
@@ -80,7 +91,7 @@ export const SidebarProvider = ({
   );
 };
 
-export const useSidebar = () => {
+export const useSidebar = (): SidebarContextType => {
   const ctx = useContext(SidebarContext);
   if (!ctx) throw new Error("useSidebar must be used within SidebarProvider");
   return ctx;

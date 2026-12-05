@@ -1,6 +1,12 @@
 import type { MetadataRoute } from "next";
 import { getAllCountries } from "@/lib/countries";
+import {
+  isCommunityPostIndexable,
+  isCommunityPostPublished,
+  normalizePostDetailResponse,
+} from "@/lib/community";
 import { extractRecordText, isThinContent } from "@/lib/seo/word-count";
+import type { CommunityPost } from "@/types/community";
 
 const SITE_URL = "https://totthobox.com";
 const API_BASE =
@@ -14,9 +20,13 @@ const publicRoutes = [
   "/about-us",
   "/authors",
   "/editorial-policy",
+  "/corrections-policy",
   "/cookie-policy",
   "/copyright-policy",
   "/contact-us",
+  "/community",
+  "/community/question",
+  "/community/article",
   "/services",
   "/privacy-policy",
   "/terms-of-service",
@@ -67,6 +77,7 @@ const publicRoutes = [
   "/signs/trafik-sain",
   "/signs/agun",
   "/contact/police",
+  "/live-tv",
 ];
 
 function hasIndexableContent(item: unknown): boolean {
@@ -113,6 +124,43 @@ function hasMorePages(json: unknown): boolean {
   return false;
 }
 
+function parseRecordDate(item: Record<string, unknown>): Date | undefined {
+  const rawDate =
+    typeof item.updated_at === "string"
+      ? item.updated_at
+      : typeof item.published_at === "string"
+        ? item.published_at
+        : typeof item.created_at === "string"
+          ? item.created_at
+          : null;
+
+  if (!rawDate) return undefined;
+  const parsed = new Date(rawDate);
+  return isNaN(parsed.getTime()) ? undefined : parsed;
+}
+
+async function fetchJsonWithTimeout(
+  url: string,
+  revalidateSeconds: number,
+  timeoutMs: number,
+): Promise<unknown | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      next: { revalidate: revalidateSeconds },
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 type SitemapSlugEntry = {
   slug: string;
   updatedAt?: Date;
@@ -138,57 +186,99 @@ async function fetchSlugs(
   const perPage = 50;
 
   for (let page = 1; page <= maxPages; page += 1) {
-    try {
-      const separator = endpoint.includes("?") ? "&" : "?";
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const separator = endpoint.includes("?") ? "&" : "?";
+    const json = await fetchJsonWithTimeout(
+      `${API_BASE}${endpoint}${separator}per_page=${perPage}&page=${page}`,
+      revalidateSeconds,
+      timeoutMs,
+    );
+    if (!json) break;
 
-      let response: Response;
-      try {
-        response = await fetch(
-          `${API_BASE}${endpoint}${separator}per_page=${perPage}&page=${page}`,
-          { next: { revalidate: revalidateSeconds }, signal: controller.signal },
-        );
-      } finally {
-        clearTimeout(timer);
+    const source = extractItems(json);
+
+    for (const item of source) {
+      if (!isRecord(item)) continue;
+
+      const slug = typeof item.slug === "string" ? item.slug.trim() : "";
+      if (!slug || (includeItem && !includeItem(item))) continue;
+
+      if (!seen.has(slug)) {
+        seen.add(slug);
+        entries.push({ slug, updatedAt: parseRecordDate(item) });
       }
+    }
 
-      if (!response.ok) break;
+    if (source.length === 0 || !hasMorePages(json)) break;
+  }
 
-      const json = await response.json();
-      const source = extractItems(json);
+  return entries;
+}
 
-      for (const item of source) {
-        if (!isRecord(item)) continue;
+/**
+ * Community list endpoint omits full `body` (returns truncated `excerpt`),
+ * so verify each published post against its full body/answers before emitting.
+ */
+async function fetchIndexableCommunityPosts(
+  revalidateSeconds = 86400,
+  maxPages = 20,
+  timeoutMs = 8000,
+): Promise<SitemapSlugEntry[]> {
+  const candidates: Array<{ item: Record<string, unknown>; slug: string }> = [];
+  const seen = new Set<string>();
+  const perPage = 50;
 
-        const slug = typeof item.slug === "string" ? item.slug.trim() : "";
-        if (!slug || (includeItem && !includeItem(item))) continue;
+  for (let page = 1; page <= maxPages; page += 1) {
+    const json = await fetchJsonWithTimeout(
+      `${API_BASE}/api/community/posts?per_page=${perPage}&page=${page}`,
+      revalidateSeconds,
+      timeoutMs,
+    );
+    if (!json) break;
 
-        if (!seen.has(slug)) {
-          seen.add(slug);
+    const source = extractItems(json);
+    for (const item of source) {
+      if (!isRecord(item) || !isCommunityPostPublished(item)) continue;
+      const slug = typeof item.slug === "string" ? item.slug.trim() : "";
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      candidates.push({ item, slug });
+    }
 
-          const rawDate =
-            typeof item.updated_at === "string"
-              ? item.updated_at
-              : typeof item.created_at === "string"
-                ? item.created_at
-                : null;
+    if (source.length === 0 || !hasMorePages(json)) break;
+  }
 
-          let updatedAt: Date | undefined;
-          if (rawDate) {
-            const parsed = new Date(rawDate);
-            if (!isNaN(parsed.getTime())) {
-              updatedAt = parsed;
-            }
-          }
+  const entries: SitemapSlugEntry[] = [];
+  const BATCH_SIZE = 5;
 
-          entries.push({ slug, updatedAt });
+  for (let i = 0; i < candidates.length; i += BATCH_SIZE) {
+    const batch = candidates.slice(i, i + BATCH_SIZE);
+    const resolved = await Promise.all(
+      batch.map(async ({ item, slug }) => {
+        if (typeof item.body === "string" && item.body.trim().length > 0) {
+          const post = item as unknown as CommunityPost;
+          if (!isCommunityPostIndexable(post)) return null;
+          return { slug, updatedAt: parseRecordDate(item) };
         }
-      }
 
-      if (source.length === 0 || !hasMorePages(json)) break;
-    } catch {
-      break;
+        const detailJson = await fetchJsonWithTimeout(
+          `${API_BASE}/api/community/posts/${encodeURIComponent(slug)}`,
+          revalidateSeconds,
+          5000,
+        );
+        const detail = normalizePostDetailResponse(detailJson);
+        if (!detail || !isCommunityPostIndexable(detail)) return null;
+
+        return {
+          slug: detail.slug || slug,
+          updatedAt:
+            parseRecordDate(detail as unknown as Record<string, unknown>) ??
+            parseRecordDate(item),
+        };
+      }),
+    );
+
+    for (const entry of resolved) {
+      if (entry) entries.push(entry);
     }
   }
 
@@ -212,6 +302,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     islamBasic,
     islamDowa,
     people,
+    communityPosts,
   ] = await Promise.all([
     getAllCountries(),
     fetchSlugs("/api/holidays", { includeItem: hasIndexableContent }),
@@ -222,6 +313,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchSlugs("/api/islam/basic", { includeItem: hasIndexableContent }),
     fetchSlugs("/api/islam/dowan", { includeItem: hasIndexableContent }),
     fetchSlugs("/api/people", { includeItem: hasIndexableContent }),
+    fetchIndexableCommunityPosts(),
   ]);
 
   const dynamicEntries: MetadataRoute.Sitemap = [
@@ -277,6 +369,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: item.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.5,
+    })),
+    ...communityPosts.map((item) => ({
+      url: `${SITE_URL}/community/${encodeURIComponent(item.slug)}`,
+      lastModified: item.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
     })),
   ];
 

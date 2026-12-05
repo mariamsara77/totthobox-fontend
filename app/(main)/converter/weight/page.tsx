@@ -7,11 +7,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/weight" },
-  title: "অনলাইন ওজন রূপান্তরকারী - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
+  title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
   description:
     "সহজেই কেজি (kg), গ্রাম (g), পাউন্ড (lb), আউন্স এবং মেট্রিক টন কনভার্ট করুন। Totthobox-এর নিখুঁত Weight Converter ও ভর রূপান্তর নির্দেশিকা।",
   openGraph: {
-    title: "অনলাইন ওজন রূপান্তরকারী - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
+    title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
     description:
       "সহজেই কেজি (kg), গ্রাম (g), পাউন্ড (lb), আউন্স এবং মেট্রিক টন কনভার্ট করুন। Totthobox-এর নিখুঁত Weight Converter ও ভর রূপান্তর নির্দেশিকা।",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন ওজন রূপান্তরকারী - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
+    title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
     description: "সহজেই কেজি (kg), গ্রাম (g), পাউন্ড (lb), আউন্স এবং মেট্রিক টন কনভার্ট করুন। Totthobox-এর নিখুঁত Weight Converter।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function WeightConverterPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-12">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
       <div className="max-w-2xl mx-auto">
         <WeightConverter />
       </div>

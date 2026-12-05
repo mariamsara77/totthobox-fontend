@@ -427,21 +427,19 @@ export default function CallingCodesClient() {
       </header>
 
       {/* Interactive Phone Number Formatter */}
-      <section className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-gradient-to- from-zinc-50/80 to-white dark:from-zinc-900/80 dark:to-zinc-950/80 p-4 sm:p-6 shadow-sm space-y-4">
+      <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-400/10">
             <Phone className="w-4 h-4" />
           </div>
-          <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-            আন্তর্জাতিক নম্বর ফরমেট টেস্টার
-          </h2>
+          <h2 className="text-sm font-bold">আন্তর্জাতিক নম্বর ফরমেট টেস্টার</h2>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <select
             value={selectedDialCode}
             onChange={(e) => setSelectedDialCode(e.target.value)}
-            className="w-full sm:w-64 min-h-12 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-sm font-medium outline-none transition focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 text-zinc-900 dark:text-zinc-100"
+            className="w-full sm:w-64 min-h-12 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-400/10 px-3.5 py-2.5 text-sm font-medium outline-none transition focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 text-zinc-900 dark:text-zinc-100"
           >
             {COUNTRY_DIALING_DATA.map((c) => (
               <option key={c.iso2} value={c.dialCode}>
@@ -455,12 +453,12 @@ export default function CallingCodesClient() {
             value={testNumber}
             onChange={(e) => setTestNumber(e.target.value)}
             placeholder="স্থানীয় নম্বর লিখুন (যেমন: 1712345678)"
-            className="flex-1 min-h-12 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 text-zinc-900 dark:text-zinc-100"
+            className="flex-1 min-h-12 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-400/10 px-4 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 text-zinc-900 dark:text-zinc-100"
           />
         </div>
 
         {formattedPreview && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-400/10 border border-zinc-200/80 dark:border-zinc-700/80">
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 min-w-0">
               <span className="text-xs text-zinc-500 font-medium shrink-0">
                 E.164 ফরম্যাট:
@@ -506,7 +504,7 @@ export default function CallingCodesClient() {
       </section>
 
       {/* Sticky Search + Filters */}
-      <div className="sticky top-0 z-20 -mx-1 px-1 py-2 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-zinc-200/60 dark:border-zinc-800/60">
+      <div className="sticky top-0 z-20 -mx-1 backdrop-blur-xl p-2 rounded-xl">
         <div className="space-y-3">
           {/* Search */}
           <div className="relative">
@@ -516,7 +514,7 @@ export default function CallingCodesClient() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="দেশের নাম, ইংরেজি নাম, কোড বা রাজধানী দিয়ে সার্চ করুন..."
-              className="w-full min-h-12 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-11 pr-4 py-3 text-sm outline-none transition focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 text-zinc-900 dark:text-zinc-100 shadow-sm"
+              className="w-full min-h-12 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-400/10 pl-11 pr-4 py-3 text-sm outline-none transition focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 text-zinc-900 dark:text-zinc-100"
             />
           </div>
 
@@ -531,7 +529,7 @@ export default function CallingCodesClient() {
                   onClick={() => setSelectedRegion(region)}
                   className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition ${
                     selectedRegion === region
-                      ? "bg-emerald-600 text-white shadow-sm"
+                      ? "bg-emerald-600 text-white"
                       : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
                   }`}
                 >
@@ -545,7 +543,7 @@ export default function CallingCodesClient() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as "name" | "code")}
-                className="text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 outline-none focus:ring-2 focus:ring-emerald-500/30 text-zinc-700 dark:text-zinc-300"
+                className="text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-400/10 px-2.5 py-1.5 outline-none focus:ring-2 focus:ring-emerald-500/30 text-zinc-700 dark:text-zinc-300"
               >
                 <option value="name">নাম অনুসারে</option>
                 <option value="code">কোড অনুসারে</option>
@@ -570,7 +568,7 @@ export default function CallingCodesClient() {
             {filteredData.map((item) => (
               <article
                 key={item.iso2}
-                className="group relative rounded-[var(--radius-xl)] border border-zinc-200/80 dark:border-zinc-800/80 bg-[var(--surface-card)] p-4 shadow-[var(--shadow-xs)] hover:shadow-[var(--shadow-md)] hover:border-[var(--accent-soft-border)] transition-[box-shadow,border-color] duration-200 flex flex-col justify-between min-h-36"
+                className="group relative rounded-[var(--radius-xl)] border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-400/10 p-4 hover:border-[var(--accent-soft-border)] duration-200 flex flex-col justify-between min-h-36"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">

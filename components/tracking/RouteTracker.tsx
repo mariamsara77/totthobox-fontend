@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { isIgnoredRoute } from "@/lib/analytics";
 import {
   clearCachedAuthToken,
   flushQueue,
@@ -98,6 +99,7 @@ function RouteTrackerInner() {
 
   // Route navigation tracking: page.leave for previous view + page.view for new route
   useEffect(() => {
+    if (isIgnoredRoute(pathname)) return;
     const nowPerf = performance.now();
     const nowWall = Date.now();
 

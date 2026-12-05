@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-12">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
       <NumberToWordConverter />
 
       {/* অংক থেকে কথায় সরাসরি নির্দেশিকা ও ব্যাংক চেক স্টাইল উদাহরণ */}

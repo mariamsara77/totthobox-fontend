@@ -28,9 +28,6 @@ const SEARCH_ROUTES: Record<string, (item: SearchItem) => string> = {
   holiday: (item) => `/bangla/holiday/${item._search_slug}`,
   calendar: () => `/bangla/calendar`,
 
-  // News
-  news: (item) => `/news/${item._search_slug}`,
-
   // Signs & Language
   sign: (item) => {
     const category = item._search_extra?.category;

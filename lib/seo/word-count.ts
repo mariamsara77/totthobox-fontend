@@ -66,6 +66,7 @@ export function extractRecordText(
     "name",
     "details",
     "description",
+    "body",
     "content",
     "how_to_go",
     "best_time",

@@ -3,7 +3,8 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import DowaShowClient from "./dowaShowClient";
 import Disclaimer from "@/components/Disclaimer";
-import AuthorReviewerBlock from "@/components/AuthorReviewerBlock";
+import ContributorsSection from "@/components/creators/ContributorsSection";
+import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
@@ -105,26 +106,32 @@ export default async function DowaShowPage({
   const data = await getItem(slug);
   if (!data) notFound();
 
+  const item = data.item;
+  const description =
+    (item.meaning || item.fazilat || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160) || `${item.bangla_name || item.title} — দোয়া ও আমল।`;
+
   return (
     <>
+      <ArticleStructuredData
+        title={item.bangla_name || item.title}
+        description={description}
+        url={`https://totthobox.com/islam/dowan/${encodeURIComponent(item.slug || slug)}`}
+        publishedTime={item.created_at}
+        modifiedTime={item.updated_at}
+        imageUrl={item.image_url}
+        section="দোয়া সংগ্রহ"
+        contributors={Array.isArray(data.creators) ? data.creators : []}
+      />
       <DowaShowClient initialData={data} slug={slug} />
-      <div className="mx-auto max-w-4xl space-y-4 px-4 pb-8">
+      <div className="mx-auto max-w-2xl space-y-4 px-4 sm:px-6 pb-8">
         <Disclaimer type="islamic" />
-        <AuthorReviewerBlock
-          category="islamic"
-          lastUpdated="১৬ নভেম্বর ২০২৬"
-          sources={[
-            {
-              name: "হিসনুল মুসলিম (দৈনন্দিন জিকির ও দোয়া)",
-              url: "https://sunnah.com",
-              note: "প্রামাণ্য মাসনুন দোয়ার রেফারেন্স।",
-            },
-            {
-              name: "ইসলামিক ফাউন্ডেশন বাংলাদেশ",
-              url: "https://islamicfoundation.gov.bd",
-              note: "হাদিস ও দোয়া সংকলন।",
-            },
-          ]}
+        <ContributorsSection
+          creators={Array.isArray(data.creators) ? data.creators : []}
+          updatedAt={item.updated_at}
         />
       </div>
     </>

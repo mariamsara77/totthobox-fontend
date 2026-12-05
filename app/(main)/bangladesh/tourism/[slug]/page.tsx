@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import TourismShowClient from "./TourismShowClient";
+import ContributorsSection from "@/components/creators/ContributorsSection";
+import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
+import { getItemCreatorsServer } from "@/lib/api/creators";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
@@ -25,6 +28,8 @@ type TourismMeta = {
   description?: string;
   type_label?: string;
   image_url?: string;
+  created_at?: string;
+  updated_at?: string;
 };
 
 const getTourism = cache(async function getTourism(slug: string): Promise<TourismMeta | null> {
@@ -119,5 +124,31 @@ export default async function TourismShowPage({ params }: Props) {
     notFound();
   }
 
-  return <TourismShowClient tourism={item} />;
+  const creators = await getItemCreatorsServer("tourism-bd", item.id);
+  const plainDescription = (item.description || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description =
+    plainDescription.slice(0, 160) ||
+    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য।`;
+
+  return (
+    <>
+      <ArticleStructuredData
+        title={item.title}
+        description={description}
+        url={`https://totthobox.com/bangladesh/tourism/${encodeURIComponent(item.slug || slug)}`}
+        publishedTime={item.created_at}
+        modifiedTime={item.updated_at}
+        imageUrl={item.image_url}
+        section="বাংলাদেশের পর্যটন"
+        contributors={creators}
+      />
+      <TourismShowClient tourism={item} />
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 pb-8">
+        <ContributorsSection creators={creators} updatedAt={item.updated_at} />
+      </div>
+    </>
+  );
 }

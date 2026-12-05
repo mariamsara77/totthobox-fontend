@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function CookiePolicyPage() {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:py-12">
+    <main className="mx-auto max-w-2xl space-y-8 px-3 sm:px-4 py-8 sm:py-12">
       <header className="space-y-3 text-center">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           কুকি নীতি (Cookie Policy)

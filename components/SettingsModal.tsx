@@ -74,7 +74,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       <div
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-xl)] bg-[var(--surface-card)] p-5 shadow-[0_0_0_1px_var(--surface-hairline),var(--shadow-md)]"
+        className="surface-glass max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-xl)] p-5 shadow-[0_0_0_1px_var(--surface-hairline),var(--shadow-md)]"
       >
         <div className="flex items-center justify-between pb-3.5 shadow-[0_1px_0_var(--surface-hairline)]">
           <div className="flex items-center gap-2 text-base font-semibold text-zinc-900 dark:text-zinc-100">

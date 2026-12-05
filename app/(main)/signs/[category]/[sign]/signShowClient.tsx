@@ -7,6 +7,8 @@ import { FaUserPen } from "react-icons/fa6";
 import { TbRosetteDiscountCheckFilled } from "react-icons/tb";
 import InteractiveActions from "./InteractiveActions";
 import MediaGallery from "@/components/MediaGallery";
+import CommentSection from "@/components/comments/CommentSection";
+import { COMMENTABLE_TYPES } from "@/config/commentables";
 
 interface Props {
   initialData: {
@@ -294,6 +296,10 @@ export default function SignShowClient({ initialData, categorySlug }: Props) {
           </div>
         </details>
       </section>
+
+      {item?.id ? (
+        <CommentSection type={COMMENTABLE_TYPES.SIGN} id={item.id} />
+      ) : null}
     </div>
   );
 }

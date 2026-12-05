@@ -1561,11 +1561,11 @@ export default function NumberToWordConverter() {
   }, [bnUnicode, currencyBn]);
 
   return (
-    <main className="max-w-2xl mx-auto space-y-6 px-4 py-6 sm:py-8">
+    <main className="max-w-2xl mx-auto space-y-6 px-3 sm:px-4 py-6 sm:py-8">
       {/* Header */}
       <header className="text-center space-y-1">
         <h1 className="text-2xl  tracking-tight ">
-          সংখ্যা → শব্দ রূপান্তরকারী
+          সংখ্যা → শব্দ কনভার্টার
         </h1>
         <p className="text-base ">দশমিক সহ · টাকা-পয়সা · বাংলা ও ইংরেজি</p>
       </header>
@@ -1603,7 +1603,7 @@ export default function NumberToWordConverter() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Banknote className="size-5" />
-                <h3 className="text-base  ">মুদ্রা রূপান্তর</h3>
+                <h3 className="text-base  ">মুদ্রা কনভার্টার</h3>
               </div>
               <span className="text-xs bg-zinc-400/10 p-2 rounded-full">
                 টাকা ও পয়সা
@@ -1788,7 +1788,7 @@ export default function NumberToWordConverter() {
 
       {/* About */}
       <section className="rounded-2xl space-y-4">
-        <h2 className="text-lg">সংখ্যা থেকে শব্দ রূপান্তরকারী সম্পর্কে</h2>
+        <h2 className="text-lg">সংখ্যা থেকে শব্দ কনভার্টার সম্পর্কে</h2>
         <div>
           <p>
             এই অনলাইন টুলটি যেকোনো সংখ্যাকে সহজেই{" "}

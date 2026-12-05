@@ -4,18 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isThinContent } from '@/lib/seo/word-count';
+import UserContentsList, {
+    type UserContentItem,
+    type UserContentPagination,
+} from './UserContentsList';
 
 export const revalidate = 1800;
-
-interface ContentItem {
-    type_label: string;
-    icon: string;
-    title: string;
-    description: string;
-    created_at: string;
-    url: string;
-    thumbnail: string | null;
-}
 
 interface UserProfileData {
     profile: {
@@ -31,33 +25,23 @@ interface UserProfileData {
         education: string | null;
         class_level: string | null;
     };
-    contents: ContentItem[];
-    pagination: {
-        current_page: number;
-        per_page: number;
-        total: number;
-        has_more: boolean;
-    };
+    contents: UserContentItem[];
+    pagination: UserContentPagination;
 }
 
 const getProfileData = cache(async function getProfileData(slug: string): Promise<UserProfileData | null> {
     try {
-        const url = `${process.env.NEXT_PUBLIC_API_BASE_URL || 'https://admin.totthobox.com'}/api/users/${slug}/profile`;
+        const url = `${process.env.NEXT_PUBLIC_API_BASE_URL || 'https://admin.totthobox.com'}/api/users/${encodeURIComponent(slug)}/profile?page=1&per_page=24`;
 
         const res = await fetch(url, { next: { revalidate: 1800 } });
-        console.log('Status:', res.status);      // ← status দেখুন
 
         if (!res.ok) {
-            const text = await res.text();
-            console.error('API Error body:', text);
             return null;
         }
 
         const json = await res.json();
-        console.log('API Response:', JSON.stringify(json, null, 2));
         return json.success ? json.data : null;
-    } catch (error) {
-        console.error('Fetch error:', error);
+    } catch {
         return null;
     }
 });
@@ -149,10 +133,10 @@ export default async function UserProfilePage({
         notFound();
     }
 
-    const { profile, contents } = data;
+    const { profile, contents, pagination } = data;
 
     return (
-        <main className="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+        <main className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6">
             {/* Profile Header */}
             <header className="overflow-hidden">
                 <div className="flex flex-col md:flex-row gap-8 items-start">
@@ -256,51 +240,19 @@ export default async function UserProfilePage({
                     </h2>
                 </div>
 
-                <div className="space-y-6">
-                    {contents.length > 0 ? (
-                        contents.map((item, index) => (
-                            <article key={index} className="p-4 rounded-2xl border border-zinc-400/10 bg-zinc-400/10 transition-all space-y-3.5">
-                                <div className="flex gap-4 items-start">
-                                    {item.thumbnail && (
-                                        <div className="relative size-12 rounded-full overflow-hidden shrink-0 bg-zinc-200 dark:bg-zinc-800">
-                                            <Image src={item.thumbnail} alt={item.title} fill sizes="48px" className="object-cover" />
-                                        </div>
-                                    )}
-                                    <div className="flex-1">
-                                        <div className="flex justify-between items-start gap-4">
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-400">
-                                                {item.type_label}
-                                            </span>
-                                            <time className="text-xs text-zinc-500 font-medium shrink-0">
-                                                {new Date(item.created_at).toLocaleDateString()}
-                                            </time>
-                                        </div>
-
-                                        <div className="space-y-1 mt-1">
-                                            <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                                                {item.title}
-                                            </h3>
-                                            <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
-                                                {item.description || 'কোনো সংক্ষিপ্ত বিবরণ দেওয়া নেই।'}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="pt-2 flex items-center justify-between border-t border-zinc-400/25">
-                                    <Link href={item.url} className="text-sm font-medium text-teal-600 dark:text-teal-400 hover:underline inline-flex items-center gap-1">
-                                        বিস্তারিত দেখুন &rarr;
-                                    </Link>
-                                </div>
-                            </article>
-                        ))
-                    ) : (
-                        <div className="col-span-full py-12 text-center border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl">
-                            <h3 className="text-base font-medium text-zinc-500">কোনো তথ্য পাওয়া যায়নি</h3>
-                            <p className="text-sm text-zinc-400 mt-1">এখনো কোনো কন্টেন্ট প্রকাশ করা হয়নি।</p>
-                        </div>
-                    )}
-                </div>
+                <UserContentsList
+                    key={slug}
+                    slug={slug}
+                    initialContents={contents || []}
+                    initialPagination={
+                        pagination || {
+                            current_page: 1,
+                            per_page: 24,
+                            total: contents?.length ?? 0,
+                            has_more: false,
+                        }
+                    }
+                />
             </section>
         </main>
     );

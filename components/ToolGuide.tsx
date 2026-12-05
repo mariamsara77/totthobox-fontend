@@ -293,7 +293,7 @@ export default function ToolGuide({ content, guide, className = "" }: ToolGuideP
       {sources && sources.length > 0 && (
         <section className="space-y-3 border-t border-zinc-200/60 pt-4 dark:border-zinc-800/60">
           <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-            তথ্যসূত্র ও আরও পড়ুন
+            আরও পড়ুন (বাইরের উৎস)
           </h3>
           <ul className="space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
             {sources.map((source) => (

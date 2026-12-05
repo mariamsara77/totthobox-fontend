@@ -1,33 +1,24 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  Zap,
-  ShieldCheck,
-  HeartHandshake,
-  CheckCircle2,
-  ChevronDown,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import UserAnalytics from "@/components/UserAnalytics";
-import { QuickFavoritesBar } from "@/components/tools/QuickFavorites";
-import StickyCategoryNav from "@/components/navigation/StickyCategoryNav";
-import TrendingServices from "@/components/home/TrendingServices";
-import CategorySection from "@/components/home/CategorySection";
 import HeroSearch from "@/components/home/HeroSearch";
-import { ALL_NAV_ITEMS, NAVIGATION_REGISTRY } from "@/config/navigation";
+import CategorySection from "@/components/home/CategorySection";
+import CommunitySpotlight from "@/components/home/CommunitySpotlight";
+import EmergencyContacts from "@/components/home/EmergencyContacts";
+import { getNavCategory, type NavItem } from "@/config/navigation";
 import AdSlot from "@/components/AdSlot";
 
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "তথ্যবক্স — প্রয়োজনীয় সব তথ্য ও ডিজিটাল সেবা এক জায়গায়",
+  title: "তথ্যবক্স — দরকারি টুল, তথ্য ও সেবা এক জায়গায়",
   description:
-    "বাংলা ক্যালেন্ডার, স্মার্ট কনভার্টার, এনবিআর আয়কর ও ইউটিলিটি ক্যালকুলেটর, জরুরি হটলাইন, ইসলামিক জ্ঞান ও বাংলাদেশ সংক্রান্ত দরকারি সেবা এক প্ল্যাটফর্মে সম্পূর্ণ বিনামূল্যে।",
+    "বাংলা ভাষায় দরকারি অনলাইন টুল, কনভার্টার, বাংলা ক্যালেন্ডার, জরুরি ফোন নম্বর, ব্লগ ও তথ্যভান্ডার এক জায়গায়।",
   alternates: { canonical: "https://totthobox.com" },
   openGraph: {
-    title: "তথ্যবক্স — প্রয়োজনীয় সব তথ্য ও ডিজিটাল সেবা এক জায়গায়",
+    title: "তথ্যবক্স — দরকারি টুল, তথ্য ও সেবা এক জায়গায়",
     description:
-      "বাংলা ক্যালেন্ডার, স্মার্ট কনভার্টার, এনবিআর আয়কর ও ইউটিলিটি ক্যালকুলেটর, জরুরি হটলাইন ও বাংলাদেশ সংক্রান্ত দরকারি সেবা এক প্ল্যাটফর্মে।",
+      "টুলস, কনভার্টার, বাংলা ক্যালেন্ডার, জরুরি নম্বর এবং তথ্যবহুল ব্লগ ও তথ্যভান্ডার।",
     url: "https://totthobox.com",
     siteName: "Totthobox",
     type: "website",
@@ -37,168 +28,153 @@ export const metadata: Metadata = {
         url: "https://totthobox.com/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Totthobox - Digital Information Hub",
+        alt: "তথ্যবক্স — দরকারি ডিজিটাল সেবা",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "তথ্যবক্স — প্রয়োজনীয় সব তথ্য ও ডিজিটাল সেবা এক জায়গায়",
+    title: "তথ্যবক্স — দরকারি টুল, তথ্য ও সেবা এক জায়গায়",
     description:
-      "বাংলা ক্যালেন্ডার, স্মার্ট কনভার্টার, এনবিআর আয়কর ও ইউটিলিটি ক্যালকুলেটর, জরুরি হটলাইন ও দরকারি ডিজিটাল সেবা।",
-    images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
+      "টুলস, কনভার্টার, বাংলা ক্যালেন্ডার, জরুরি নম্বর এবং ব্লগ ও তথ্যভান্ডার।",
+    images: [{ url: "https://totthobox.com/og-image.png", alt: "তথ্যবক্স" }],
   },
 };
 
-const toBn = (n: number) =>
-  n.toString().replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+const tools = getNavCategory("tools");
+const converters = getNavCategory("converter");
+const calendar = getNavCategory("bangla");
 
-interface ValueProp {
-  Icon: LucideIcon;
-  title: string;
-  text: string;
-}
-
-const VALUE_PROPS: ValueProp[] = [
+// Four top-level entry points for তথ্যভান্ডার on the homepage;
+// each opens its dedicated sidebar menu with all sub-categories.
+const TOTTHO_ITEMS: NavItem[] = [
   {
-    Icon: Zap,
-    title: "অতি দ্রুত ও লাইটওয়েট",
-    text: "কোনো ভারী স্ক্রিপ্ট বা অযথা অপেক্ষা ছাড়া যেকোনো মোবাইল ও ধীর গতির নেটওয়ার্কেও দ্রুত পেজ লোড হয়।",
+    id: "tottho-bangladesh",
+    label: "বাংলাদেশ",
+    description: "ইতিহাস, পর্যটন, জাতীয় স্থাপনা, জেলা পরিচিতি ও ব্যক্তিত্ব",
+    href: "/bangladesh/history",
+    icon: "Landmark",
+    category: "bangladesh",
+    enabled: true,
+    indexable: true,
+    adsEnabled: true,
   },
   {
-    Icon: ShieldCheck,
-    title: "যাচাইকৃত ও প্রামাণ্য তথ্য",
-    text: "বাংলাদেশ জাতীয় তথ্য বাতায়ন, এনবিআর কর কোড ও প্রামাণ্য উৎস অনুযায়ী সকল সূত্র মিলিয়ে দেখা।",
+    id: "tottho-international",
+    label: "আন্তর্জাতিক",
+    description: "বিশ্বের সকল দেশ, বিশ্ব ঘড়ি, কলিং কোড ও মার্কেট রেট",
+    href: "/international/all-country",
+    icon: "Globe",
+    category: "international",
+    enabled: true,
+    indexable: true,
+    adsEnabled: true,
   },
   {
-    Icon: HeartHandshake,
-    title: "১০০% উন্মুক্ত ও নিরাপদ",
-    text: "সকল ক্যালকুলেটর, কনভার্টার ও গাইড সবার জন্য বিনামূল্যে উন্মুক্ত এবং ব্যক্তিগত তথ্যের সুরক্ষা নিশ্চিত।",
+    id: "tottho-islam",
+    label: "ইসলামিক",
+    description: "মৌলিক জ্ঞান, নামাজের নিয়মাবলি ও প্রাত্যহিক দোয়া",
+    href: "/islam/basic",
+    icon: "HeartHandshake",
+    category: "islam",
+    enabled: true,
+    indexable: true,
+    adsEnabled: true,
+  },
+  {
+    id: "tottho-signs",
+    label: "সংকেত ও প্রতীক",
+    description: "ট্রাফিক রোড সাইন, জীবনরক্ষা ও অগ্নিনির্বাপণ সংকেত",
+    href: "/signs/all",
+    icon: "AlertOctagon",
+    category: "signs",
+    enabled: true,
+    indexable: true,
+    adsEnabled: true,
   },
 ];
-
-interface Faq {
-  q: string;
-  a: string;
-  link?: { href: string; label: string };
-}
-
-const FAQS: Faq[] = [
-  {
-    q: "তথ্যবক্সের সেবাগুলো কি সম্পূর্ণ বিনামূল্যে",
-    a: "হ্যাঁ, তথ্যবক্সের সমস্ত ইউটিলিটি টুলস, ক্যালকুলেটর, একক রূপান্তরক এবং তথ্যাবলি সর্বসাধারণের জন্য আজীবন বিনামূল্যে ব্যবহারযোগ্য। কোনো লুকায়িত চার্জ নেই।",
-  },
-  {
-    q: "জমির পরিমাপ ও আয়কর হিসাব কতটা নির্ভুল",
-    a: "আমাদের কনভার্টারে সরকারি ভূমিনীতি (১ শতাংশ = ৪৩৫.৬ বর্গফুট) এবং জাতীয় রাজস্ব বোর্ডের (NBR) সর্বশেষ কর স্ল্যাব অনুযায়ী অ্যালগরিদম তৈরি করা হয়েছে।",
-  },
-  {
-    q: "তথ্যবক্সে কি কোনো অ্যাকাউন্ট খোলা বাধ্যতামূলক",
-    a: "না, টুলস ব্যবহার, ছুটি দেখা বা তথ্য খোঁজার জন্য কোনো লগইন প্রয়োজন নেই। তবে আপনি চাইলে নিজস্ব বুকমার্ক ও প্রোফাইল সেটিং সংরক্ষণের জন্য যুক্ত হতে পারেন।",
-  },
-  {
-    q: "কোনো তথ্যের ভুল পেলে কীভাবে জানাব",
-    a: "আমাদের রয়েছে সার্বক্ষণিক সম্পাদকীয় সহায়তা। যোগাযোগ ফর্ম বা ইমেইলের মাধ্যমে সংশোধন জানালে আমাদের টিম দ্রুত তা যাচাই করে আপডেট করে।",
-    link: { href: "/contact-us", label: "যোগাযোগ পেজে যান" },
-  },
-];
-
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
 
 export default function HomePage() {
-  const serviceCount = ALL_NAV_ITEMS.length;
-  const categoryCount = NAVIGATION_REGISTRY.length;
-
   return (
     <div className="min-h-screen pb-20 md:pb-12">
-      {/* Hero */}
-      <section className="pwa-safe-top md:pt-0">
-        <div className="mx-auto max-w-4xl space-y-5 px-4 py-8 text-center sm:space-y-6 sm:py-12">
+      <header className="pwa-safe-top md:pt-0">
+        <div className="mx-auto max-w-2xl space-y-5 px-3 py-8 text-center sm:space-y-6 sm:px-3 sm:px-4 sm:py-12">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            তথ্যবক্স · বাংলাদেশের নাগরিক ডিজিটাল পঞ্জিকা ও ইউটিলিটি হাব
+            তথ্যবক্স · বাংলা ডিজিটাল সেবা ও তথ্যভান্ডার
           </p>
-
           <h1 className="text-balance text-3xl font-semibold leading-[1.35] tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
-            প্রয়োজনীয় সকল তথ্য ও সেবা{" "}
-            <span className="text-[var(--accent-ink)]">
-              এক প্ল্যাটফর্মে হাতের মুঠোয়
-            </span>
+            দরকারি তথ্য ও ডিজিটাল সেবা{" "}
+            <span className="text-[var(--accent-ink)]">এক জায়গায়</span>
           </h1>
-
           <p className="mx-auto max-w-2xl text-base leading-8 text-zinc-600 dark:text-zinc-400">
-            দৈনন্দিন জীবনের প্রয়োজনীয় ক্যালকুলেটর, স্মার্ট কনভার্টার, সরকারি
-            ছুটির তালিকা, বাংলাদেশ বিশ্বকোষ ও জরুরি সেবা সম্পূর্ণ বিনামূল্যে।
+            যা দরকার, খুঁজুন বা নিচের সেবা থেকে বেছে নিন।
           </p>
-
           <HeroSearch />
-
-          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-zinc-700 tabular-nums dark:text-zinc-300">
-            <li className="flex items-center gap-1.5">
-              <CheckCircle2
-                className="size-4 text-[var(--accent-ink)]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              {toBn(serviceCount)}টি সেবা, {toBn(categoryCount)}টি বিভাগে
-            </li>
-            <li className="flex items-center gap-1.5">
-              <CheckCircle2
-                className="size-4 text-[var(--accent-ink)]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              সম্পূর্ণ বিনামূল্যে
-            </li>
-            <li className="flex items-center gap-1.5">
-              <CheckCircle2
-                className="size-4 text-[var(--accent-ink)]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              লগইন ছাড়াই ব্যবহার
-            </li>
+          <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-zinc-700 dark:text-zinc-300">
+            {[
+              "সহজে খুঁজে পাওয়া যায়",
+              "সম্পূর্ণ বিনামূল্যে",
+              "লগইন ছাড়াই ব্যবহার",
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span className="flex size-7 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+                  <CheckCircle2
+                    className="size-4"
+                    strokeWidth={2.25}
+                    aria-hidden="true"
+                  />
+                </span>
+                {item}
+              </li>
+            ))}
           </ul>
-
           <div className="flex justify-center">
             <UserAnalytics />
           </div>
-
-          <div className="mx-auto max-w-4xl pt-1 text-left">
-            <QuickFavoritesBar />
-          </div>
         </div>
-      </section>
+      </header>
 
-      {/* Category tabs */}
-      <StickyCategoryNav />
-
-      {/* Services */}
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:py-10">
-        <TrendingServices />
-
-        {NAVIGATION_REGISTRY.map((cat) => (
+      <main className="mx-auto max-w-6xl space-y-10 overflow-x-hidden px-3 py-6 sm:px-3 sm:px-4 sm:py-8">
+        {tools && (
           <CategorySection
-            key={cat.id}
-            id={cat.id}
-            title={cat.title}
-            subtitle={cat.description}
-            iconName={cat.icon}
-            viewAllHref={cat.viewAllHref}
-            items={cat.items}
+            id="tools"
+            title="টুলস"
+            subtitle="দৈনন্দিন কাজের সহজ ও দরকারি অনলাইন টুল"
+            iconName={tools.icon}
+            items={tools.items}
           />
-        ))}
+        )}
 
-        {/* Reserved ad space (zero layout shift) */}
-        <div className="mx-auto max-w-4xl">
+        {converters && (
+          <CategorySection
+            id="converter"
+            title="কনভার্টার"
+            subtitle="একক, ফাইল ও তথ্য দ্রুত রূপান্তর করুন"
+            iconName={converters.icon}
+            items={converters.items}
+          />
+        )}
+
+        {calendar && (
+          <CategorySection
+            id="calendar"
+            title="বাংলা ক্যালেন্ডার ও ছুটি"
+            subtitle="বাংলা তারিখ ও সরকারি ছুটির তালিকা"
+            iconName={calendar.icon}
+            items={calendar.items}
+          />
+        )}
+
+        <CommunitySpotlight />
+
+        <EmergencyContacts />
+
+        <div
+          className="mx-auto max-w-2xl"
+          aria-label="বিজ্ঞাপনের জন্য সংরক্ষিত জায়গা"
+        >
           <AdSlot
+            slotId={process.env.NEXT_PUBLIC_ADSENSE_HOME_SLOT}
             pageType="article"
             contentWords={650}
             placement="between-sections"
@@ -207,83 +183,14 @@ export default function HomePage() {
           />
         </div>
 
-        {/* Why Totthobox */}
-        <section
-          aria-label="তথ্যবক্সের বৈশিষ্ট্য"
-          className="grid grid-cols-1 gap-4 border-t border-zinc-200 pt-10 md:grid-cols-3 dark:border-zinc-800"
-        >
-          {VALUE_PROPS.map(({ Icon, title, text }) => (
-            <div
-              key={title}
-              className="space-y-3 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
-            >
-              <div className="flex size-10 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-[var(--accent-ink)] dark:border-zinc-800 dark:bg-zinc-800">
-                <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-              </div>
-              <h3 className="text-base font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
-                {title}
-              </h3>
-              <p className="text-sm leading-7 text-zinc-600 dark:text-zinc-400">
-                {text}
-              </p>
-            </div>
-          ))}
-        </section>
-
-        {/* FAQ */}
-        <section
-          aria-labelledby="faq-heading"
-          className="mx-auto max-w-3xl space-y-5"
-        >
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
-            }}
-          />
-
-          <div className="space-y-1.5 text-center">
-            <p className="text-xs font-medium text-[var(--accent-ink)]">
-              সাধারণ প্রশ্নোত্তর
-            </p>
-            <h2
-              id="faq-heading"
-              className="text-xl font-semibold leading-snug text-zinc-900 sm:text-2xl dark:text-zinc-100"
-            >
-              তথ্যবক্স সম্পর্কে সচরাচর জিজ্ঞাসিত প্রশ্ন
-            </h2>
-          </div>
-
-          <div className="space-y-2.5">
-            {FAQS.map((faq) => (
-              <details
-                key={faq.q}
-                className="group rounded-xl border border-zinc-200 bg-white open:border-[var(--accent-soft-border)] dark:border-zinc-800 dark:bg-zinc-900"
-              >
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-base font-medium leading-snug text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] dark:text-zinc-100 [&::-webkit-details-marker]:hidden">
-                  <span>{faq.q}</span>
-                  <ChevronDown
-                    className="size-5 shrink-0 text-zinc-500 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="space-y-2 px-4 pb-4 text-sm leading-7 text-zinc-600 sm:text-base dark:text-zinc-400">
-                  <p>{faq.a}</p>
-                  {faq.link && (
-                    <Link
-                      href={faq.link.href}
-                      className="inline-block font-medium text-[var(--accent-ink)] underline underline-offset-4"
-                    >
-                      {faq.link.label}
-                    </Link>
-                  )}
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
-      </div>
+        <CategorySection
+          id="infobank"
+          title="তথ্যভান্ডার"
+          subtitle="বাংলাদেশ, আন্তর্জাতিক, ইসলামিক এবং সংকেত ও প্রতীক বিষয়ক সমৃদ্ধ তথ্য"
+          iconName="BookOpen"
+          items={TOTTHO_ITEMS}
+        />
+      </main>
     </div>
   );
 }

@@ -49,7 +49,7 @@ export default function ImageResizerPage() {
           "WebP, JPG ও PNG ফরম্যাটে তাৎক্ষণিক ডাউনলোড",
         ]}
       />
-      <div className="max-w-2xl mx-auto px-4 py-6 sm:py-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         <ImageResizer />
         <ToolGuide content={imageResizerContent} />
       </div>

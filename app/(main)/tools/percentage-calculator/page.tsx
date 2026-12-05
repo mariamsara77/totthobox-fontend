@@ -48,7 +48,7 @@ export default function PercentageCalculatorPage() {
           "সহজ বাংলা ব্যাখ্যা ও গাণিতিক সূত্র",
         ]}
       />
-      <div className="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
         <PercentageCalculator />
 
         {/* কত পারসেন্ট কীভাবে বের করবেন: সরাসরি উত্তর ও ৩টি বাস্তব উদাহরণ */}

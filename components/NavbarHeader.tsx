@@ -30,11 +30,13 @@ export default function NavbarHeader() {
       return;
     }
 
-    getUnreadCount().then(setUnreadCount).catch(() => undefined);
+    getUnreadCount()
+      .then(setUnreadCount)
+      .catch(() => undefined);
   }, [isLoggedIn, setUnreadCount]);
 
   return (
-    <header className="pwa-safe-top z-40 w-full bg-[var(--surface-topbar)] shadow-[0_1px_0_var(--surface-hairline)] backdrop-blur-md transition-colors">
+    <header className="pwa-safe-top surface-glass z-40 w-full shadow-[0_1px_0_var(--surface-hairline)] transition-colors">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link
@@ -46,36 +48,27 @@ export default function NavbarHeader() {
             <span>Totthobox</span>
           </Link>
 
-          <nav aria-label="প্রাথমিক নেভিগেশন" className="hidden items-center gap-1 lg:flex">
-            <Link
-              href="/services"
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            >
-              সকল সেবা
-            </Link>
+          <nav
+            aria-label="প্রাথমিক নেভিগেশন"
+            className="hidden items-center gap-1 lg:flex"
+          >
             <Link
               href="/bangla/calendar"
               className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
-              ক্যালেন্ডার
-            </Link>
-            <Link
-              href="/converter/land"
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            >
-              জমি পরিমাপ
-            </Link>
-            <Link
-              href="/news/headlines"
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            >
-              সংবাদ
+              বাংলা ক্যালেন্ডার
             </Link>
             <Link
               href="/contact/police"
               className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
-              জরুরি সেবা
+              ইমার্জেন্সি নাম্বার
+            </Link>
+            <Link
+              href="/community"
+              className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              কমিউনিটি
             </Link>
           </nav>
         </div>
@@ -90,7 +83,11 @@ export default function NavbarHeader() {
                 aria-label="মেসেজ"
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
-                <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                <MessageCircle
+                  className="size-5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </Link>
 
               <NotificationBell
@@ -108,7 +105,11 @@ export default function NavbarHeader() {
             aria-label="থিম ও সেটিংস মেনু খুলুন"
             title="থিম ও সেটিংস"
           >
-            <Settings className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            <Settings
+              className="size-5"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </button>
 
           <ProfileMenu />

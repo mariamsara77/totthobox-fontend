@@ -11,33 +11,6 @@ export interface FavoriteTool {
   category?: string;
 }
 
-const DEFAULT_FAVORITES: FavoriteTool[] = [
-  {
-    id: "bangla-calendar",
-    title: "বাংলা ক্যালেন্ডার",
-    path: "/bangla/calendar",
-    category: "ক্যালেন্ডার",
-  },
-  {
-    id: "currency-converter",
-    title: "কারেন্সি কনভার্টার",
-    path: "/converter/currency",
-    category: "কনভার্টার",
-  },
-  {
-    id: "age-calculator",
-    title: "বয়স ক্যালকুলেটর",
-    path: "/tools/age-calculator",
-    category: "টুলস",
-  },
-  {
-    id: "speed-test",
-    title: "স্পিড টেস্ট",
-    path: "/tools/internet-speed-test",
-    category: "ইউটিলিটি",
-  },
-];
-
 const STORAGE_KEY = "totthobox_favorite_tools";
 
 export function useFavorites() {
@@ -45,17 +18,20 @@ export function useFavorites() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        setFavorites(JSON.parse(stored));
-      } else {
-        setFavorites(DEFAULT_FAVORITES);
+    const frameId = window.requestAnimationFrame(() => {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          setFavorites(Array.isArray(parsed) ? parsed : []);
+        }
+      } catch {
+        setFavorites([]);
       }
-    } catch {
-      setFavorites(DEFAULT_FAVORITES);
-    }
-    setIsLoaded(true);
+      setIsLoaded(true);
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
   }, []);
 
   const isFavorite = (id: string) => favorites.some((f) => f.id === id);

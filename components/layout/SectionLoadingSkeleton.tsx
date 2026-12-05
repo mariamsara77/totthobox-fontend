@@ -8,24 +8,32 @@ export default function SectionLoadingSkeleton({
   cardCount?: number;
 }) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 space-y-8 animate-pulse" aria-busy="true" aria-label={title}>
-      {/* Header Skeleton */}
-      <div className="space-y-3 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-6">
-        <div className="h-6 w-36 rounded-full bg-zinc-200 dark:bg-zinc-800" />
-        <div className="h-9 w-64 sm:w-96 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
-        <div className="h-4 w-48 sm:w-80 rounded-lg bg-zinc-100 dark:bg-zinc-800/60" />
+    <div
+      className="mx-auto w-full max-w-2xl overflow-x-hidden px-3 py-6 space-y-6 animate-pulse sm:px-4 sm:py-8"
+      aria-busy="true"
+      aria-label={title}
+    >
+      {/* Header Skeleton matching PageHeader */}
+      <div className="flex items-start gap-3.5 pb-4">
+        <div className="size-11 shrink-0 rounded-2xl bg-zinc-400/15" />
+        <div className="min-w-0 flex-1 space-y-2.5 pt-0.5">
+          <div className="h-6 w-48 sm:w-64 rounded-lg bg-zinc-400/15" />
+          <div className="h-4 w-full max-w-sm rounded-md bg-zinc-400/10" />
+        </div>
       </div>
 
-      {/* Grid Cards Skeleton */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+      {/* Content-aware 2-column Card Grid Skeleton */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {Array.from({ length: cardCount }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-col items-center justify-between rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white dark:bg-zinc-900/40 p-4 min-h-36 space-y-3"
+            className="flex min-w-0 items-center gap-3.5 rounded-2xl bg-zinc-400/10 p-3.5"
           >
-            <div className="size-11 rounded-2xl bg-zinc-200 dark:bg-zinc-800" />
-            <div className="h-4 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
-            <div className="h-3 w-28 rounded bg-zinc-100 dark:bg-zinc-800/60" />
+            <div className="size-11 shrink-0 rounded-xl bg-zinc-400/15 sm:size-12 sm:rounded-2xl" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-4 w-3/4 rounded-md bg-zinc-400/15" />
+              <div className="h-3 w-full rounded-md bg-zinc-400/10" />
+            </div>
           </div>
         ))}
       </div>

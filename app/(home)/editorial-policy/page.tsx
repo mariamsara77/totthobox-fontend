@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function EditorialPolicyPage() {
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8 sm:py-12 space-y-10">
+    <main className="max-w-2xl mx-auto px-3 sm:px-4 py-8 sm:py-12 space-y-10">
       {/* Header */}
       <header className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-8 text-center sm:text-left">
         <p className="text-xs font-medium text-[var(--accent-ink)]">

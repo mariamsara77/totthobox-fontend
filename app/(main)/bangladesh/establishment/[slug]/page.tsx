@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import EstablishmentShowClient from "./EstablishmentShowClient";
+import ContributorsSection from "@/components/creators/ContributorsSection";
+import { getItemCreatorsServer } from "@/lib/api/creators";
 import type { Establishment } from "@/types/establishment";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
@@ -309,6 +311,9 @@ export default async function EstablishmentShowPage({ params }: Props) {
     notFound();
   }
 
+  const creators = await getItemCreatorsServer("establishment-bd", item.id);
+  const validCreators = creators.filter((c) => c && c.name && c.slug);
+
   const canonicalUrl = `${SITE_URL}/bangladesh/establishment/${encodeURIComponent(
     item.slug,
   )}`;
@@ -352,7 +357,21 @@ export default async function EstablishmentShowPage({ params }: Props) {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/og-image.png`,
+      },
     },
+
+    ...(validCreators.length > 0
+      ? {
+          contributor: validCreators.map((c) => ({
+            "@type": "Person",
+            name: c.name,
+            url: `${SITE_URL}/users/${encodeURIComponent(c.slug)}`,
+          })),
+        }
+      : {}),
 
     ...(imageUrl
       ? {
@@ -438,6 +457,9 @@ export default async function EstablishmentShowPage({ params }: Props) {
       />
 
       <EstablishmentShowClient establishment={item} />
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 pb-8">
+        <ContributorsSection creators={creators} updatedAt={item.updated_at} />
+      </div>
     </>
   );
 }

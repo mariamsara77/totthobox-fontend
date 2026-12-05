@@ -7,11 +7,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/time" },
-  title: "অনলাইন সময় রূপান্তরকারী - সেকেন্ড, মিনিট, ঘণ্টা, দিন | Totthobox",
+  title: "অনলাইন সময় কনভার্টার - সেকেন্ড, মিনিট, ঘণ্টা, দিন | Totthobox",
   description:
     "সহজেই সেকেন্ড, মিনিট, ঘণ্টা, দিন ও সপ্তাহ কনভার্ট করুন। Totthobox-এর নিখুঁত Time Converter ও প্রজেক্ট ডেডলাইন রূপান্তর নির্দেশিকা।",
   openGraph: {
-    title: "অনলাইন সময় রূপান্তরকারী - সেকেন্ড, মিনিট, ঘণ্টা, দিন | Totthobox",
+    title: "অনলাইন সময় কনভার্টার - সেকেন্ড, মিনিট, ঘণ্টা, দিন | Totthobox",
     description:
       "সহজেই সেকেন্ড, মিনিট, ঘণ্টা, দিন ও সপ্তাহ কনভার্ট করুন। Totthobox-এর নিখুঁত Time Converter ও প্রজেক্ট ডেডলাইন রূপান্তর নির্দেশিকা।",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন সময় রূপান্তরকারী - সেকেন্ড, মিনিট, ঘণ্টা, দিন | Totthobox",
+    title: "অনলাইন সময় কনভার্টার - সেকেন্ড, মিনিট, ঘণ্টা, দিন | Totthobox",
     description: "সহজেই সেকেন্ড, মিনিট, ঘণ্টা, দিন ও সপ্তাহ কনভার্ট করুন। Totthobox-এর নিখুঁত Time Converter।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function TimeConverterPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-12">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
       <div className="max-w-2xl mx-auto">
         <TimeConverter />
       </div>

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 export default function PdfEditorPage() {
   return (
     <main className="container mx-auto px-4 py-6">
-      <header className="mx-auto mb-5 w-full max-w-4xl">
+      <header className="mx-auto mb-5 w-full max-w-2xl">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           ফ্রি অনলাইন PDF এডিটর
         </h1>

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, Eye, Play, Pause, Star, ChevronDown } from "lucide-react";
 import InteractiveActions from "./InteractiveActions";
 import MediaGallery from "@/components/MediaGallery";
+import CommentSection from "@/components/comments/CommentSection";
+import { COMMENTABLE_TYPES } from "@/config/commentables";
 
 interface Props {
   initialData: {
@@ -300,6 +302,10 @@ export default function DowaShowClient({ initialData, slug }: Props) {
           </div>
         </details>
       </section>
+
+      {item?.id ? (
+        <CommentSection type={COMMENTABLE_TYPES.DOWA} id={item.id} />
+      ) : null}
     </div>
   );
 }

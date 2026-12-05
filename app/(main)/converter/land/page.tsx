@@ -43,7 +43,7 @@ const bighaCommonList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 50, 100];
 
 export default function LandAreaConverterPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-12">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
       <div className="max-w-2xl mx-auto">
         <LandAreaConverter />
       </div>

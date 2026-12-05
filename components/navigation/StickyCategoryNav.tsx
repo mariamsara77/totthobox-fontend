@@ -11,7 +11,7 @@ export interface CategoryNavTab {
   iconName: string;
 }
 
-const CATEGORY_TABS: CategoryNavTab[] = [
+const DEFAULT_CATEGORY_TABS: CategoryNavTab[] = [
   { id: "trending", label: "জনপ্রিয় সেবা", iconName: "TrendingUp" },
   ...NAVIGATION_REGISTRY.map((cat) => ({
     id: cat.id,
@@ -27,8 +27,14 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function StickyCategoryNav() {
-  const [activeTab, setActiveTab] = useState<string>(CATEGORY_TABS[0].id);
+interface StickyCategoryNavProps {
+  tabs?: CategoryNavTab[];
+}
+
+export default function StickyCategoryNav({
+  tabs = DEFAULT_CATEGORY_TABS,
+}: StickyCategoryNavProps) {
+  const [activeTab, setActiveTab] = useState<string>(tabs[0]?.id ?? "trending");
   const { openSearchModal } = useSearchModal();
 
   const listRef = useRef<HTMLDivElement>(null);
@@ -67,8 +73,8 @@ export default function StickyCategoryNav() {
       if (lockRef.current) return;
 
       const offset = getOffset();
-      let current = CATEGORY_TABS[0].id;
-      for (const tab of CATEGORY_TABS) {
+      let current = tabs[0]?.id ?? "trending";
+      for (const tab of tabs) {
         const el = document.getElementById(tab.id);
         if (!el) continue;
         if (el.getBoundingClientRect().top <= offset + 8) {
@@ -95,7 +101,7 @@ export default function StickyCategoryNav() {
       window.removeEventListener("resize", onScroll);
       if (lockTimer.current) clearTimeout(lockTimer.current);
     };
-  }, []);
+  }, [tabs]);
 
   useEffect(() => {
     const container = listRef.current;
@@ -123,7 +129,7 @@ export default function StickyCategoryNav() {
             ref={listRef}
             className="no-scrollbar relative flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto"
           >
-            {CATEGORY_TABS.map((tab) => {
+            {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
                 <button

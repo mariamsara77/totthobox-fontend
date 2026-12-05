@@ -80,12 +80,14 @@ export default function HolidaysClient({ initialData }: { initialData: any }) {
   const { data, error, size, setSize, isValidating } = useSWRInfinite(
     getKey,
     fetcher,
-    { fallbackData: [initialData], revalidateFirstPage: false, revalidateOnFocus: false },
+    {
+      fallbackData: initialData ? [initialData] : undefined,
+      revalidateFirstPage: false,
+      revalidateOnFocus: false,
+    },
   );
 
-  const holidays: Holiday[] = data
-    ? data.flatMap((page) => page.data || [])
-    : [];
+  const holidays: Holiday[] = data?.flatMap((page) => page?.data ?? []) ?? [];
   const hasMore = data?.[data.length - 1]?.meta?.has_more ?? false;
   const total = data?.[0]?.meta?.total ?? 0;
   const years = data?.[0]?.filters?.years || [];

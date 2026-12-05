@@ -13,9 +13,9 @@ export default function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-xl border border-zinc-200 bg-white p-4 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900 ${
+      className={`rounded-2xl border border-[var(--surface-border)] bg-zinc-400/10 p-4 sm:p-5 ${
         hoverable
-          ? "transition-colors duration-150 hover:border-zinc-300 dark:hover:border-zinc-700"
+          ? "transition-colors duration-150 hover:bg-zinc-400/15"
           : ""
       } ${className}`}
     >

@@ -384,7 +384,7 @@ export function NotificationModal({ open, onClose, onCountChange }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label="নোটিফিকেশন"
-        className={`relative flex h-full w-full max-w-md flex-col overflow-hidden rounded-[var(--radius-xl)] border border-zinc-200 dark:border-zinc-800 bg-[var(--surface-card)] shadow-2xl transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`surface-glass relative flex h-full w-full max-w-md flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--surface-border)] shadow-2xl transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           entered
             ? "translate-x-0 scale-100 opacity-100"
             : "translate-x-8 scale-[0.97] opacity-0"

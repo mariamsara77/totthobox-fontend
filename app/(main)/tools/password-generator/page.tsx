@@ -43,7 +43,7 @@ export default function PasswordGeneratorPage() {
           "তাৎক্ষণিক SHA-256 হ্যাশ জেনারেশন",
         ]}
       />
-      <div className="max-w-2xl mx-auto px-4 py-6 sm:py-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         <PasswordGeneratorClient />
         <ToolGuide content={passwordGeneratorContent} />
       </div>

@@ -808,7 +808,7 @@ export default function ImageResizer() {
                       step="5"
                       value={quality}
                       onChange={(e) => setQuality(Number(e.target.value))}
-                      className="w-full h-1.5 bg-zinc-400/10 rounded-full appearance-none cursor-pointer accent-indigo-500"
+                      className="w-full h-1.5 bg-zinc-400/10 rounded-full  cursor-pointer accent-indigo-500"
                     />
                     <div className="flex justify-between text-xs  mt-1">
                       <span>Low</span>

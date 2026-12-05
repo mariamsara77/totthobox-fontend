@@ -76,7 +76,7 @@ export default function manifest(): MetadataRoute.Manifest {
       },
       {
         name: "বয়স ক্যালকুলেটর",
-        short_name: "বয়স গণক",
+        short_name: "বয়স ক্যালকুলেটর",
         url: "/tools/age-calculator",
         icons: [{ src: "/web-app-manifest-192x192.png", sizes: "192x192", type: "image/png" }],
       },

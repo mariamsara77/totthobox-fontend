@@ -9,12 +9,24 @@ import { trackOutboundClick, trackContactClick } from "@/lib/analytics";
 
 export default function Footer() {
   return (
-    <footer className="pwa-safe-bottom mt-12 border-t border-zinc-200 bg-zinc-50 py-8 pb-20 md:pb-8 dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mx-auto flex max-w-4xl flex-col items-center gap-4 px-4">
+    <footer className="pwa-safe-bottom mt-12 border-t border-[var(--surface-border)] bg-zinc-400/10 py-6 pb-20 md:py-6">
+      <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 sm:px-6">
         <nav
           className="flex flex-wrap items-center justify-center gap-1 sm:gap-2"
           aria-label="ফুটার লিংক"
         >
+          <Link
+            href="/services"
+            className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          >
+            সকল সেবা
+          </Link>
+          <Link
+            href="/community"
+            className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-soft)]"
+          >
+            কমিউনিটি হাব
+          </Link>
           <Link
             href="/about-us"
             className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"

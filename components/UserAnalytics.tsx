@@ -47,8 +47,12 @@ function isAnalyticsResponse(value: unknown): value is AnalyticsResponse {
 function checkPlausibility(data?: AnalyticsData): void {
   if (process.env.NODE_ENV === "production" || !data) return;
 
-  const onlineStr = String(data.online ?? "").trim().toLowerCase();
-  const todayStr = String(data.today ?? "").trim().toLowerCase();
+  const onlineStr = String(data.online ?? "")
+    .trim()
+    .toLowerCase();
+  const todayStr = String(data.today ?? "")
+    .trim()
+    .toLowerCase();
 
   const isSuspiciousRound =
     onlineStr === "10k" ||
@@ -88,7 +92,11 @@ export default function UserAnalytics() {
         try {
           const cached = sessionStorage.getItem("tb_stats_total");
           const cachedTime = sessionStorage.getItem("tb_stats_time");
-          if (cached && cachedTime && Date.now() - Number(cachedTime) < 300000) {
+          if (
+            cached &&
+            cachedTime &&
+            Date.now() - Number(cachedTime) < 300000
+          ) {
             setTotalUsers(cached);
             return;
           }
@@ -130,15 +138,18 @@ export default function UserAnalytics() {
 
   if (!totalUsers) {
     return (
-      <div className="flex h-10 items-center justify-center py-2" aria-hidden="true">
-        <div className="h-7 w-56 rounded-lg border border-zinc-200 bg-zinc-100/70 dark:border-zinc-800 dark:bg-zinc-900" />
+      <div
+        className="flex h-10 items-center justify-center py-2"
+        aria-hidden="true"
+      >
+        <div className="h-7 w-56 rounded-lg border animate-pulse border-zinc-200 dark:border-zinc-800 bg-zinc-400/10" />
       </div>
     );
   }
 
   return (
     <div className="flex items-center justify-center py-1">
-      <div className="flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-1.5 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+      <div className="flex items-center gap-2.5 rounded-lg border border-zinc-200 px-3.5 py-1.5 text-zinc-700 dark:border-zinc-800 bg-zinc-400/10 dark:text-zinc-300">
         <span
           aria-hidden="true"
           className="size-2 rounded-full bg-[var(--accent-primary)]"

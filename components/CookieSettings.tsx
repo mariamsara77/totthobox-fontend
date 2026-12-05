@@ -77,11 +77,20 @@ export default function CookieSettings() {
     analytics: true,
     marketing: true,
   });
-  const [showBanner, setShowBanner] = useState(false);
 
   const openSettings = () => {
+    const googlefc = (
+      window as unknown as {
+        googlefc?: {
+          showRevocationMessage?: () => void;
+        };
+      }
+    ).googlefc;
+    if (typeof googlefc?.showRevocationMessage === "function") {
+      googlefc.showRevocationMessage();
+      return;
+    }
     setIsOpen(true);
-    setShowBanner(false);
   };
 
   const closeSettings = () => {
@@ -101,7 +110,6 @@ export default function CookieSettings() {
           analytics: data.analytics === true,
           marketing: data.marketing === true,
         });
-        setShowBanner(false);
         return;
       } catch {
         // নষ্ট ডেটা: নিচে ডিফল্টে যাবে
@@ -109,13 +117,11 @@ export default function CookieSettings() {
     }
 
     if (consentRequired) {
-      // EEA/UK/CH: সম্মতি না দেওয়া পর্যন্ত বন্ধ, ব্যানার দেখাবে
+      // EEA/UK/CH: Funding Choices অটো ব্যানার দেখায়; কাস্টম ফলব্যাক সেটিংসে ডিফল্ট বন্ধ
       setSettings({ analytics: false, marketing: false });
-      setShowBanner(true);
     } else {
-      // বাকি সব দেশ: ডিফল্ট চালু, ব্যানার নেই
+      // বাকি সব দেশ: ডিফল্ট চালু
       setSettings({ analytics: true, marketing: true });
-      setShowBanner(false);
     }
   }, []);
 
@@ -142,7 +148,6 @@ export default function CookieSettings() {
     }
     setSettings({ analytics: prefs.analytics, marketing: prefs.marketing });
     setIsOpen(false);
-    setShowBanner(false);
     pushConsentUpdate({
       analytics: prefs.analytics,
       marketing: prefs.marketing,
@@ -156,54 +161,6 @@ export default function CookieSettings() {
 
   return (
     <>
-      {/* অটো ব্যানার: শুধু EEA/UK/CH ভিজিটর, পছন্দ সেভ না থাকলে */}
-      {showBanner && (
-        <section
-          role="region"
-          aria-label="কুকি সম্মতি"
-          className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-2xl rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 sm:inset-x-6 sm:p-5"
-        >
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            আপনার কুকি পছন্দ
-          </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-            প্রয়োজনীয় স্টোরেজ সাইট চালাতে ব্যবহৃত হয়। আপনার অঞ্চলে
-            অ্যানালিটিক্স ও মার্কেটিং প্রযুক্তি ঐচ্ছিক; আপনার সিদ্ধান্ত না
-            পাওয়া পর্যন্ত এগুলো চালু হবে না। বিস্তারিত জানতে{" "}
-            <Link
-              href="/cookie-policy"
-              className="font-semibold text-indigo-700 underline underline-offset-2 dark:text-indigo-400"
-            >
-              কুকি নীতি
-            </Link>{" "}
-            পড়ুন।
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => save(false, true)}
-              className="min-h-11 rounded-xl border border-zinc-300 px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              শুধু প্রয়োজনীয়
-            </button>
-            <button
-              type="button"
-              onClick={openSettings}
-              className="min-h-11 rounded-xl border border-zinc-300 px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              পছন্দ ঠিক করুন
-            </button>
-            <button
-              type="button"
-              onClick={() => save(true)}
-              className="min-h-11 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-zinc-100 dark:text-zinc-900"
-            >
-              সব গ্রহণ
-            </button>
-          </div>
-        </section>
-      )}
-
       {/* সবসময় থাকা ট্রিগার বাটন */}
       <button
         type="button"

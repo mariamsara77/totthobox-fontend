@@ -1,15 +1,22 @@
 import React from "react";
 
+const SITE_URL = "https://totthobox.com";
+const DEFAULT_LOGO_URL = `${SITE_URL}/og-image.png`;
+
+export interface ArticleStructuredDataContributor {
+  name: string;
+  slug: string;
+}
+
 export interface ArticleStructuredDataProps {
   title: string;
   description: string;
   url: string;
-  publishedTime?: string;
-  modifiedTime?: string;
-  authorName?: string;
-  authorUrl?: string;
-  imageUrl?: string;
+  publishedTime?: string | null;
+  modifiedTime?: string | null;
+  imageUrl?: string | null;
   section?: string;
+  contributors?: ArticleStructuredDataContributor[] | null;
 }
 
 export default function ArticleStructuredData({
@@ -18,12 +25,15 @@ export default function ArticleStructuredData({
   url,
   publishedTime,
   modifiedTime,
-  authorName = "Totthobox Editorial Team",
-  authorUrl = "https://totthobox.com/about-us",
-  imageUrl = "https://totthobox.com/og-image.png",
-  section = "Digital Services & Information",
+  imageUrl,
+  section,
+  contributors,
 }: ArticleStructuredDataProps) {
-  const schema = {
+  const validContributors = Array.isArray(contributors)
+    ? contributors.filter((c) => c && c.name && c.slug)
+    : [];
+
+  const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Article",
     mainEntityOfPage: {
@@ -31,27 +41,43 @@ export default function ArticleStructuredData({
       "@id": url,
     },
     headline: title,
-    description: description,
-    image: imageUrl ? [imageUrl] : ["https://totthobox.com/og-image.png"],
-    datePublished: publishedTime || "2026-01-01T00:00:00+06:00",
-    dateModified: modifiedTime || new Date().toISOString(),
-    articleSection: section,
+    description,
     inLanguage: "bn-BD",
     author: {
-      "@type": "Person",
-      name: authorName,
-      url: authorUrl,
+      "@type": "Organization",
+      name: "Totthobox",
+      url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       name: "Totthobox",
-      url: "https://totthobox.com",
+      url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: "https://totthobox.com/og-image.png",
+        url: DEFAULT_LOGO_URL,
       },
     },
   };
+
+  if (imageUrl) {
+    schema.image = [imageUrl];
+  }
+  if (section) {
+    schema.articleSection = section;
+  }
+  if (publishedTime) {
+    schema.datePublished = publishedTime;
+  }
+  if (modifiedTime) {
+    schema.dateModified = modifiedTime;
+  }
+  if (validContributors.length > 0) {
+    schema.contributor = validContributors.map((c) => ({
+      "@type": "Person",
+      name: c.name,
+      url: `${SITE_URL}/users/${encodeURIComponent(c.slug)}`,
+    }));
+  }
 
   return (
     <script

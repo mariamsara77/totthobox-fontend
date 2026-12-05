@@ -121,7 +121,7 @@ export default async function ContactPage({ params }: Props) {
           category={category}
           initialContactsData={initialContactsData}
         />
-        <div className="max-w-4xl mx-auto px-4 pb-8">
+        <div className="max-w-2xl mx-auto px-3 sm:px-4 pb-8">
           <Disclaimer type={slug === "emergency" ? "emergency" : "general"} />
         </div>
       </div>

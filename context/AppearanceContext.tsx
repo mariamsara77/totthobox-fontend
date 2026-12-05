@@ -22,8 +22,10 @@ import {
   resolveStoredFontSize,
   resolveStoredRadius,
   resolveStoredReduceMotion,
+  resolveStoredShowBorders,
   resolveStoredSidebarStyle,
   resolveStoredThemeMode,
+  SHOW_BORDERS_STORAGE_KEY,
   SIDEBAR_STYLE_STORAGE_KEY,
   THEME_MODE_STORAGE_KEY,
   type AccentId,
@@ -46,6 +48,7 @@ interface AppearanceContextValue extends AppearancePreferences {
   setFontSize: (fontSize: FontSizePreset) => void;
   setReduceMotion: (reduceMotion: boolean) => void;
   setSidebarStyle: (sidebarStyle: SidebarStyle) => void;
+  setShowBorders: (showBorders: boolean) => void;
   resetAppearance: () => void;
 }
 
@@ -98,6 +101,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       const sidebarStyle = resolveStoredSidebarStyle(
         window.localStorage.getItem(SIDEBAR_STYLE_STORAGE_KEY),
       );
+      const showBorders = resolveStoredShowBorders(
+        window.localStorage.getItem(SHOW_BORDERS_STORAGE_KEY),
+      );
 
       loaded = {
         mode,
@@ -107,6 +113,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         fontSize,
         reduceMotion,
         sidebarStyle,
+        showBorders,
       };
     } catch {
       // Ignore storage errors in restricted contexts
@@ -133,6 +140,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
           next.reduceMotion = resolveStoredReduceMotion(event.newValue);
         } else if (event.key === SIDEBAR_STYLE_STORAGE_KEY) {
           next.sidebarStyle = resolveStoredSidebarStyle(event.newValue);
+        } else if (event.key === SHOW_BORDERS_STORAGE_KEY) {
+          next.showBorders = resolveStoredShowBorders(event.newValue);
         } else {
           return prev;
         }
@@ -211,6 +220,11 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       updatePref("sidebarStyle", SIDEBAR_STYLE_STORAGE_KEY, sidebarStyle),
     [updatePref],
   );
+  const setShowBorders = useCallback(
+    (showBorders: boolean) =>
+      updatePref("showBorders", SHOW_BORDERS_STORAGE_KEY, showBorders),
+    [updatePref],
+  );
 
   const resetAppearance = useCallback(() => {
     setPrefs(DEFAULT_APPEARANCE);
@@ -229,6 +243,10 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       SIDEBAR_STYLE_STORAGE_KEY,
       DEFAULT_APPEARANCE.sidebarStyle,
     );
+    safeSetStorage(
+      SHOW_BORDERS_STORAGE_KEY,
+      String(DEFAULT_APPEARANCE.showBorders),
+    );
   }, []);
 
   return (
@@ -244,6 +262,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         setFontSize,
         setReduceMotion,
         setSidebarStyle,
+        setShowBorders,
         resetAppearance,
       }}
     >

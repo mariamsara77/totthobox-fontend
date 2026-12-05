@@ -19,7 +19,7 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-zinc-500">
+        <div className="mx-auto max-w-2xl px-3 sm:px-4 py-12 text-center text-sm text-zinc-500">
           অনুসন্ধান ইঞ্জিন লোড হচ্ছে...
         </div>
       }

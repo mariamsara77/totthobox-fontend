@@ -1,9 +1,18 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  type FocusEvent,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
+  FileText,
   Settings,
   MessageSquare,
   LogOut,
@@ -15,7 +24,10 @@ import { useAuthModal } from "@/context/AuthModalContext";
 interface ProfileMenuProps {
   variant?: "default" | "sidebar";
   collapsed?: boolean;
-  onHover?: (e: React.MouseEvent<HTMLElement>, label: string) => void;
+  onHover?: (
+    e: ReactMouseEvent<HTMLElement> | FocusEvent<HTMLElement>,
+    label: string,
+  ) => void;
   onLeave?: () => void;
 }
 
@@ -27,7 +39,9 @@ export default function ProfileMenu({
 }: ProfileMenuProps) {
   const { user, loading, isLoading, logout } = useAuth();
   const { openLoginModal } = useAuthModal();
+  const pathname = usePathname();
   const isAuthLoading = loading ?? isLoading;
+  const isMyPostsActive = pathname?.startsWith("/settings/community") ?? false;
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -66,12 +80,13 @@ export default function ProfileMenu({
     const dropdownWidth = 256;
 
     if (isSidebar) {
+      const leftPos = collapsed
+        ? Math.min(rect.right + 10, window.innerWidth - dropdownWidth - 8)
+        : Math.max(8, Math.min(rect.left, window.innerWidth - dropdownWidth - 8));
       setStyle({
         position: "fixed",
-        bottom: `${window.innerHeight - rect.top + 8}px`,
-        left: collapsed
-          ? `${rect.left}px`
-          : `${Math.max(8, rect.right - dropdownWidth)}px`,
+        bottom: `${Math.max(8, window.innerHeight - rect.top + 8)}px`,
+        left: `${leftPos}px`,
         width: `${dropdownWidth}px`,
         zIndex: 9999,
       });
@@ -150,9 +165,12 @@ export default function ProfileMenu({
   // ========== Loading ==========
   if (isAuthLoading && !showLoginFallback) {
     return isSidebar ? (
-      <div className="h-10 w-full animate-pulse rounded-lg bg-zinc-400/10" />
+      <div
+        aria-hidden="true"
+        className="h-10 w-full rounded-lg bg-[var(--surface-raised)]"
+      />
     ) : (
-      <div className="h-10 w-10 animate-pulse rounded-full bg-zinc-400/20" />
+      <div className="h-10 w-10 rounded-full bg-zinc-400/20" />
     );
   }
 
@@ -162,15 +180,27 @@ export default function ProfileMenu({
       return (
         <button
           type="button"
+          data-sidebar-row="true"
           onClick={() => openLoginModal()}
           onMouseEnter={(e) => collapsed && onHover?.(e, "লগইন")}
           onMouseLeave={onLeave}
-          className={`flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-lg)] px-3 py-2.5 text-left text-sm transition-colors hover:bg-zinc-200/60 dark:hover:bg-zinc-800 ${
-            collapsed ? "justify-center" : ""
+          onFocus={(e) => collapsed && onHover?.(e, "লগইন")}
+          onBlur={onLeave}
+          aria-label={collapsed ? "লগইন" : undefined}
+          className={`group flex min-h-10 w-full items-center rounded-lg text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)] motion-reduce:transition-none ${
+            collapsed ? "justify-center px-0" : "gap-2 px-2 text-left"
           }`}
         >
-          <UserIcon size={18} />
-          {!collapsed && <span>লগইন</span>}
+          <span
+            aria-hidden="true"
+            className="flex size-5 shrink-0 items-center justify-center"
+          >
+            <UserIcon
+              className="size-4 text-[var(--text-muted)] transition-colors duration-150 group-hover:text-[var(--text-primary)]"
+              strokeWidth={1.5}
+            />
+          </span>
+          {!collapsed && <span data-sidebar-text="true">লগইন</span>}
         </button>
       );
     }
@@ -207,15 +237,20 @@ export default function ProfileMenu({
       <button
         ref={buttonRef}
         type="button"
+        data-sidebar-row={isSidebar ? "true" : undefined}
         onClick={toggleDropdown}
         onMouseEnter={(e) => isSidebar && collapsed && onHover?.(e, displayName)}
         onMouseLeave={isSidebar ? onLeave : undefined}
+        onFocus={(e) => isSidebar && collapsed && onHover?.(e, displayName)}
+        onBlur={isSidebar ? onLeave : undefined}
         aria-label="প্রোফাইল মেনু"
         aria-expanded={isDropdownOpen}
         className={
           isSidebar
-            ? `flex min-h-11 w-full items-center gap-2 rounded-xl px-2 py-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
-                collapsed ? "justify-center" : "bg-zinc-100/70 dark:bg-zinc-800/60 text-left"
+            ? `flex min-h-11 w-full items-center rounded-lg transition-colors duration-150 motion-reduce:transition-none ${
+                collapsed
+                  ? "justify-center px-0 hover:bg-[var(--surface-raised)]"
+                  : "gap-2 border border-[var(--surface-hairline)] bg-[var(--surface-card)] px-2 py-1.5 text-left hover:bg-[var(--surface-raised)]"
               }`
             : "flex min-h-11 min-w-11 items-center justify-center rounded-full"
         }
@@ -226,15 +261,20 @@ export default function ProfileMenu({
           referrerPolicy="no-referrer"
           className={
             isSidebar
-              ? "h-8 w-8 shrink-0 rounded-full border border-zinc-400/25 object-cover dark:border-zinc-700"
+              ? "size-6 shrink-0 rounded-full border border-[var(--surface-hairline)] object-cover"
               : "size-10 cursor-pointer rounded-full border border-zinc-400/25 object-cover hover:border-2"
           }
         />
 
         {isSidebar && !collapsed && (
-          <div className="flex min-w-0 flex-col overflow-hidden">
-            <span className="truncate text-sm">{displayName}</span>
-            <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+          <div
+            data-sidebar-text="true"
+            className="flex min-w-0 flex-1 flex-col overflow-hidden"
+          >
+            <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+              {displayName}
+            </span>
+            <span className="truncate text-xs text-[var(--text-muted)]">
               {displayEmail}
             </span>
           </div>
@@ -255,7 +295,7 @@ export default function ProfileMenu({
             role="menu"
           >
             <div
-              className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-950"
+              className="surface-glass overflow-hidden rounded-xl border border-[var(--surface-border)] shadow-lg"
             >
               {/* Header */}
               <div className="flex items-center gap-3 px-4 py-3">
@@ -279,38 +319,55 @@ export default function ProfileMenu({
 
               <div className="space-y-1 p-2">
                 <Link
-                  href="/settings/profile"
-                  className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  href="/settings/community"
+                  className={`flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    isMyPostsActive
+                      ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
+                  }`}
                   onClick={() => setIsDropdownOpen(false)}
                   role="menuitem"
                 >
-                  <Settings className="size-5" />
-                  Settings
+                  <FileText
+                    className={`size-4 ${isMyPostsActive ? "text-[var(--accent-ink)]" : "text-[var(--text-muted)]"}`}
+                    strokeWidth={1.5}
+                  />
+                  {isSidebar ? "আমার পোস্টসমূহ" : "My Posts"}
+                </Link>
+
+                <Link
+                  href="/settings/profile"
+                  className="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
+                  onClick={() => setIsDropdownOpen(false)}
+                  role="menuitem"
+                >
+                  <Settings className="size-4 text-[var(--text-muted)]" strokeWidth={1.5} />
+                  {isSidebar ? "সেটিংস" : "Settings"}
                 </Link>
 
                 <Link
                   href={`/messages/${user.slug || user.id}`}
-                  className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  className="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
                   onClick={() => setIsDropdownOpen(false)}
                   role="menuitem"
                 >
-                  <MessageSquare className="size-5" />
-                  Messages
+                  <MessageSquare className="size-4 text-[var(--text-muted)]" strokeWidth={1.5} />
+                  {isSidebar ? "মেসেজ" : "Messages"}
                 </Link>
               </div>
 
-              <div className="h-px bg-zinc-400/25" />
+              <div className="h-px bg-[var(--surface-hairline)]" />
 
               <div className="p-2">
                 <button
                   type="button"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 disabled:opacity-50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                  className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--status-danger)] transition-colors hover:bg-[var(--status-danger-soft)] disabled:opacity-50"
                   role="menuitem"
                 >
-                  <LogOut className="size-5" />
-                  {isLoggingOut ? "লগআউট হচ্ছে..." : "Log Out"}
+                  <LogOut className="size-4" strokeWidth={1.5} />
+                  {isLoggingOut ? "লগআউট হচ্ছে..." : isSidebar ? "লগআউট" : "Log Out"}
                 </button>
               </div>
             </div>

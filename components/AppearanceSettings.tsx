@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Sliders,
   Sparkles,
+  Square,
   Sun,
   Type,
 } from "lucide-react";
@@ -74,6 +75,7 @@ export default function AppearanceSettings({
     fontSize,
     reduceMotion,
     sidebarStyle,
+    showBorders,
     mounted,
     setMode,
     setAccent,
@@ -82,6 +84,7 @@ export default function AppearanceSettings({
     setFontSize,
     setReduceMotion,
     setSidebarStyle,
+    setShowBorders,
     resetAppearance,
   } = useAppearance();
 
@@ -451,6 +454,46 @@ export default function AppearanceSettings({
           <span
             className={`size-5 rounded-full bg-white shadow-xs transition-transform ${
               reduceMotion ? "translate-x-5" : "translate-x-0"
+            }`}
+          />
+        </span>
+      </button>
+
+      {/* 6. Bordered Mode Toggle (Off by default) */}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={showBorders}
+        onClick={() => setShowBorders(!showBorders)}
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-[var(--surface-card)] px-3.5 py-2.5 text-left shadow-[0_0_0_1px_var(--surface-hairline)] transition-colors hover:bg-[var(--surface-raised)]"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Square
+            className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span className="min-w-0">
+            <span className="block text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              বর্ডার দেখান (Bordered Mode)
+            </span>
+            <span className="block text-xs text-zinc-500 dark:text-zinc-400">
+              কার্ড, ইনপুট ও প্যানেলে সূক্ষ্ম বর্ডার যুক্ত করুন
+            </span>
+          </span>
+        </span>
+
+        <span
+          aria-hidden="true"
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+            showBorders
+              ? "bg-[var(--accent-primary)]"
+              : "bg-zinc-300 dark:bg-zinc-700"
+          }`}
+        >
+          <span
+            className={`size-5 rounded-full bg-white shadow-xs transition-transform ${
+              showBorders ? "translate-x-5" : "translate-x-0"
             }`}
           />
         </span>

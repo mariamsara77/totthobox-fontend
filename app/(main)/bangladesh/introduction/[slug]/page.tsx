@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import IntroductionShowClient from "./IntroductionShowClient";
+import ContributorsSection from "@/components/creators/ContributorsSection";
+import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
+import { getItemCreatorsServer } from "@/lib/api/creators";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
@@ -25,6 +28,8 @@ type IntroMeta = {
   description?: string;
   intro_category?: string;
   image_url?: string;
+  created_at?: string;
+  updated_at?: string;
 };
 
 const getIntro = cache(async function getIntro(slug: string): Promise<IntroMeta | null> {
@@ -110,5 +115,31 @@ export default async function IntroductionShowPage({ params }: Props) {
     notFound();
   }
 
-  return <IntroductionShowClient intro={intro} />;
+  const creators = await getItemCreatorsServer("intro-bd", intro.id);
+  const plainDescription = (intro.description || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description =
+    plainDescription.slice(0, 160) ||
+    `${intro.title} — বাংলাদেশের পরিচিতি ও বিস্তারিত তথ্য।`;
+
+  return (
+    <>
+      <ArticleStructuredData
+        title={intro.title}
+        description={description}
+        url={`https://totthobox.com/bangladesh/introduction/${encodeURIComponent(intro.slug || slug)}`}
+        publishedTime={intro.created_at}
+        modifiedTime={intro.updated_at}
+        imageUrl={intro.image_url}
+        section="বাংলাদেশের পরিচিতি"
+        contributors={creators}
+      />
+      <IntroductionShowClient intro={intro} />
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 pb-8">
+        <ContributorsSection creators={creators} updatedAt={intro.updated_at} />
+      </div>
+    </>
+  );
 }

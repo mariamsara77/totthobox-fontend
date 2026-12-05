@@ -58,7 +58,7 @@ export default function OfflinePage() {
   };
 
   return (
-    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-4 py-12 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-12 text-zinc-900 dark:text-zinc-100">
       <section className="w-full max-w-lg text-center space-y-6">
         <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-100/80 text-zinc-700 shadow-xs dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
           <WifiOff className="size-7" aria-hidden="true" />
@@ -70,7 +70,8 @@ export default function OfflinePage() {
           </h1>
 
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-            আপনার ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ ফিরে এলে পেজটি স্বয়ংক্রিয়ভাবে রিলোড হবে।
+            আপনার ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। সংযোগ ফিরে এলে পেজটি
+            স্বয়ংক্রিয়ভাবে রিলোড হবে।
           </p>
         </div>
 

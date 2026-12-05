@@ -1,21 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   ChevronDown,
   ChevronRight,
-  Globe,
+  Layers,
+  MessageSquare,
   Search,
-  Sparkles,
+  SlidersHorizontal,
   User as UserIcon,
   X,
 } from "lucide-react";
 import BrandIcon from "@/components/BrandIcon";
 import SidebarThemeControl from "@/components/navigation/SidebarThemeControl";
 import Icon from "@/components/ui/Icon";
-import { NAVIGATION_REGISTRY } from "@/config/navigation";
+import { type NavItem } from "@/config/navigation";
+import {
+  fetchSidebarContactCategories,
+  formatBanglaCount,
+  getOrganizedSidebarSections,
+  isRegistryItemActive,
+} from "@/components/navigation/sidebar-utils";
 import { useMobileNav } from "@/context/MobileNavContext";
 import { useSearchModal } from "@/context/SearchModalContext";
 import { useSettingsModal } from "@/context/SettingsModalContext";
@@ -30,6 +37,132 @@ const POLICY_LINKS = [
   { href: "/disclaimer", label: "দায়মুক্তি" },
 ];
 
+function DrawerItemList({
+  panelId,
+  items,
+  pathname,
+  onNavigate,
+}: {
+  panelId: string;
+  items: NavItem[];
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const hasQueryItems = items.some((item) => item.href.includes("?"));
+
+  if (!hasQueryItems) {
+    return (
+      <DrawerItemListView
+        panelId={panelId}
+        items={items}
+        pathname={pathname}
+        searchParams={null}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  return (
+    <Suspense
+      fallback={
+        <DrawerItemListView
+          panelId={panelId}
+          items={items}
+          pathname={pathname}
+          searchParams={null}
+          onNavigate={onNavigate}
+        />
+      }
+    >
+      <DrawerItemListWithParams
+        panelId={panelId}
+        items={items}
+        pathname={pathname}
+        onNavigate={onNavigate}
+      />
+    </Suspense>
+  );
+}
+
+function DrawerItemListWithParams({
+  panelId,
+  items,
+  pathname,
+  onNavigate,
+}: {
+  panelId: string;
+  items: NavItem[];
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const searchParams = useSearchParams();
+  return (
+    <DrawerItemListView
+      panelId={panelId}
+      items={items}
+      pathname={pathname}
+      searchParams={searchParams}
+      onNavigate={onNavigate}
+    />
+  );
+}
+
+function DrawerItemListView({
+  panelId,
+  items,
+  pathname,
+  searchParams,
+  onNavigate,
+}: {
+  panelId: string;
+  items: NavItem[];
+  pathname: string;
+  searchParams: URLSearchParams | null;
+  onNavigate: () => void;
+}) {
+  return (
+    <ul
+      id={panelId}
+      className="space-y-0.5 border-t border-[var(--surface-hairline)] p-1.5"
+    >
+      {items.map((item) => {
+        const active = isRegistryItemActive(item, pathname, searchParams);
+        return (
+          <li key={item.id}>
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-11 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none ${
+                active
+                  ? "bg-[var(--accent-soft)] text-[var(--accent-ink)] shadow-[inset_0_0_0_1px_var(--accent-soft-border)]"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-5 shrink-0 items-center justify-center"
+              >
+                <Icon
+                  name={item.icon}
+                  size={16}
+                  strokeWidth={1.5}
+                  className={
+                    active
+                      ? "text-[var(--accent-ink)]"
+                      : "text-[var(--text-muted)]"
+                  }
+                />
+              </span>
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function MobileNavDrawer() {
   const pathname = usePathname();
   const { isDrawerOpen, closeDrawer } = useMobileNav();
@@ -37,7 +170,86 @@ export default function MobileNavDrawer() {
   const { openSettingsModal } = useSettingsModal();
   const { user, isLoggedIn } = useAuth();
   const { openLoginModal } = useAuthModal();
-  const [expandedCat, setExpandedCat] = useState<string | null>("tools");
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const [dynamicContactItems, setDynamicContactItems] = useState<
+    NavItem[] | null
+  >(null);
+
+  useEffect(() => {
+    if (!isDrawerOpen || dynamicContactItems !== null) return;
+    let active = true;
+
+    fetchSidebarContactCategories()
+      .then((cats) => {
+        if (!active || cats.length === 0) return;
+        const mapped: NavItem[] = cats.map((cat) => ({
+          id: `emg-dyn-${cat.slug}`,
+          label: String(cat.name),
+          description: `${cat.name} জরুরি যোগাযোগ নম্বর`,
+          href: `/contact/${cat.slug}`,
+          icon: cat.slug === "police" ? "PhoneCall" : "Phone",
+          category: "emergency",
+          enabled: true,
+          indexable: true,
+          adsEnabled: true,
+        }));
+        setDynamicContactItems(mapped);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, [isDrawerOpen, dynamicContactItems]);
+
+  const sections = useMemo(
+    () =>
+      getOrganizedSidebarSections()
+        .map((section) => ({
+          ...section,
+          categories: section.categories
+            .map((cat) => ({
+              ...cat,
+              items:
+                cat.id === "emergency" && dynamicContactItems
+                  ? dynamicContactItems
+                  : cat.items.filter((item) => item.enabled),
+            }))
+            .filter((cat) => cat.items.length > 0),
+        }))
+        .filter((section) => section.categories.length > 0),
+    [dynamicContactItems],
+  );
+
+  const activeCategoryId = useMemo(() => {
+    const match = sections
+      .flatMap((section) => section.categories)
+      .find((cat) =>
+        cat.items.some((item) => isRegistryItemActive(item, pathname)),
+      );
+    return match?.id ?? "tools";
+  }, [sections, pathname]);
+
+  const [expandedCat, setExpandedCat] = useState<string | null>(
+    activeCategoryId,
+  );
+
+  const [prevOpen, setPrevOpen] = useState(false);
+  if (isDrawerOpen !== prevOpen) {
+    setPrevOpen(isDrawerOpen);
+    if (isDrawerOpen) {
+      setExpandedCat(activeCategoryId);
+    }
+  }
+
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const raf = requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [isDrawerOpen]);
 
   useEffect(() => {
     if (!isDrawerOpen) return;
@@ -62,34 +274,35 @@ export default function MobileNavDrawer() {
         type="button"
         aria-label="মেনু বন্ধ করুন"
         onClick={closeDrawer}
-        className="tb-backdrop-enter fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+        className="tb-backdrop-enter fixed inset-0 bg-black/45 backdrop-blur-[2px] motion-reduce:animate-none"
       />
 
       {/* Slide-over drawer */}
-      <aside className="tb-drawer-enter pwa-safe-top pb-safe relative z-10 flex h-dvh w-[86vw] max-w-sm flex-col bg-[var(--surface-sunken)] shadow-xl">
+      <aside className="tb-drawer-enter pwa-safe-top pb-safe surface-glass relative z-10 flex h-dvh w-[86vw] max-w-xs flex-col shadow-xl motion-reduce:animate-none sm:max-w-sm">
         {/* Header */}
-        <div className="flex h-14 shrink-0 items-center justify-between px-4 shadow-[0_1px_0_var(--surface-hairline)]">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--surface-hairline)] px-4">
           <Link
             href="/"
             onClick={closeDrawer}
-            className="flex min-h-11 items-center gap-2 text-base font-semibold text-zinc-900 dark:text-zinc-100"
+            className="flex min-h-11 items-center gap-2 text-base font-semibold text-[var(--text-primary)]"
           >
-            <BrandIcon className="size-6" />
+            <BrandIcon className="size-5 shrink-0" />
             <span>Totthobox</span>
           </Link>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={closeDrawer}
             aria-label="মেনু বন্ধ করুন"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-zinc-100 active:scale-95 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)] motion-reduce:transition-none"
           >
-            <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
+        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
           {/* Quick Search */}
           <button
             type="button"
@@ -97,101 +310,167 @@ export default function MobileNavDrawer() {
               closeDrawer();
               openSearchModal();
             }}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-xl bg-[var(--surface-card)] px-3.5 text-left text-sm text-zinc-600 shadow-[0_0_0_1px_var(--surface-hairline)] transition-colors hover:text-zinc-900 active:scale-[0.98] dark:text-zinc-300 dark:hover:text-zinc-100"
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg border border-[var(--surface-hairline)] bg-[var(--surface-card)] px-3 text-left text-sm text-[var(--text-secondary)] shadow-[var(--shadow-xs)] transition-colors hover:border-[var(--surface-border)] hover:text-[var(--text-primary)] motion-reduce:transition-none"
           >
-            <Search className="size-4 shrink-0 text-zinc-500" strokeWidth={1.75} aria-hidden="true" />
-            <span className="truncate">টুল, ক্যালকুলেটর বা তথ্য খুঁজুন</span>
+            <Search
+              className="size-4 shrink-0 text-[var(--text-muted)]"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span className="truncate">টুল বা তথ্য খুঁজুন</span>
           </button>
 
-          {/* Navigation Tree */}
-          <nav aria-label="বিভাগ ও সেবাসমূহ" className="space-y-1.5">
-            <h2 className="pb-1 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              সকল বিভাগ
-            </h2>
-
-            {NAVIGATION_REGISTRY.map((cat) => {
-              const isOpen = expandedCat === cat.id;
+          {/* Organized Sections */}
+          <nav aria-label="বিভাগ ও সেবাসমূহ" className="space-y-4">
+            {sections.map((section) => {
+              const headingId = `drawer-section-${section.id}`;
               return (
-                <div
-                  key={cat.id}
-                  className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/50"
+                <section
+                  key={section.id}
+                  aria-labelledby={headingId}
+                  className="space-y-1.5"
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setExpandedCat(isOpen ? null : cat.id)}
-                    className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-medium text-zinc-900 transition-colors active:scale-[0.99] dark:text-zinc-100"
+                  <div
+                    id={headingId}
+                    className="px-1 text-xs font-medium text-[var(--text-muted)]"
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Icon
-                        name={cat.icon}
-                        size={17}
-                        strokeWidth={1.75}
-                        className="shrink-0 text-zinc-500 dark:text-zinc-400"
-                      />
-                      <span className="truncate">{cat.shortTitle}</span>
-                    </span>
-                    {isOpen ? (
-                      <ChevronDown className="size-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
-                    ) : (
-                      <ChevronRight className="size-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
-                    )}
-                  </button>
+                    {section.title}
+                  </div>
 
-                  {isOpen && (
-                    <div className="space-y-0.5 border-t border-zinc-100 px-2 py-2 dark:border-zinc-800">
-                      {cat.items.map((item) => {
-                        const active = pathname === item.href;
-                        return (
-                          <Link
-                            key={item.id}
-                            href={item.href}
-                            onClick={closeDrawer}
-                            className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors ${
-                              active
-                                ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-ink)]"
-                                : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                            }`}
+                  <div className="space-y-1.5">
+                    {section.categories.map((cat) => {
+                      const isOpen = expandedCat === cat.id;
+                      const panelId = `drawer-panel-${cat.id}`;
+                      return (
+                        <div
+                          key={cat.id}
+                          className="overflow-hidden rounded-xl border border-[var(--surface-hairline)] bg-[var(--surface-card)]"
+                        >
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            onClick={() =>
+                              setExpandedCat(isOpen ? null : cat.id)
+                            }
+                            className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)] motion-reduce:transition-none"
                           >
-                            <Icon
-                              name={item.icon}
-                              size={16}
-                              strokeWidth={1.75}
-                              className="shrink-0 opacity-75"
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                aria-hidden="true"
+                                className="flex size-5 shrink-0 items-center justify-center"
+                              >
+                                <Icon
+                                  name={cat.icon}
+                                  size={16}
+                                  strokeWidth={1.5}
+                                  className="text-[var(--text-muted)]"
+                                />
+                              </span>
+                              <span className="truncate">{cat.shortTitle}</span>
+                            </span>
+
+                            <span className="flex shrink-0 items-center gap-1.5">
+                              <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                                {formatBanglaCount(cat.items.length)}
+                              </span>
+                              {isOpen ? (
+                                <ChevronDown
+                                  className="size-4 text-[var(--text-muted)]"
+                                  strokeWidth={1.5}
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <ChevronRight
+                                  className="size-4 text-[var(--text-muted)]"
+                                  strokeWidth={1.5}
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </span>
+                          </button>
+
+                          {isOpen && (
+                            <DrawerItemList
+                              panelId={panelId}
+                              items={cat.items}
+                              pathname={pathname}
+                              onNavigate={closeDrawer}
                             />
-                            <span className="truncate">{item.label}</span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
               );
             })}
 
-            <Link
-              href="/ai/chat"
-              onClick={closeDrawer}
-              className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
-                pathname.startsWith("/ai")
-                  ? "border-[var(--accent-soft-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                  : "border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-200"
-              }`}
-            >
-              <Sparkles className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Totthobox AI সহায়ক</span>
-            </Link>
+            {/* Utility shortcuts */}
+            <div className="space-y-1.5 border-t border-[var(--surface-hairline)] pt-3">
+              <Link
+                href="/ai/chat"
+                onClick={closeDrawer}
+                aria-current={pathname.startsWith("/ai") ? "page" : undefined}
+                className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none ${
+                  pathname.startsWith("/ai")
+                    ? "border-[var(--accent-soft-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                    : "border-[var(--surface-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)]"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-5 shrink-0 items-center justify-center"
+                >
+                  <MessageSquare
+                    className={`size-4 ${
+                      pathname.startsWith("/ai")
+                        ? "text-[var(--accent-ink)]"
+                        : "text-[var(--text-muted)]"
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                </span>
+                <span>Totthobox AI</span>
+              </Link>
+
+              <Link
+                href="/services"
+                onClick={closeDrawer}
+                aria-current={pathname === "/services" ? "page" : undefined}
+                className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none ${
+                  pathname === "/services"
+                    ? "border-[var(--accent-soft-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                    : "border-[var(--surface-hairline)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-5 shrink-0 items-center justify-center"
+                >
+                  <Layers
+                    className={`size-4 ${
+                      pathname === "/services"
+                        ? "text-[var(--accent-ink)]"
+                        : "text-[var(--text-muted)]"
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                </span>
+                <span>সকল সেবার তালিকা</span>
+              </Link>
+            </div>
           </nav>
 
           {/* Policy Links */}
-          <div className="pt-2">
+          <div className="border-t border-[var(--surface-hairline)] pt-2">
             <div className="flex flex-wrap gap-x-3 gap-y-1">
               {POLICY_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={closeDrawer}
-                  className="inline-flex min-h-10 items-center text-xs text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  className="inline-flex min-h-10 items-center text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                 >
                   {link.label}
                 </Link>
@@ -201,9 +480,10 @@ export default function MobileNavDrawer() {
         </div>
 
         {/* Sticky Bottom Footer: Theme & Account */}
-        <div className="shrink-0 space-y-2.5 bg-[var(--surface-sunken)] p-3 shadow-[0_-1px_0_var(--surface-hairline)]">
+        <div className="shrink-0 space-y-2 border-t border-[var(--surface-hairline)] bg-[var(--surface-sunken)] p-3">
           <SidebarThemeControl
             touchFriendly
+            showSettingsButton={false}
             onOpenSettings={() => {
               closeDrawer();
               openSettingsModal();
@@ -217,19 +497,27 @@ export default function MobileNavDrawer() {
                 closeDrawer();
                 openSettingsModal();
               }}
-              className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--surface-card)] px-3 text-xs font-medium text-zinc-700 shadow-[0_0_0_1px_var(--surface-hairline)] transition-colors hover:bg-[var(--surface-raised)] active:scale-95 dark:text-zinc-300"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--surface-hairline)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)] motion-reduce:transition-none"
             >
-              <Globe className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>ভাষা ও সেটিংস</span>
+              <SlidersHorizontal
+                className="size-4 text-[var(--text-muted)]"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <span className="truncate">থিম ও ভাষা</span>
             </button>
 
             {isLoggedIn && user ? (
               <Link
                 href="/settings/profile"
                 onClick={closeDrawer}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--surface-card)] px-3 text-xs font-medium text-zinc-700 shadow-[0_0_0_1px_var(--surface-hairline)] transition-colors hover:bg-[var(--surface-raised)] active:scale-95 dark:text-zinc-300"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--surface-hairline)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--surface-raised)] motion-reduce:transition-none"
               >
-                <UserIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <UserIcon
+                  className="size-4 text-[var(--text-muted)]"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <span className="truncate">{user.name || "প্রোফাইল"}</span>
               </Link>
             ) : (
@@ -239,9 +527,13 @@ export default function MobileNavDrawer() {
                   closeDrawer();
                   openLoginModal();
                 }}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-medium text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)] active:scale-95"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-medium text-[var(--accent-foreground)] transition-colors duration-150 hover:bg-[var(--accent-hover)] motion-reduce:transition-none"
               >
-                <UserIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <UserIcon
+                  className="size-4"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <span>লগইন</span>
               </button>
             )}

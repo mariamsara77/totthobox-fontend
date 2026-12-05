@@ -1,6 +1,12 @@
 import React from "react";
 import Link from "next/link";
-import { BookOpen, HelpCircle, AlertCircle, ArrowRight, ChevronDown } from "lucide-react";
+import {
+  BookOpen,
+  HelpCircle,
+  AlertCircle,
+  ArrowRight,
+  ChevronDown,
+} from "lucide-react";
 
 export interface EditorialArticle {
   title: string;
@@ -34,8 +40,21 @@ interface EditorialSectionProps {
   className?: string;
 }
 
-export default function EditorialSection({ article, className = "" }: EditorialSectionProps) {
-  const { title, badge, subtitle, introduction, sections, faqs, disclaimer, sources, relatedLinks } = article;
+export default function EditorialSection({
+  article,
+  className = "",
+}: EditorialSectionProps) {
+  const {
+    title,
+    badge,
+    subtitle,
+    introduction,
+    sections,
+    faqs,
+    disclaimer,
+    sources,
+    relatedLinks,
+  } = article;
 
   const faqSchema =
     faqs && faqs.length > 0
@@ -124,7 +143,7 @@ export default function EditorialSection({ article, className = "" }: EditorialS
             {faqs.map((faq, idx) => (
               <details
                 key={idx}
-                className="group rounded-2xl bg-zinc-100/60 dark:bg-zinc-900/30 border border-zinc-200/60 dark:border-zinc-800/60 overflow-hidden"
+                className="group rounded-2xl bg-zinc-400/10 border border-zinc-200/60 dark:border-zinc-800/60 overflow-hidden"
               >
                 <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/30 dark:hover:bg-zinc-800/30 transition">
                   <span>{faq.question}</span>
@@ -143,11 +162,11 @@ export default function EditorialSection({ article, className = "" }: EditorialS
       {sources && sources.length > 0 && (
         <section className="space-y-3 border-t border-zinc-200/60 pt-4 dark:border-zinc-800/60">
           <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-            তথ্যসূত্র ও আরও পড়ুন
+            আরও পড়ুন (বাইরের উৎস)
           </h3>
           <ul className="space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
-            {sources.map((source) => (
-              <li key={source.url}>
+            {sources.map((source, idx) => (
+              <li key={`${source.url}-${idx}`}>
                 <a
                   href={source.url}
                   target="_blank"
@@ -165,14 +184,16 @@ export default function EditorialSection({ article, className = "" }: EditorialS
             ))}
           </ul>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            সূত্রের সাধারণ তালিকা দেওয়া হয়েছে; প্রতিটি তথ্য বা দাবির পাশে নির্দিষ্ট নথি-রেফারেন্স যোগ করার কাজ সম্পাদকীয়ভাবে যাচাই করা প্রয়োজন।
+            সূত্রের সাধারণ তালিকা দেওয়া হয়েছে; প্রতিটি তথ্য বা দাবির পাশে
+            নির্দিষ্ট নথি-রেফারেন্স যোগ করার কাজ সম্পাদকীয়ভাবে যাচাই করা
+            প্রয়োজন।
           </p>
         </section>
       )}
 
       {/* Disclaimer */}
       {disclaimer && (
-        <div className="p-4 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 flex items-start gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+        <div className="p-4 rounded-2xl bg-yellow-400/10 border border-zinc-200 dark:border-zinc-800 flex items-start gap-3 text-xs text-zinc-600 dark:text-zinc-400">
           <AlertCircle className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
           <p className="leading-relaxed">{disclaimer}</p>
         </div>
@@ -190,7 +211,7 @@ export default function EditorialSection({ article, className = "" }: EditorialS
               <Link
                 key={idx}
                 href={link.href}
-                className="p-3.5 rounded-xl bg-zinc-100/60 dark:bg-zinc-900/30 border border-zinc-200/60 dark:border-zinc-800/60 hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 transition group block"
+                className="p-3.5 rounded-xl bg-zinc-400/10 border border-zinc-200/60 dark:border-zinc-800/60 hover:bg-zinc-400/25 transition group block"
               >
                 <div className="flex items-center justify-between text-xs font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
                   <span>{link.title}</span>

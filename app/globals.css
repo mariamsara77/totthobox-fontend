@@ -8,16 +8,16 @@
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 0.875rem;
   --color-zinc-50: #fafafa;
-  --color-zinc-100: #f4f4f5;
-  --color-zinc-200: #e4e4e7;
-  --color-zinc-300: #d4d4d8;
-  --color-zinc-400: #a1a1aa;
-  --color-zinc-500: #71717a;
-  --color-zinc-600: #52525b;
-  --color-zinc-700: #3f3f46;
-  --color-zinc-800: #27272a;
-  --color-zinc-900: #18181b;
-  --color-zinc-950: #09090b;
+  --color-zinc-100: #f5f5f5;
+  --color-zinc-200: #e5e5e5;
+  --color-zinc-300: #d4d4d4;
+  --color-zinc-400: #a3a3a3;
+  --color-zinc-500: #737373;
+  --color-zinc-600: #525252;
+  --color-zinc-700: #404040;
+  --color-zinc-800: #262626;
+  --color-zinc-900: #171717;
+  --color-zinc-950: #0a0a0a;
 
   --color-accent: var(--accent-primary);
   --color-accent-content: var(--accent-ink);
@@ -35,13 +35,13 @@
    ========================================= */
 :root {
   --surface-bg: #fafafa;
-  --surface-card: #ffffff;
-  --surface-raised: #f4f4f5;
-  --surface-sunken: #f2f4f7;
-  --surface-subtle: #f8fafc;
-  --surface-topbar: rgba(250, 250, 250, 0.84);
-  --surface-hairline: rgba(24, 24, 27, 0.08);
-  --surface-border: #e4e4e7;
+  --surface-card: rgba(163, 163, 163, 0.1);
+  --surface-raised: rgba(163, 163, 163, 0.16);
+  --surface-sunken: rgba(163, 163, 163, 0.08);
+  --surface-subtle: rgba(163, 163, 163, 0.06);
+  --surface-topbar: rgba(255, 255, 255, 0.8);
+  --surface-hairline: transparent;
+  --surface-border: transparent;
   --text-primary: #18181b;
   --text-secondary: #52525b;
   --text-muted: #71717a;
@@ -50,7 +50,7 @@
   --accent-primary: #059669;
   --accent-hover: #047857;
   --accent-soft: rgba(5, 150, 105, 0.1);
-  --accent-soft-border: rgba(5, 150, 105, 0.28);
+  --accent-soft-border: transparent;
   --accent-ink: #047857;
   --accent-foreground: #ffffff;
 
@@ -109,14 +109,14 @@
 }
 
 .dark {
-  --surface-bg: #141415;
-  --surface-card: #19191b;
-  --surface-raised: #232325;
-  --surface-sunken: #0f0f10;
-  --surface-subtle: #1e1e21;
-  --surface-topbar: rgba(20, 20, 21, 0.84);
-  --surface-hairline: rgba(237, 237, 237, 0.08);
-  --surface-border: #2a2a2e;
+  --surface-bg: #262626;
+  --surface-card: rgba(163, 163, 163, 0.1);
+  --surface-raised: rgba(163, 163, 163, 0.16);
+  --surface-sunken: rgba(163, 163, 163, 0.08);
+  --surface-subtle: rgba(163, 163, 163, 0.06);
+  --surface-topbar: rgba(38, 38, 38, 0.8);
+  --surface-hairline: transparent;
+  --surface-border: transparent;
   --text-primary: #ededed;
   --text-secondary: #a1a1a6;
   --text-muted: #85858b;
@@ -486,34 +486,48 @@ iframe.goog-te-banner-frame,
 }
 
 /* =========================================
-   Native Select Palette
+   Unified Input & Select Surface (No Focus Ring/Outline)
    ========================================= */
+@layer base {
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+    select,
+    textarea
+  ) {
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
+  }
+}
+
 select {
   color-scheme: light;
-  background-color: var(--surface-card) !important;
   color: var(--text-primary);
 }
 
 .dark select {
   color-scheme: dark;
-  background-color: var(--surface-raised) !important;
   color: var(--text-primary);
 }
 
 select option,
 select optgroup {
-  background-color: var(--surface-card);
   color: var(--text-primary);
 }
 
 .dark select option,
 .dark select optgroup {
-  background-color: var(--surface-raised);
+  background-color: var(--color-zinc-800);
   color: var(--text-primary);
 }
 
-/* Visible keyboard focus on interactive controls (WCAG 2.4.7). */
-:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+:where(input, select, textarea):focus,
+:where(input, select, textarea):focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Visible keyboard focus on interactive buttons/links (WCAG 2.4.7). */
+:where(a, button, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
@@ -542,4 +556,55 @@ select optgroup {
 
 .tb-backdrop-enter {
   animation: tb-backdrop-fade-in var(--duration-normal) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* =========================================
+   Borderless by Default & Bordered Mode
+   ========================================= */
+:root[data-show-borders="true"] {
+  --surface-hairline: rgba(24, 24, 27, 0.09);
+  --surface-border: rgba(24, 24, 27, 0.12);
+}
+
+:root.dark[data-show-borders="true"] {
+  --surface-hairline: rgba(255, 255, 255, 0.09);
+  --surface-border: rgba(255, 255, 255, 0.12);
+}
+
+:root:not([data-show-borders="true"]) {
+  --accent-soft-border: transparent;
+}
+
+:root:not([data-show-borders="true"]) :where(
+  [class*="border-zinc-"],
+  [class*="border-gray-"],
+  [class*="border-slate-"],
+  [class*="border-neutral-"],
+  [class*="border-stone-"],
+  [class*="border-[var(--surface-"]
+) {
+  border-color: transparent !important;
+}
+
+:root:not([data-show-borders="true"]) :where(
+  [class*="divide-zinc-"],
+  [class*="divide-gray-"],
+  [class*="divide-slate-"],
+  [class*="divide-neutral-"],
+  [class*="divide-[var(--surface-"]
+) > :not(:last-child) {
+  border-color: transparent !important;
+}
+
+/* =========================================
+   Frosted Glass Overlay & Navigation Surface
+   ========================================= */
+.surface-glass {
+  background-color: var(--surface-topbar);
+  background-image: linear-gradient(
+    rgba(163, 163, 163, 0.1),
+    rgba(163, 163, 163, 0.1)
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }

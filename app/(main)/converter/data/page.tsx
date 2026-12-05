@@ -7,11 +7,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/data" },
-  title: "অনলাইন ডাটা স্টোরেজ রূপান্তরকারী - MB, GB, TB, PB | Totthobox",
+  title: "অনলাইন ডাটা স্টোরেজ কনভার্টার - MB, GB, TB, PB | Totthobox",
   description:
     "সহজেই MB, GB, TB, PB কনভার্ট করুন। Totthobox-এর নিখুঁত Data Storage Converter ও পূর্ণাঙ্গ মেমরি পরিমাপ গাইড।",
   openGraph: {
-    title: "অনলাইন ডাটা স্টোরেজ রূপান্তরকারী - MB, GB, TB, PB | Totthobox",
+    title: "অনলাইন ডাটা স্টোরেজ কনভার্টার - MB, GB, TB, PB | Totthobox",
     description:
       "সহজেই MB, GB, TB, PB কনভার্ট করুন। Totthobox-এর নিখুঁত Data Storage Converter ও পূর্ণাঙ্গ মেমরি পরিমাপ গাইড।",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন ডাটা স্টোরেজ রূপান্তরকারী - MB, GB, TB, PB | Totthobox",
+    title: "অনলাইন ডাটা স্টোরেজ কনভার্টার - MB, GB, TB, PB | Totthobox",
     description: "সহজেই MB, GB, TB, PB কনভার্ট করুন। Totthobox-এর নিখুঁত Data Storage Converter।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function DataStorageConverterPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-12">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
       <div className="max-w-2xl mx-auto">
         <DataStorageConverter />
       </div>

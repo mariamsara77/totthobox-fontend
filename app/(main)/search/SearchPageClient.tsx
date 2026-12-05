@@ -89,7 +89,7 @@ export default function SearchPageClient() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-3 sm:px-6 py-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-2xl px-3 sm:px-6 py-6 sm:py-10 space-y-6">
       {/* Search Header Banner */}
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 p-4 sm:p-6 shadow-xs backdrop-blur-md">
         <div className="flex items-center gap-2 mb-2 text-primary-600 dark:text-primary-400">

@@ -7,7 +7,6 @@ import {
   Cpu,
   PhoneCall,
   ShieldAlert,
-  Newspaper,
   Tv,
   Image as ImageIcon,
   Clock,
@@ -111,7 +110,7 @@ export const SERVICES_CATALOG: CatalogCategory[] = [
       },
       {
         href: "/tools/word-and-character-counter",
-        label: "শব্দ ও অক্ষর গণক",
+        label: "শব্দ ও অক্ষর কাউন্টার",
         icon: Type,
         color: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
       },
@@ -155,13 +154,13 @@ export const SERVICES_CATALOG: CatalogCategory[] = [
       },
       {
         href: "/converter/number-to-word",
-        label: "কথায় রূপান্তর",
+        label: "কথায় কনভার্টার",
         icon: FileText,
         color: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
       },
       {
         href: "/converter/currency",
-        label: "মুদ্রা রূপান্তর",
+        label: "মুদ্রা কনভার্টার",
         icon: DollarSign,
         color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
       },
@@ -173,13 +172,13 @@ export const SERVICES_CATALOG: CatalogCategory[] = [
       },
       {
         href: "/converter/length",
-        label: "দৈর্ঘ্য রূপান্তর",
+        label: "দৈর্ঘ্য কনভার্টার",
         icon: Ruler,
         color: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
       },
       {
         href: "/converter/area",
-        label: "ক্ষেত্রফল রূপান্তর",
+        label: "ক্ষেত্রফল কনভার্টার",
         icon: Box,
         color: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
       },
@@ -426,43 +425,6 @@ export const SERVICES_CATALOG: CatalogCategory[] = [
         href: "/signs/all",
         label: "সকল সংকেত",
         icon: ShieldAlert,
-        color: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
-      },
-    ],
-  },
-
-  // 9. News Headlines (No-index safe)
-  {
-    id: "news",
-    title: "সংবাদ শিরোনাম ও আপডেট",
-    subtitle: "শীর্ষস্থানীয় জাতীয় দৈনিকের সর্বশেষ খবরের এক ঝলক",
-    icon: Newspaper,
-    iconColor: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-    viewAllHref: "/news/headlines",
-    items: [
-      {
-        href: "/news/headlines",
-        label: "শীর্ষ খবর",
-        icon: Newspaper,
-        color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-        badge: "তাজা খবর",
-      },
-      {
-        href: "/news/headlines",
-        label: "জাতীয় সংবাদপত্র",
-        icon: FileText,
-        color: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
-      },
-      {
-        href: "/news/headlines",
-        label: "আন্তর্জাতিক খবর",
-        icon: Globe,
-        color: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-      },
-      {
-        href: "/news/headlines",
-        label: "মিডিয়া সোর্স",
-        icon: Radio,
         color: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
       },
     ],

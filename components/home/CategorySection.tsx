@@ -29,10 +29,10 @@ export default function CategorySection({
       aria-labelledby={`${id}-heading`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <Icon name={iconName} size={18} strokeWidth={1.75} />
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--surface-border)] pb-3">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-zinc-400/15 text-zinc-700 transition-colors dark:text-zinc-200">
+            <Icon name={iconName} size={20} strokeWidth={2} />
           </div>
           <div className="min-w-0">
             <h2
@@ -63,10 +63,12 @@ export default function CategorySection({
         )}
       </div>
 
-      {/* Grid: 2 cols phone, 3 tablet, 4 laptop, 5 wide desktop */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      {/* Grid: 1 col phone, 2 cols sm+ inside max-w-2xl */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         {items.map((item) => (
-          <ServiceCard key={item.id} item={item} />
+          <div key={item.id} className="min-w-0">
+            <ServiceCard item={item} />
+          </div>
         ))}
       </div>
     </section>

@@ -50,7 +50,7 @@ export default function WordCounterPage() {
           "বাক্য রূপান্তর (UPPERCASE, lowercase, Title Case)",
         ]}
       />
-      <div className="max-w-2xl mx-auto px-4 py-6 sm:py-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         <WordCounter />
         <ToolGuide content={wordCounterContent} />
       </div>

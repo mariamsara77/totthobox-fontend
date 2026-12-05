@@ -104,7 +104,7 @@ export default async function BanglaCalendarPage() {
   const ssrDateIso = new Date().toISOString();
 
   return (
-    <div className="max-w-4xl mx-auto px-2.5 sm:px-6 py-6 sm:py-10 space-y-10">
+    <div className="max-w-2xl mx-auto px-2.5 sm:px-6 py-6 sm:py-10 space-y-10">
       {/* Interactive Calendar Tool with Pre-fetched SSR Data */}
       <AdvancedBanglaCalendar initialHolidays={initialHolidays} initialDateIso={ssrDateIso} />
 
@@ -230,7 +230,12 @@ export default async function BanglaCalendarPage() {
             <strong>তথ্যের উৎস:</strong> বাংলা একাডেমি সংশোধিত বাংলা বর্ষপঞ্জি নির্দেশিকা, বাংলাদেশ গেজেট এবং জাতীয় দিবস ও সরকারি ছুটির সরকারি প্রজ্ঞাপন।
           </p>
           <p>
-            সর্বশেষ হালনাগাদ: {new Date().toLocaleDateString("bn-BD", { year: "numeric", month: "long" })} | তথ্যবক্স সম্পাদকীয় বিভাগ কর্তৃক যাচাইকৃত।
+            আজকের তারিখ:{" "}
+            {new Date().toLocaleDateString("bn-BD", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
           </p>
         </footer>
       </article>

@@ -7,11 +7,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/volume" },
-  title: "অনলাইন আয়তন রূপান্তরকারী - লিটার, CFT, CC, গ্যালন কনভার্টার | Totthobox",
+  title: "অনলাইন আয়তন কনভার্টার - লিটার, CFT, CC, গ্যালন কনভার্টার | Totthobox",
   description:
     "সহজেই লিটার (L), সেফটি/কিউবিক ফুট (CFT), সিসি (CC), মিলিলিটার এবং গ্যালন কনভার্ট করুন। Totthobox-এর নিখুঁত Volume Converter ও নির্মাণকাজের সেফটি পরিমাপ গাইড।",
   openGraph: {
-    title: "অনলাইন আয়তন রূপান্তরকারী - লিটার, CFT, CC, গ্যালন কনভার্টার | Totthobox",
+    title: "অনলাইন আয়তন কনভার্টার - লিটার, CFT, CC, গ্যালন কনভার্টার | Totthobox",
     description:
       "সহজেই লিটার (L), সেফটি/কিউবিক ফুট (CFT), সিসি (CC), মিলিলিটার এবং গ্যালন কনভার্ট করুন। Totthobox-এর নিখুঁত Volume Converter ও নির্মাণকাজের সেফটি পরিমাপ গাইড।",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন আয়তন রূপান্তরকারী - লিটার, CFT, CC, গ্যালন কনভার্টার | Totthobox",
+    title: "অনলাইন আয়তন কনভার্টার - লিটার, CFT, CC, গ্যালন কনভার্টার | Totthobox",
     description: "সহজেই লিটার (L), সেফটি/কিউবিক ফুট (CFT), সিসি (CC), মিলিলিটার এবং গ্যালন কনভার্ট করুন।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function VolumeConverterPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-12">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
       <div className="max-w-2xl mx-auto">
         <VolumeConverter />
       </div>

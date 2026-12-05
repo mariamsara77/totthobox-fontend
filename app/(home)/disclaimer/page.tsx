@@ -51,7 +51,7 @@ export default function DisclaimerPage() {
   const lastUpdated = "১০ নভেম্বর, ২০২৬";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+    <div className="mx-auto max-w-2xl px-3 sm:px-4 py-8 sm:py-12">
       {/* Header */}
       <div className="text-center space-y-4 mb-12">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-soft-border)]">

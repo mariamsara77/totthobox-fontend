@@ -149,7 +149,7 @@ export default function SearchModal({ onClose }: SearchModalProps) {
       <div
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
-        className={`relative flex flex-col h-full sm:h-auto max-h-screen sm:max-h-[85vh] w-full max-w-none sm:max-w-2xl overflow-hidden rounded-none sm:rounded-2xl border-0 sm:border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-lg transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`surface-glass relative flex flex-col h-full sm:h-auto max-h-screen sm:max-h-[85vh] w-full max-w-none sm:max-w-2xl overflow-hidden rounded-none sm:rounded-2xl border-0 sm:border border-[var(--surface-border)] shadow-lg transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           entered
             ? "translate-y-0 scale-100 opacity-100"
             : "translate-y-2 scale-[0.99] opacity-0"

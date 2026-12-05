@@ -7,9 +7,9 @@ interface PageContainerProps {
 }
 
 const sizeClasses = {
-  narrow: "max-w-4xl",
+  narrow: "max-w-2xl",
   default: "max-w-6xl",
-  wide: "max-w-7xl",
+  wide: "max-w-5xl",
   full: "max-w-full",
 };
 
@@ -20,7 +20,7 @@ export default function PageContainer({
 }: PageContainerProps) {
   return (
     <div
-      className={`mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 ${sizeClasses[size]} ${className}`}
+      className={`mx-auto w-full overflow-x-hidden px-3 sm:px-4 py-6 sm:py-8 ${sizeClasses[size]} ${className}`}
     >
       {children}
     </div>

@@ -248,36 +248,37 @@ export default function RegisterContent() {
               <p className="text-red-500 text-xs mt-1.5 pl-4">{errors.email}</p>
             )}
           </div>
-
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setErrors((prev) => ({ ...prev, password: "" }));
-              }}
-              placeholder="পাসওয়ার্ড দিন"
-              autoComplete="new-password"
-              className={clsx(
-                "w-full rounded-full border border-zinc-400/25 bg-zinc-400/10 px-4 py-2.5 pr-20 outline-none transition focus:border-zinc-400/50 focus:ring-2 focus:ring-zinc-400/10",
-                errors.password ? "border-red-500" : "border-zinc-400/25",
-              )}
-            />
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
-              {password && isPasswordValid && !errors.password && (
-                <CheckCircle2 className="w-5 h-5 text-green-500" />
-              )}
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
-                aria-label={
-                  showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"
-                }
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+          <div>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setErrors((prev) => ({ ...prev, password: "" }));
+                }}
+                placeholder="পাসওয়ার্ড দিন"
+                autoComplete="new-password"
+                className={clsx(
+                  "w-full rounded-full border border-zinc-400/25 bg-zinc-400/10 px-4 py-2.5 pr-20 outline-none transition focus:border-zinc-400/50 focus:ring-2 focus:ring-zinc-400/10",
+                  errors.password ? "border-red-500" : "border-zinc-400/25",
+                )}
+              />
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
+                {password && isPasswordValid && !errors.password && (
+                  <CheckCircle2 className="w-5 h-5 text-green-500" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
+                  aria-label={
+                    showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"
+                  }
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
             {errors.password && (
               <p className="text-red-500 text-xs mt-1.5 pl-4">
@@ -285,41 +286,42 @@ export default function RegisterContent() {
               </p>
             )}
           </div>
-
-          <div className="relative">
-            <input
-              type={showConfirm ? "text" : "password"}
-              value={passwordConfirmation}
-              onChange={(event) => {
-                setPasswordConfirmation(event.target.value);
-                setErrors((prev) => ({ ...prev, password_confirmation: "" }));
-              }}
-              placeholder="পাসওয়ার্ডটি পুনরায় লিখুন"
-              autoComplete="new-password"
-              className={clsx(
-                "w-full rounded-full border border-zinc-400/25 bg-zinc-400/10 px-4 py-2.5 pr-20 outline-none transition focus:border-zinc-400/50 focus:ring-2 focus:ring-zinc-400/10",
-                errors.password_confirmation
-                  ? "border-red-500"
-                  : "border-zinc-400/25",
-              )}
-            />
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
-              {passwordConfirmation &&
-                (isConfirmValid ? (
-                  <CheckCircle2 className="w-5 h-5 text-green-500" />
-                ) : (
-                  <XCircle className="w-5 h-5 text-red-400" />
-                ))}
-              <button
-                type="button"
-                onClick={() => setShowConfirm((v) => !v)}
-                className="text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
-                aria-label={
-                  showConfirm ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"
-                }
-              >
-                {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+          <div>
+            <div className="relative">
+              <input
+                type={showConfirm ? "text" : "password"}
+                value={passwordConfirmation}
+                onChange={(event) => {
+                  setPasswordConfirmation(event.target.value);
+                  setErrors((prev) => ({ ...prev, password_confirmation: "" }));
+                }}
+                placeholder="পাসওয়ার্ডটি পুনরায় লিখুন"
+                autoComplete="new-password"
+                className={clsx(
+                  "w-full rounded-full border border-zinc-400/25 bg-zinc-400/10 px-4 py-2.5 pr-20 outline-none transition focus:border-zinc-400/50 focus:ring-2 focus:ring-zinc-400/10",
+                  errors.password_confirmation
+                    ? "border-red-500"
+                    : "border-zinc-400/25",
+                )}
+              />
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
+                {passwordConfirmation &&
+                  (isConfirmValid ? (
+                    <CheckCircle2 className="w-5 h-5 text-green-500" />
+                  ) : (
+                    <XCircle className="w-5 h-5 text-red-400" />
+                  ))}
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((v) => !v)}
+                  className="text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
+                  aria-label={
+                    showConfirm ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"
+                  }
+                >
+                  {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
             {errors.password_confirmation && (
               <p className="text-red-500 text-xs mt-1.5 pl-4">

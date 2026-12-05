@@ -50,7 +50,7 @@ export default function QRGeneratorPage() {
           "লোগো আপলোড ও ব্রান্ডিং সুবিধা",
         ]}
       />
-      <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         <QRGenerator />
         <ToolGuide content={qrcodeGeneratorContent} />
       </div>

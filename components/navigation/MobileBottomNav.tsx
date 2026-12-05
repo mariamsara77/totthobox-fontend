@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Home, Menu, Newspaper, Wrench } from "lucide-react";
+import { Bookmark, Home, Menu, Plus, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useMobileNav } from "@/context/MobileNavContext";
+import { useSearchModal } from "@/context/SearchModalContext";
 
 const ITEM_BASE =
   "relative flex h-full min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium transition-[color,transform] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-primary)] motion-reduce:transition-none";
@@ -47,6 +48,7 @@ function NavLink({ href, label, Icon, active }: NavLinkProps) {
 export default function MobileBottomNav() {
   const pathname = usePathname();
   const { isDrawerOpen, isSavedOpen, openDrawer, openSaved } = useMobileNav();
+  const { openSearchModal } = useSearchModal();
 
   // Hide on messaging / AI chat routes so the composer is never covered on mobile
   const isChatRoute =
@@ -54,30 +56,39 @@ export default function MobileBottomNav() {
   if (isChatRoute) return null;
 
   const isHome = pathname === "/";
-  const isTools =
-    pathname.startsWith("/services") ||
-    pathname.startsWith("/tools") ||
-    pathname.startsWith("/converter") ||
-    pathname.startsWith("/pdf-editor");
-  const isNews =
-    pathname.startsWith("/news") ||
-    pathname.startsWith("/bangladesh") ||
-    pathname.startsWith("/international");
-
+  const isCreatePost = pathname.startsWith("/community/create");
   return (
     <nav
       aria-label="মোবাইল বটম নেভিগেশন"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 bg-[var(--surface-topbar)] shadow-[0_-1px_0_var(--surface-hairline)] backdrop-blur-md md:hidden"
+      className="pb-safe surface-glass fixed inset-x-0 bottom-0 z-40 shadow-[0_-1px_0_var(--surface-hairline)] md:hidden"
     >
       <div className="grid h-14 grid-cols-5 items-stretch">
         <NavLink href="/" label="হোম" Icon={Home} active={isHome} />
-        <NavLink href="/services" label="টুলস" Icon={Wrench} active={isTools} />
-        <NavLink
-          href="/news/headlines"
-          label="সংবাদ"
-          Icon={Newspaper}
-          active={isNews}
-        />
+        <button
+          type="button"
+          onClick={openSearchModal}
+          aria-label="অনুসন্ধান করুন"
+          className={`${ITEM_BASE} ${IDLE}`}
+        >
+          <Search className="size-5" strokeWidth={1.5} aria-hidden="true" />
+          <span className="max-w-full truncate">খুঁজুন</span>
+        </button>
+        <Link
+          href="/community/create"
+          aria-label="নতুন পোস্ট তৈরি করুন"
+          aria-current={isCreatePost ? "page" : undefined}
+          className="relative flex h-full min-h-11 min-w-11 items-center justify-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-primary)]"
+        >
+          <span
+            className={`flex size-10 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-sm transition-transform active:scale-95 motion-reduce:transition-none ${
+              isCreatePost
+                ? "ring-2 ring-[var(--accent-primary)]/35"
+                : "hover:opacity-90"
+            }`}
+          >
+            <Plus className="size-5" strokeWidth={2.25} aria-hidden="true" />
+          </span>
+        </Link>
 
         <button
           type="button"

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import TaxVatClient from "./TaxVatClient";
 import ToolStructuredData from "@/components/seo/ToolStructuredData";
 import ToolGuide from "@/components/ToolGuide";
-import AuthorReviewerBlock from "@/components/AuthorReviewerBlock";
 import Disclaimer from "@/components/Disclaimer";
 import { taxVatCalculatorContent } from "@/lib/content/tools/tax-vat-calculator";
 
@@ -45,12 +44,15 @@ export default function TaxVatPage() {
           "ভ্যাট এক্সক্লুসিভ ও ইনক্লুসিভ ক্যালকুলেটর",
         ]}
       />
-      <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
         <div className="max-w-2xl mx-auto">
           <TaxVatClient />
         </div>
         <Disclaimer type="tax" />
-        <AuthorReviewerBlock category="tax" />
+        <p className="rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-400/10 p-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+          এটি আনুমানিক হিসাব। চূড়ান্ত তথ্যের জন্য জাতীয় রাজস্ব বোর্ডের (NBR)
+          অফিসিয়াল ওয়েবসাইট দেখুন।
+        </p>
         <ToolGuide content={taxVatCalculatorContent} />
       </div>
     </>

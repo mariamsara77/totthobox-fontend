@@ -109,7 +109,7 @@ export default function AboutUsPage() {
   return (
     <PageContainer size="narrow" className="space-y-12">
       {/* Hero */}
-      <header className="text-center space-y-3 max-w-3xl mx-auto">
+      <header className="text-center space-y-3 max-w-2xl mx-auto">
         <p className="text-xs font-medium text-[var(--accent-ink)]">
           ডিজিটাল তথ্য ও ইউটিলিটি প্ল্যাটফর্ম
         </p>

@@ -17,17 +17,15 @@ export default function ServiceCard({
   const iconTone =
     tone === "trending"
       ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-      : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300";
+      : "bg-zinc-400/15 text-zinc-800 dark:text-zinc-100";
 
   return (
     <Link
       href={item.href}
-      className="group flex min-h-14 items-center gap-3 rounded-[var(--radius-lg)] border border-zinc-200 bg-[var(--surface-card)] p-3 transition-colors hover:border-[var(--accent-soft-border)] hover:bg-[var(--surface-raised)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] motion-reduce:transition-none dark:border-zinc-800"
+      className="group flex min-h-14 items-center gap-3.5 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-zinc-400/10 p-3.5 transition-colors hover:bg-zinc-400/15 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] motion-reduce:transition-none"
     >
-      <span
-        className={`flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--accent-foreground)] sm:size-10 ${iconTone}`}
-      >
-        <Icon name={item.icon} size={18} strokeWidth={1.75} />
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-[var(--accent-foreground)] transition-colors sm:size-12 sm:rounded-2xl">
+        <Icon name={item.icon} size={20} strokeWidth={2} />
       </span>
 
       <span className="min-w-0 flex-1">
@@ -36,7 +34,7 @@ export default function ServiceCard({
             {item.label}
           </span>
           {item.badge && (
-            <span className="shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-2xs font-medium leading-none text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+            <span className="shrink-0 rounded-md border border-[var(--surface-border)] bg-zinc-400/15 px-1.5 py-0.5 text-2xs font-medium leading-none text-zinc-700 dark:text-zinc-200">
               {item.badge}
             </span>
           )}

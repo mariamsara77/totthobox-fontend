@@ -15,6 +15,21 @@ function applyNoStoreHeaders(response: NextResponse): NextResponse {
 export function proxy(request: NextRequest) {
   const token = request.cookies.get("auth_token")?.value;
   const pathname = request.nextUrl.pathname;
+
+  if (pathname === "/community" && request.nextUrl.searchParams.has("type")) {
+    const rawType = request.nextUrl.searchParams.get("type")?.trim();
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.searchParams.delete("type");
+
+    if (rawType === "question") {
+      targetUrl.pathname = "/community/question";
+    } else if (rawType === "article") {
+      targetUrl.pathname = "/community/article";
+    }
+
+    return NextResponse.redirect(targetUrl, 308);
+  }
+
   const isProtected = protectedPaths.some((path) =>
     pathname.startsWith(path),
   );

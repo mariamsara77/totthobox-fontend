@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import useSWRInfinite from "swr/infinite";
+import { toDialNumbers } from "@/lib/phone";
 import {
   Search,
   Phone,
@@ -233,7 +234,7 @@ export default function ContactClient({
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8 px-4 py-6 sm:py-8 pb-20">
+    <div className="max-w-2xl mx-auto space-y-8 px-3 sm:px-4 py-6 sm:py-8 pb-20">
       {/* Header */}
       <header className="space-y-2 text-center">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{h1}</h1>
@@ -435,15 +436,18 @@ export default function ContactClient({
                 </div>
 
                 <div className="flex flex-wrap gap-2 justify-end pt-2 border-t border-zinc-400/20">
-                  {contact.phone && (
-                    <a
-                      href={`tel:${contact.phone}`}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-700 text-white text-sm hover:bg-zinc-600 transition"
-                    >
-                      <Phone className="w-4 h-4" />
-                      কল করুন
-                    </a>
-                  )}
+                  {(() => {
+                    const primaryDial = toDialNumbers(contact.phone)[0];
+                    return primaryDial ? (
+                      <a
+                        href={`tel:${primaryDial.tel}`}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-700 text-white text-sm hover:bg-zinc-600 transition"
+                      >
+                        <Phone className="w-4 h-4" />
+                        কল করুন
+                      </a>
+                    ) : null;
+                  })()}
                   <button
                     onClick={() => shareContact(contact)}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-400/10 text-sm hover:bg-zinc-400/20 transition"

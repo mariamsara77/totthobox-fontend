@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import withPWAInit from "@ducanh2912/next-pwa";
 import type { RuntimeCaching } from "workbox-build";
 import pkg from "./package.json";
+import { getLegacyRedirects } from "./config/legacy-redirects";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -15,6 +16,7 @@ const publicPageSources = [
   "/privacy-policy",
   "/terms-of-service",
   "/disclaimer",
+  "/corrections-policy",
   "/bangla/:path*",
   "/bangladesh/:path*",
   "/international/:path*",
@@ -24,7 +26,6 @@ const publicPageSources = [
   "/tools/:path*",
   "/signs/:path*",
   "/contact/:path*",
-  "/news",
   "/users/:slug",
 ];
 
@@ -146,29 +147,6 @@ const nextConfig: NextConfig = {
           {
             key: "Cloudflare-CDN-Cache-Control",
             value: "public, s-maxage=86400, stale-while-revalidate=604800",
-          },
-        ],
-      })),
-
-      // News headline pages: 1 hour (3600s) fresh window with 24-hour background revalidation.
-      ...[
-        "/news/headlines",
-        "/news/headlines/:slug",
-        "/news/headlines/story/:slug",
-      ].map((source) => ({
-        source,
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=86400",
-          },
-          {
-            key: "CDN-Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=86400",
-          },
-          {
-            key: "Cloudflare-CDN-Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=86400",
           },
         ],
       })),
@@ -318,6 +296,7 @@ const nextConfig: NextConfig = {
         "/account/:path*",
         "/admin/:path*",
         "/ai/chat/:path*",
+        "/community/create",
         "/offline",
       ].map((source) => ({
         source,
@@ -356,6 +335,7 @@ const nextConfig: NextConfig = {
         destination: "/services",
         permanent: true,
       },
+      ...getLegacyRedirects(),
     ];
   },
 

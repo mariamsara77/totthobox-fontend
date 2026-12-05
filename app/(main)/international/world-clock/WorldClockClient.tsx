@@ -611,7 +611,7 @@ export default function WorldClockClient() {
     { id: "clocks", label: "বিশ্ব ঘড়ি", icon: <Clock className="w-4 h-4" /> },
     {
       id: "converter",
-      label: "রূপান্তর",
+      label: "কনভার্টার",
       icon: <ArrowRightLeft className="w-4 h-4" />,
     },
     {

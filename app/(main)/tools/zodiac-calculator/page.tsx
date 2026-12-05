@@ -49,7 +49,7 @@ export default function ZodiacCalculatorPage() {
           "ব্যক্তিত্ব ও চারিত্রিক বৈশিষ্ট্যের বিশ্লেষণ",
         ]}
       />
-      <div className="max-w-2xl mx-auto px-4 py-6 sm:py-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         <ZodiacCalculator />
         <ToolGuide content={zodiacCalculatorContent} />
       </div>

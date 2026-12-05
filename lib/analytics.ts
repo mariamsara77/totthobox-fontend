@@ -81,6 +81,8 @@ export function isBot(): boolean {
 export function isIgnoredRoute(path: string | null | undefined): boolean {
   if (!path) return false;
   return (
+    path === "/api" ||
+    path.startsWith("/api/") ||
     path === "/offline" ||
     path.startsWith("/offline/") ||
     path === "/auth" ||

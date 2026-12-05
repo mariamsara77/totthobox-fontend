@@ -43,7 +43,7 @@ export default function CallingCodesPage() {
           "এক ক্লিকে ডায়ালিং কোড কপি করার সুবিধা",
         ]}
       />
-      <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
         <div className="max-w-2xl mx-auto">
           <CallingCodesClient />
         </div>

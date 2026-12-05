@@ -3,7 +3,8 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import BasicIslamShowClient from "./basicislamShowClient";
 import Disclaimer from "@/components/Disclaimer";
-import AuthorReviewerBlock from "@/components/AuthorReviewerBlock";
+import ContributorsSection from "@/components/creators/ContributorsSection";
+import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
@@ -93,26 +94,33 @@ export default async function BasicIslamShowPage({
 
   if (!data) notFound();
 
+  const item = data.item;
+  const plainDescription = (item.description_plain || item.description || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description =
+    plainDescription.slice(0, 160) ||
+    `${item.title} — ইসলামের মৌলিক জ্ঞান।`;
+
   return (
     <>
+      <ArticleStructuredData
+        title={item.title}
+        description={description}
+        url={`https://totthobox.com/islam/basic/${encodeURIComponent(item.slug || slug)}`}
+        publishedTime={item.created_at}
+        modifiedTime={item.updated_at}
+        imageUrl={item.image_url}
+        section="ইসলামের মৌলিক জ্ঞান"
+        contributors={Array.isArray(data.creators) ? data.creators : []}
+      />
       <BasicIslamShowClient initialData={data} slug={slug} />
-      <div className="mx-auto max-w-4xl space-y-4 px-4 pb-8">
+      <div className="mx-auto max-w-2xl space-y-4 px-4 sm:px-6 pb-8">
         <Disclaimer type="islamic" />
-        <AuthorReviewerBlock
-          category="islamic"
-          lastUpdated="১৬ নভেম্বর ২০২৬"
-          sources={[
-            {
-              name: "ইসলামিক ফাউন্ডেশন বাংলাদেশ",
-              url: "https://islamicfoundation.gov.bd",
-              note: "প্রামাণ্য প্রকাশনা ও গবেষণা উইং।",
-            },
-            {
-              name: "সহিহ বুখারি ও সহিহ মুসলিম",
-              url: "https://sunnah.com",
-              note: "সিহাহ সিত্তাহভুক্ত মূল হাদিস গ্রন্থ।",
-            },
-          ]}
+        <ContributorsSection
+          creators={Array.isArray(data.creators) ? data.creators : []}
+          updatedAt={item.updated_at}
         />
       </div>
     </>

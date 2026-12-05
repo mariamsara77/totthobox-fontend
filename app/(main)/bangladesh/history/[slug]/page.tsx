@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import HistoryShowClient from "./HistoryShowClient";
-import AuthorReviewerBlock from "@/components/AuthorReviewerBlock";
+import ContributorsSection from "@/components/creators/ContributorsSection";
+import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
+import { getItemCreatorsServer } from "@/lib/api/creators";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
@@ -95,26 +97,30 @@ export default async function HistoryShowPage({ params }: Props) {
     notFound();
   }
 
+  const creators = await getItemCreatorsServer("history-bd", item.id);
+  const plainDescription = (item.description || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description =
+    plainDescription.slice(0, 160) ||
+    `${item.title} — বাংলাদেশের ঐতিহাসিক স্থান ও ইতিহাস।`;
+
   return (
     <>
+      <ArticleStructuredData
+        title={item.title}
+        description={description}
+        url={`https://totthobox.com/bangladesh/history/${encodeURIComponent(item.slug || slug)}`}
+        publishedTime={item.created_at}
+        modifiedTime={item.updated_at}
+        imageUrl={item.image_url}
+        section="বাংলাদেশের ইতিহাস"
+        contributors={creators}
+      />
       <HistoryShowClient history={item} />
-      <div className="mx-auto max-w-4xl px-4 pb-8">
-        <AuthorReviewerBlock
-          category="history"
-          lastUpdated={item.updated_at ? new Date(item.updated_at).toLocaleDateString("bn-BD") : "১৬ নভেম্বর ২০২৬"}
-          sources={[
-            {
-              name: "বাংলাদেশ জাতীয় তথ্য বাতায়ন ও জেলা প্রশাসন আর্কাইভ",
-              url: "https://bangladesh.gov.bd",
-              note: "প্রামাণ্য ঐতিহাসিক স্থান ও ইতিহাস সংক্রান্ত নথিপত্র।",
-            },
-            {
-              name: "বাংলাপিডিয়া (বাংলাদেশ জাতীয় জ্ঞানকোষ)",
-              url: "https://bn.banglapedia.org",
-              note: "এশিয়াটিক সোসাইটি বাংলাদেশ কর্তৃক সংরক্ষিত ঐতিহাসিক নিবন্ধ।",
-            },
-          ]}
-        />
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 pb-8">
+        <ContributorsSection creators={creators} updatedAt={item.updated_at} />
       </div>
     </>
   );

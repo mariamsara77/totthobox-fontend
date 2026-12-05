@@ -30,7 +30,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "tool-tax",
-    title: "আয়কর ও ভ্যাট গণক",
+    title: "আয়কর ও ভ্যাট ক্যালকুলেটর",
     subtitle: "এনবিআর ২০২৪-২৫ অর্থবছর অনুযায়ী কর ও ভ্যাট নির্ধারণ",
     label: "টুলস",
     url: "/tools/tax-vat-calculator",
@@ -186,7 +186,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-currency",
-    title: "লাইভ মুদ্রা রূপান্তরকারী",
+    title: "লাইভ মুদ্রা কনভার্টার",
     subtitle: "ডলার, ইউরো, রিয়াল, পাউন্ড ও টাকার রিয়েল-টাইম বিনিময় হার",
     label: "কনভার্টার",
     url: "/converter/currency",
@@ -200,7 +200,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-number-word",
-    title: "সংখ্যা থেকে কথায় রূপান্তর",
+    title: "সংখ্যা থেকে কথায় কনভার্টার",
     subtitle: "যেকোনো সংখ্যাকে বাংলা ও ইংরেজি কথায় রূপান্তর করুন",
     label: "কনভার্টার",
     url: "/converter/number-to-word",
@@ -214,7 +214,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-unit",
-    title: "একক রূপান্তর (Unit Converter)",
+    title: "একক কনভার্টার (Unit Converter)",
     subtitle: "দৈর্ঘ্য, ওজন, আয়তন, তাপমাত্রা ও চাপ রূপান্তরের সর্বজনীন সমাধান",
     label: "কনভার্টার",
     url: "/converter/unit",
@@ -228,7 +228,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-length",
-    title: "দৈর্ঘ্য ও দূরত্ব রূপান্তর",
+    title: "দৈর্ঘ্য ও দূরত্ব কনভার্টার",
     subtitle: "মিটার, কিলোমিটার, মাইল, ফুট, ইঞ্চি ও গজের নিখুঁত রূপান্তর",
     label: "কনভার্টার",
     url: "/converter/length",
@@ -239,7 +239,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-weight",
-    title: "ওজন ও ভর রূপান্তর",
+    title: "ওজন ও ভর কনভার্টার",
     subtitle: "কেজি, গ্রাম, মণ, সের, পাউন্ড ও আউন্সের হিসাব রূপান্তর",
     label: "কনভার্টার",
     url: "/converter/weight",
@@ -250,7 +250,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-temp",
-    title: "তাপমাত্রা রূপান্তর",
+    title: "তাপমাত্রা কনভার্টার",
     subtitle: "সেলসিয়াস, ফারেনহাইট ও কেলভিনের রিয়েল-টাইম তাপমাত্রা রূপান্তর",
     label: "কনভার্টার",
     url: "/converter/temperature",
@@ -261,8 +261,8 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-storage",
-    title: "ডিজিটাল স্টোরেজ রূপান্তর",
-    subtitle: "বাইট, কেবি, এমবি, জিবি ও টিবি ডাটা রূপান্তরের সহজ গণক",
+    title: "ডিজিটাল স্টোরেজ কনভার্টার",
+    subtitle: "বাইট, কেবি, এমবি, জিবি ও টিবি ডাটা কনভার্টার",
     label: "কনভার্টার",
     url: "/converter/digital-storage",
     type: "converter",
@@ -272,7 +272,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-time",
-    title: "সময় রূপান্তর",
+    title: "সময় কনভার্টার",
     subtitle: "সেকেন্ড, মিনিট, ঘণ্টা, দিন ও সপ্তাহের সময় গণনা রূপান্তর",
     label: "কনভার্টার",
     url: "/converter/time",
@@ -416,17 +416,6 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
     icon: "tv",
     color: "red",
     keywords: ["লাইভ টিভি", "টিভি চ্যানেল", "সংবাদ", "খবর চ্যানেল", "live tv", "bangla news", "tv channel"],
-  },
-  {
-    id: "service-news",
-    title: "শীর্ষ সংবাদ ও হেডলাইন",
-    subtitle: "জাতীয়, আন্তর্জাতিক ও অর্থনীতির সর্বশেষ নির্ভরযোগ্য খবর",
-    label: "সংবাদ",
-    url: "/news",
-    type: "news",
-    icon: "newspaper",
-    color: "red",
-    keywords: ["সংবাদ", "খবর", "হেডলাইন", "আজকের খবর", "news", "headlines", "khobor"],
   },
   {
     id: "service-islam-basic",

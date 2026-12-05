@@ -4,8 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Home, Eye, ArrowLeft, ChevronDown, Share2 } from "lucide-react";
 import InteractiveActions from "./InteractiveActions";
-import CreatorsTooltip from "./CreatorsTooltip";
 import MediaGallery from "@/components/MediaGallery";
+import CommentSection from "@/components/comments/CommentSection";
+import CreatorList from "@/components/creators/CreatorList";
+import { ViewCounter } from "@/components/tracking/ViewCounter";
+import ContributorsSection, {
+  formatBanglaDate,
+} from "@/components/creators/ContributorsSection";
+import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
+import { getItemCreatorsServer } from "@/lib/api/creators";
+import { COMMENTABLE_TYPES } from "@/config/commentables";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
@@ -28,7 +36,6 @@ const getHolidayData = cache(async function getHolidayData(slug: string) {
 
   return {
     holiday: json.holiday,
-    creators: json.creators || [],
     seo: json.seo || {},
   };
 });
@@ -120,10 +127,22 @@ export default async function HolidayShowPage({
     notFound();
   }
 
-  const { holiday, creators } = data;
+  const { holiday } = data;
+  const creators = await getItemCreatorsServer("holidays", holiday.id);
+  const formattedUpdatedAt = formatBanglaDate(holiday.updated_at);
 
   return (
     <div className="max-w-2xl mx-auto space-y-4 p-4 sm:p-6">
+      <ArticleStructuredData
+        title={holiday.title}
+        description={`${holiday.title} — ${holiday.date_formatted || ""} (${holiday.day_name_bn || ""}) ছুটির বিবরণ।`}
+        url={`https://totthobox.com/bangla/holiday/${encodeURIComponent(slug)}`}
+        publishedTime={holiday.created_at}
+        modifiedTime={holiday.updated_at}
+        imageUrl={holiday.image_url}
+        section="ছুটির ক্যালেন্ডার"
+        contributors={creators}
+      />
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
         <Link href="/" className="hover:underline">
@@ -156,9 +175,9 @@ export default async function HolidayShowPage({
               <strong>{holiday.title}</strong> {holiday.date_formatted || ""} রোজ <strong>{holiday.day_name_bn || ""}</strong> পালিত হবে এবং এটি একটি <strong>{holiday.type?.includes("ঐচ্ছিক") ? "ঐচ্ছিক" : "সরকারি"} ছুটি</strong> ({holiday.type || ""})।
             </p>
 
-            {holiday.updated_at && (
+            {formattedUpdatedAt && (
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                সর্বশেষ হালনাগাদ: {holiday.updated_at}
+                সর্বশেষ হালনাগাদ: {formattedUpdatedAt}
               </p>
             )}
 
@@ -168,19 +187,17 @@ export default async function HolidayShowPage({
               {/* বাড়তি বাইরের div টি মুছে ফেলে সরাসরি এটি ব্যবহার করুন */}
               <div className="inline-flex items-center gap-2 rounded-xl bg-zinc-400/10 p-2 text-xs">
                 <Eye className="w-3.5 h-3.5" />
-                <span>
-                  {holiday.views_count_bn || holiday.views_count || 0}
-                </span>
+                <ViewCounter
+                  type="holiday"
+                  slug={holiday.slug || slug}
+                  initial={Number(holiday.views_count ?? 0)}
+                />
               </div>
             </div>
           </div>
 
-          {/* Creators Tooltip */}
-          {creators && creators.length > 0 && (
-            <div className="shrink-0">
-              <CreatorsTooltip creators={creators} />
-            </div>
-          )}
+          {/* Creators */}
+          <CreatorList type="holidays" id={holiday.id} />
         </div>
       </header>
 
@@ -307,6 +324,15 @@ export default async function HolidayShowPage({
           </details>
         </div>
       </section>
+
+      {holiday.id ? (
+        <CommentSection type={COMMENTABLE_TYPES.HOLIDAY} id={holiday.id} />
+      ) : null}
+
+      <ContributorsSection
+        creators={creators}
+        updatedAt={holiday.updated_at}
+      />
     </div>
   );
 }

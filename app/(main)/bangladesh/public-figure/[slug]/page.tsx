@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import PersonShowClient from "./PersonShowClient";
+import ContributorsSection from "@/components/creators/ContributorsSection";
+import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
+import { getItemCreatorsServer } from "@/lib/api/creators";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
@@ -27,6 +30,8 @@ type PersonMeta = {
   categories?: { id: number; name: string }[];
   current_role?: { title: string; from_year?: string | null } | null;
   histories?: { title: string; from_year?: string | null; to_year?: string | null }[];
+  created_at?: string;
+  updated_at?: string;
 };
 
 const getPerson = cache(async function getPerson(slug: string): Promise<PersonMeta | null> {
@@ -111,5 +116,34 @@ export default async function PersonShowPage({ params }: Props) {
     notFound();
   }
 
-  return <PersonShowClient person={person} />;
+  const creators = await getItemCreatorsServer("people", person.id);
+  const plainBio = (person.bio || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description =
+    plainBio.slice(0, 160) ||
+    `${person.name} — প্রোফাইল আর্কাইভ ও জীবনী।`;
+
+  return (
+    <>
+      <ArticleStructuredData
+        title={person.name}
+        description={description}
+        url={`https://totthobox.com/bangladesh/public-figure/${encodeURIComponent(person.slug || slug)}`}
+        publishedTime={person.created_at}
+        modifiedTime={person.updated_at}
+        imageUrl={person.image_url}
+        section="প্রোফাইল আর্কাইভ"
+        contributors={creators}
+      />
+      <PersonShowClient person={person} />
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 pb-8">
+        <ContributorsSection
+          creators={creators}
+          updatedAt={person.updated_at}
+        />
+      </div>
+    </>
+  );
 }

@@ -1,91 +1,21 @@
 "use client";
 
-import Image from "next/image";
-
-import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import useSWR from "swr";
 import { ArrowLeft, Eye, MapPin, ChevronDown } from "lucide-react";
-import { FaUserPen } from "react-icons/fa6";
-import { TbRosetteDiscountCheckFilled } from "react-icons/tb";
 
 import InteractiveActions from "./InteractiveActions";
 import MediaGallery from "@/components/MediaGallery";
+import CommentSection from "@/components/comments/CommentSection";
+import CreatorList from "@/components/creators/CreatorList";
+import { ViewCounter } from "@/components/tracking/ViewCounter";
+import { COMMENTABLE_TYPES } from "@/config/commentables";
 import type { Establishment } from "@/types/establishment";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobox.com";
-
-const fetcher = async (url: string) => {
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch: ${response.status}`);
-  }
-
-  return response.json();
-};
-
-type Creator = {
-  id: number;
-  name: string;
-  slug: string;
-  avatar_url?: string | null;
-  profession?: string | null;
-  is_verified?: boolean;
-  is_online?: boolean;
-  last_active_at?: string | null;
-};
 
 type Props = {
   establishment: Establishment;
 };
 
 export default function EstablishmentShowClient({ establishment }: Props) {
-  const [showCreators, setShowCreators] = useState(false);
-
-  const creatorsRef = useRef<HTMLDivElement>(null);
-
-  /*
-   * ---------------------------------------------------------
-   * Close creators dropdown when clicking outside
-   * ---------------------------------------------------------
-   */
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        creatorsRef.current &&
-        !creatorsRef.current.contains(e.target as Node)
-      ) {
-        setShowCreators(false);
-      }
-    };
-
-    if (showCreators) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showCreators]);
-
-  /*
-   * ---------------------------------------------------------
-   * Fetch creators
-   * ---------------------------------------------------------
-   */
-  const creatorsUrl = showCreators
-    ? `${API_BASE}/api/establishment-bd/${establishment.id}/creators`
-    : null;
-
-  const { data: creatorsData, isLoading: creatorsLoading } = useSWR(
-    creatorsUrl,
-    fetcher,
-  );
-
-  const creators: Creator[] = creatorsData?.data ?? [];
-
   /*
    * ---------------------------------------------------------
    * Reactions
@@ -183,106 +113,16 @@ export default function EstablishmentShowClient({ establishment }: Props) {
 
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-zinc-400/10">
             <Eye className="w-3.5 h-3.5" />
-
-            {establishment.views_count?.toLocaleString("bn-BD") || 0}
+            <ViewCounter
+              type="establishment"
+              slug={establishment.slug}
+              initial={establishment.views_count ?? 0}
+            />
           </div>
         </div>
 
         {/* Creators */}
-        <div className="relative shrink-0" ref={creatorsRef}>
-          <button
-            type="button"
-            onClick={() => setShowCreators((prev) => !prev)}
-            className="p-2 rounded-xl hover:bg-zinc-400/25 transition"
-            aria-label="তথ্য প্রদানকারীগণ"
-            aria-expanded={showCreators}
-          >
-            <FaUserPen className="w-5 h-5" />
-          </button>
-
-          {showCreators && (
-            <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto rounded-2xl border border-zinc-400/25 backdrop-blur-xl p-4 z-50 space-y-3 shadow-xl">
-              <div>
-                <h3 className="font-medium">
-                  তথ্য প্রদানকারীগণ ({creators.length})
-                </h3>
-
-                <p className="text-xs mt-0.5 opacity-70">
-                  এই পেজের কন্টেন্ট তৈরি ও যাচাইকরণে যারা অবদান রেখেছেন
-                </p>
-              </div>
-
-              {creatorsLoading ? (
-                <div className="space-y-3">
-                  {[1, 2, 3].map((i) => (
-                    <div
-                      key={i}
-                      className="flex items-center gap-3 p-2 rounded-xl bg-zinc-400/10 animate-pulse"
-                    >
-                      <div className="w-12 h-12 rounded-xl bg-zinc-400/15" />
-
-                      <div className="flex-1 space-y-2">
-                        <div className="h-4 w-2/3 rounded bg-zinc-400/15" />
-
-                        <div className="h-3 w-1/2 rounded bg-zinc-400/15" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : creators.length === 0 ? (
-                <p className="text-sm text-center py-4 opacity-60">
-                  এখনো কোনো কন্ট্রিবিউটর পাওয়া যায়নি।
-                </p>
-              ) : (
-                creators.map((creator) => (
-                  <Link key={creator.id} href={`/users/${creator.slug}`}>
-                    <div className="flex items-start gap-3 p-2 rounded-xl bg-zinc-400/10 hover:bg-zinc-400/25 border border-zinc-400/25 transition">
-                      <div className="relative">
-                        {creator.avatar_url ? (
-                          <Image src={creator.avatar_url} alt={creator.name} width={48} height={48} sizes="48px" className="w-12 h-12 rounded-xl object-cover" />
-                        ) : (
-                          <div className="w-12 h-12 rounded-xl bg-zinc-400/15 flex items-center justify-center text-sm font-medium">
-                            {creator.name?.charAt(0)}
-                          </div>
-                        )}
-
-                        {creator.is_online !== undefined && (
-                          <span
-                            className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-zinc-900 ${
-                              creator.is_online ? "bg-green-500" : "bg-zinc-400"
-                            }`}
-                          />
-                        )}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1">
-                          <strong className="truncate text-sm">
-                            {creator.name}
-                          </strong>
-
-                          {creator.is_verified && (
-                            <TbRosetteDiscountCheckFilled className="w-4 h-4 text-blue-600 shrink-0" />
-                          )}
-                        </div>
-
-                        <p className="text-xs opacity-70 truncate">
-                          {creator.profession || "কন্টেন্ট কন্ট্রিবিউটর"}
-                        </p>
-
-                        {creator.last_active_at && (
-                          <p className="text-xs opacity-60 mt-0.5">
-                            সর্বশেষ: {creator.last_active_at}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                ))
-              )}
-            </div>
-          )}
-        </div>
+        <CreatorList type="establishment-bd" id={establishment.id} />
       </header>
 
       {/* Media Gallery */}
@@ -387,6 +227,11 @@ export default function EstablishmentShowClient({ establishment }: Props) {
           </div>
         </details>
       </section>
+
+      <CommentSection
+        type={COMMENTABLE_TYPES.ESTABLISHMENT_BD}
+        id={establishment.id}
+      />
     </div>
   );
 }

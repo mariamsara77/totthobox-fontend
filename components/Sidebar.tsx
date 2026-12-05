@@ -1,182 +1,303 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FocusEvent,
+  type MouseEvent,
+} from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Layers,
+  LayoutGrid,
+  Lock,
+  MessageSquare,
+  PanelLeft,
+  PanelLeftClose,
+  Phone,
+  PhoneCall,
+  Trash2,
+  User,
+} from "lucide-react";
 import BrandIcon from "@/components/BrandIcon";
 import SearchTrigger from "@/components/search/SearchTrigger";
 import SidebarThemeControl from "@/components/navigation/SidebarThemeControl";
+import { SidebarItem } from "@/components/navigation/SidebarItem";
 import ProfileMenu from "./ProfileMenu";
 import { useSettingsModal } from "@/context/SettingsModalContext";
 import { useSidebar } from "@/context/SidebarContext";
+import { getNavCategory, type NavCategory } from "@/config/navigation";
 import {
-  Globe,
-  Clock,
-  CircleDollarSign,
-  Phone,
-  PhoneCall,
-  Wrench,
-  Gauge,
-  Receipt,
-  KeyRound,
-  Calendar,
-  CalendarDays,
-  CalendarRange,
-  ArrowLeftRight,
-  MapPin,
-  Flag,
-  BookOpen,
-  Moon,
-  ShieldAlert,
-  Newspaper,
-  ChevronDown,
-  ChevronRight,
-  PanelLeftClose,
-  PanelLeft,
-  Layers,
-  FileText,
-  Percent,
-  QrCode,
-  ImageIcon,
-  Compass,
-  Scale,
-  Ruler,
-  Thermometer,
-  Zap,
-  HardDrive,
-  Landmark,
-  User,
-  Lock,
-  Trash2,
-  Boxes,
-  FileCode,
-  FolderArchive,
-  Volume2,
-  ArrowLeft,
-  Grid,
-  Settings,
-  MessageSquare,
-  Heart,
-} from "lucide-react";
+  PRIMARY_CONVERTER_IDS,
+  fetchSidebarContactCategories,
+  fetchSidebarSignCategories,
+  formatBanglaCount,
+  getActiveModuleTitle,
+  getCategorySidebarHref,
+  getOrganizedSidebarSections,
+  getSignCategoryIconName,
+  isCategoryActive,
+  isRegistryItemActive,
+  resolveActiveModule,
+  type DynamicCategoryItem,
+} from "@/components/navigation/sidebar-utils";
 
-function cn(...classes: (string | boolean | undefined | null)[]) {
-  return classes.filter(Boolean).join(" ");
-}
+type HoverHandler = (
+  e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>,
+  label: string,
+) => void;
 
-type SubItemProps = {
-  href: string;
-  label: string;
-  icon?: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  isActive: boolean;
-  badge?: string | number;
-  collapsed?: boolean;
-  onHover?: (e: React.MouseEvent<HTMLElement>, label: string) => void;
-  onLeave?: () => void;
-};
-
-function SubItem({
-  href,
-  label,
-  icon: Icon,
-  isActive,
-  badge,
+function CommunityNavItemsView({
+  pathname,
+  blogType,
   collapsed,
   onHover,
   onLeave,
-}: SubItemProps) {
+}: {
+  pathname: string;
+  blogType: string | null;
+  collapsed: boolean;
+  onHover: HoverHandler;
+  onLeave: () => void;
+}) {
+  const blogItems = useMemo(
+    () => (getNavCategory("blog")?.items ?? []).filter((item) => item.enabled),
+    [],
+  );
+  const bangladeshItems = useMemo(
+    () =>
+      (getNavCategory("bangladesh")?.items ?? []).filter(
+        // Compact cross-section shortcut inside Community; full list is on Bangladesh routes.
+        (item) => item.enabled && item.id === "bd-figures",
+      ),
+    [],
+  );
+  const infoCategories = useMemo(
+    () =>
+      ["international", "islam", "signs"]
+        .map((id) => getNavCategory(id))
+        .filter((cat): cat is NavCategory => Boolean(cat)),
+    [],
+  );
+
+  const syntheticParams = useMemo(() => {
+    if (!blogType) return null;
+    const params = new URLSearchParams();
+    params.set("type", blogType);
+    return params;
+  }, [blogType]);
+
+  const isAllActive =
+    pathname === "/community" && (!blogType || blogType === "all");
+
   return (
-    <Link
-      href={href}
-      onMouseEnter={(e) => onHover?.(e, label)}
-      onMouseLeave={onLeave}
-      className={cn(
-        "group flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors duration-150",
-        isActive
-          ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100",
-        collapsed && "justify-center px-2",
-      )}
-    >
-      {Icon && (
-        <Icon
-          strokeWidth={1.75}
-          className={cn(
-            "size-4 shrink-0 transition-colors",
-            isActive
-              ? "text-[var(--accent-ink)]"
-              : "text-zinc-400 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-300",
-          )}
+    <div className="space-y-4">
+      <div className="space-y-0.5">
+        <SidebarItem
+          href="/community"
+          label="সব পোস্ট"
+          icon={Layers}
+          isActive={isAllActive}
+          collapsed={collapsed}
+          onHover={onHover}
+          onLeave={onLeave}
         />
+        {blogItems.map((item) => (
+          <SidebarItem
+            key={item.id}
+            href={item.href}
+            label={item.label}
+            iconName={item.icon}
+            isActive={isRegistryItemActive(item, pathname, syntheticParams)}
+            collapsed={collapsed}
+            onHover={onHover}
+            onLeave={onLeave}
+          />
+        ))}
+      </div>
+
+      {bangladeshItems.length > 0 && (
+        <section
+          aria-labelledby="sidebar-blog-bangladesh"
+          className="space-y-0.5 border-t border-[var(--surface-hairline)] pt-3"
+        >
+          {!collapsed && (
+            <div
+              id="sidebar-blog-bangladesh"
+              data-sidebar-text="true"
+              className="px-2 pb-1.5 text-xs font-medium text-[var(--text-muted)]"
+            >
+              বাংলাদেশ
+            </div>
+          )}
+          {bangladeshItems.map((item) => (
+            <SidebarItem
+              key={item.id}
+              href={item.href}
+              label={item.label}
+              iconName={item.icon}
+              isActive={isRegistryItemActive(item, pathname)}
+              collapsed={collapsed}
+              onHover={onHover}
+              onLeave={onLeave}
+            />
+          ))}
+        </section>
       )}
-      {!collapsed && <span className="flex-1 truncate text-left">{label}</span>}
-      {!collapsed && badge !== undefined && (
-        <span className="ml-auto rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-xs text-zinc-600 tabular-nums dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-          {badge}
-        </span>
+
+      {infoCategories.length > 0 && (
+        <section
+          aria-labelledby="sidebar-blog-infobank"
+          className="space-y-0.5 border-t border-[var(--surface-hairline)] pt-3"
+        >
+          {!collapsed && (
+            <div
+              id="sidebar-blog-infobank"
+              data-sidebar-text="true"
+              className="px-2 pb-1.5 text-xs font-medium text-[var(--text-muted)]"
+            >
+              তথ্যভান্ডার
+            </div>
+          )}
+          {infoCategories.map((cat) => (
+            <SidebarItem
+              key={cat.id}
+              href={getCategorySidebarHref(cat)}
+              label={cat.shortTitle}
+              iconName={cat.icon}
+              isActive={pathname.startsWith(`/${cat.id}`)}
+              collapsed={collapsed}
+              onHover={onHover}
+              onLeave={onLeave}
+            />
+          ))}
+        </section>
       )}
-    </Link>
+    </div>
   );
 }
 
-interface NewsSourceItem {
-  key: string;
-  name: string;
-  total: number;
-  language: string;
+function CommunityNavItems({
+  pathname,
+  collapsed,
+  onHover,
+  onLeave,
+}: {
+  pathname: string;
+  collapsed: boolean;
+  onHover: HoverHandler;
+  onLeave: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const blogType = searchParams.get("type");
+
+  return (
+    <CommunityNavItemsView
+      pathname={pathname}
+      blogType={blogType}
+      collapsed={collapsed}
+      onHover={onHover}
+      onLeave={onLeave}
+    />
+  );
 }
 
-interface DynamicCategoryItem {
-  id?: string | number;
-  slug: string;
-  name: string;
+function RegistryModuleItems({
+  categoryId,
+  pathname,
+  collapsed,
+  onHover,
+  onLeave,
+}: {
+  categoryId: string;
+  pathname: string;
+  collapsed: boolean;
+  onHover: HoverHandler;
+  onLeave: () => void;
+}) {
+  const items = useMemo(
+    () =>
+      (getNavCategory(categoryId)?.items ?? []).filter((item) => item.enabled),
+    [categoryId],
+  );
+
+  return (
+    <div className="space-y-0.5">
+      {items.map((item) => (
+        <SidebarItem
+          key={item.id}
+          href={item.href}
+          label={item.label}
+          iconName={item.icon}
+          isActive={isRegistryItemActive(item, pathname)}
+          collapsed={collapsed}
+          onHover={onHover}
+          onLeave={onLeave}
+        />
+      ))}
+    </div>
+  );
 }
 
 export default function Sidebar() {
   const { openSettingsModal } = useSettingsModal();
   const pathname = usePathname();
-  const { isCollapsed, toggleCollapsed } = useSidebar();
+  const { isCollapsed, isMounted, toggleCollapsed } = useSidebar();
 
   const [tooltip, setTooltip] = useState<{ label: string; top: number } | null>(
     null,
   );
   const [showAllModules, setShowAllModules] = useState(false);
 
-  const [isExtraConvertersOpen, setIsExtraConvertersOpen] = useState(
-    pathname.startsWith("/converter/length") ||
-      pathname.startsWith("/converter/weight") ||
-      pathname.startsWith("/converter/volume") ||
-      pathname.startsWith("/converter/land") ||
-      pathname.startsWith("/converter/time") ||
-      pathname.startsWith("/converter/area") ||
-      pathname.startsWith("/converter/temperature") ||
-      pathname.startsWith("/converter/speed") ||
-      pathname.startsWith("/converter/data") ||
-      pathname.startsWith("/converter/energy"),
+  const sections = useMemo(() => getOrganizedSidebarSections(), []);
+
+  const converterItems = useMemo(
+    () =>
+      (getNavCategory("converter")?.items ?? []).filter((item) => item.enabled),
+    [],
   );
 
-  const activeModule = useMemo(() => {
-    if (pathname.startsWith("/international")) return "international";
-    if (pathname.startsWith("/tools")) return "tools";
-    if (pathname.startsWith("/converter")) return "converter";
-    if (pathname.startsWith("/bangla")) return "bangla";
-    if (pathname.startsWith("/bangladesh")) return "bangladesh";
-    if (pathname.startsWith("/islam")) return "islam";
-    if (pathname.startsWith("/contact")) return "contact";
-    if (pathname.startsWith("/signs")) return "signs";
-    if (pathname.startsWith("/news")) return "news";
-    if (pathname.startsWith("/settings")) return "settings";
-    return null;
-  }, [pathname]);
+  const primaryConverters = useMemo(
+    () => converterItems.filter((item) => PRIMARY_CONVERTER_IDS.has(item.id)),
+    [converterItems],
+  );
 
-  useEffect(() => {
-    setShowAllModules(false);
-  }, [pathname]);
+  const extraConverters = useMemo(
+    () => converterItems.filter((item) => !PRIMARY_CONVERTER_IDS.has(item.id)),
+    [converterItems],
+  );
 
-  const [newsSources, setNewsSources] = useState<{
-    bn?: NewsSourceItem[];
-    en?: NewsSourceItem[];
-    other?: NewsSourceItem[];
-  }>({});
+  const [isExtraConvertersOpen, setIsExtraConvertersOpen] = useState(() =>
+    extraConverters.some((item) => pathname.startsWith(item.href)),
+  );
+
+  const activeModule = useMemo(() => resolveActiveModule(pathname), [pathname]);
+  const activeModuleTitle = useMemo(
+    () => getActiveModuleTitle(activeModule, pathname),
+    [activeModule, pathname],
+  );
+
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    if (showAllModules) setShowAllModules(false);
+    if (tooltip !== null) setTooltip(null);
+    if (
+      !isExtraConvertersOpen &&
+      extraConverters.some((item) => pathname.startsWith(item.href))
+    ) {
+      setIsExtraConvertersOpen(true);
+    }
+  }
+
   const [contactCategories, setContactCategories] = useState<
     DynamicCategoryItem[]
   >([]);
@@ -184,121 +305,75 @@ export default function Sidebar() {
     [],
   );
 
-  const API_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobox.com";
-
   useEffect(() => {
-    const controller = new AbortController();
+    let active = true;
 
-    const fetchData = async () => {
-      try {
-        if (pathname.startsWith("/news") || showAllModules) {
-          const res = await fetch(`${API_URL}/api/sidebar/news-sources`, {
-            signal: controller.signal,
-          });
-          if (res.ok) {
-            const payload = await res.json();
-            const data = payload?.data ?? payload;
-            const sourceList = Array.isArray(data)
-              ? data
-              : Array.isArray(data?.sources)
-                ? data.sources
-                : [];
-            const normalizeSource = (
-              source: Record<string, unknown>,
-            ): NewsSourceItem => ({
-              key: String(source?.key ?? source?.source_key ?? ""),
-              name: String(
-                source?.name ?? source?.source_name ?? source?.title ?? "",
-              ).trim(),
-              total: Number(source?.total ?? source?.count ?? 0),
-              language: String(source?.language ?? "").toLowerCase(),
-            });
-            const normalizedList = sourceList
-              .map(normalizeSource)
-              .filter((source: NewsSourceItem) => source.key && source.name);
-            const normalizeGroup = (items: Record<string, unknown>[]) =>
-              items
-                .map(normalizeSource)
-                .filter((source: NewsSourceItem) => source.key && source.name);
-            const groupedBn = Array.isArray(data?.bn)
-              ? normalizeGroup(data.bn)
-              : [];
-            const groupedEn = Array.isArray(data?.en)
-              ? normalizeGroup(data.en)
-              : [];
-            const isBn = (source: NewsSourceItem) =>
-              source.language === "bn" || source.language.startsWith("bn-");
-            const isEn = (source: NewsSourceItem) =>
-              source.language === "en" || source.language.startsWith("en-");
-            setNewsSources({
-              bn: groupedBn.length ? groupedBn : normalizedList.filter(isBn),
-              en: groupedEn.length ? groupedEn : normalizedList.filter(isEn),
-              other: normalizedList.filter(
-                (source: NewsSourceItem) => !isBn(source) && !isEn(source),
-              ),
-            });
-          }
-        }
+    if (activeModule === "contact") {
+      fetchSidebarContactCategories()
+        .then((res) => {
+          if (active && res.length > 0) setContactCategories(res);
+        })
+        .catch(() => undefined);
+    }
 
-        if (pathname.startsWith("/contact") || showAllModules) {
-          const res = await fetch(`${API_URL}/api/sidebar/contact-categories`, {
-            signal: controller.signal,
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data)) setContactCategories(data);
-          }
-        }
+    if (activeModule === "signs") {
+      fetchSidebarSignCategories()
+        .then((res) => {
+          if (active && res.length > 0) setSignCategories(res);
+        })
+        .catch(() => undefined);
+    }
 
-        if (pathname.startsWith("/signs") || showAllModules) {
-          const res = await fetch(`${API_URL}/api/sidebar/sign-categories`, {
-            signal: controller.signal,
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data)) setSignCategories(data);
-          }
-        }
-      } catch (error) {
-        if ((error as Error).name !== "AbortError") {
-          // graceful fallback
-        }
-      }
+    return () => {
+      active = false;
     };
-
-    void fetchData();
-    return () => controller.abort();
-  }, [pathname, API_URL, showAllModules]);
+  }, [activeModule]);
 
   const collapsed = isCollapsed;
 
-  const handleMouseEnter = (
-    e: React.MouseEvent<HTMLElement>,
-    label: string,
-  ) => {
-    if (!collapsed) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    setTooltip({ label, top: rect.top + rect.height / 2 });
-  };
+  const handleMouseEnter = useCallback<HoverHandler>(
+    (e, label) => {
+      if (!collapsed || typeof window === "undefined") return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clampedTop = Math.min(
+        Math.max(rect.top + rect.height / 2, 24),
+        window.innerHeight - 24,
+      );
+      setTooltip({ label, top: clampedTop });
+    },
+    [collapsed],
+  );
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = useCallback(() => {
     setTooltip(null);
-  };
+  }, []);
+
+  const mediaItems = useMemo(
+    () => (getNavCategory("media")?.items ?? []).filter((item) => item.enabled),
+    [],
+  );
+
+  const preMountWidthClasses = !isMounted
+    ? "w-60 xl:w-64 [[data-sidebar-style=rail]_&]:w-16 max-xl:[[data-sidebar-style=auto]_&]:w-16 [[data-sidebar-style=rail]_&_[data-sidebar-text]]:hidden max-xl:[[data-sidebar-style=auto]_&_[data-sidebar-text]]:hidden [[data-sidebar-style=rail]_&_[data-sidebar-row]]:justify-center [[data-sidebar-style=rail]_&_[data-sidebar-row]]:px-0 max-xl:[[data-sidebar-style=auto]_&_[data-sidebar-row]]:justify-center max-xl:[[data-sidebar-style=auto]_&_[data-sidebar-row]]:px-0 [[data-sidebar-style=rail]_&_[data-sidebar-search]]:border-transparent [[data-sidebar-style=rail]_&_[data-sidebar-search]]:bg-transparent [[data-sidebar-style=rail]_&_[data-sidebar-search]]:shadow-none max-xl:[[data-sidebar-style=auto]_&_[data-sidebar-search]]:border-transparent max-xl:[[data-sidebar-style=auto]_&_[data-sidebar-search]]:bg-transparent max-xl:[[data-sidebar-style=auto]_&_[data-sidebar-search]]:shadow-none [[data-sidebar-style=rail]_&_[data-sidebar-header]]:justify-center max-xl:[[data-sidebar-style=auto]_&_[data-sidebar-header]]:justify-center"
+    : collapsed
+      ? "w-16"
+      : "w-60 xl:w-64";
 
   return (
     <aside
       aria-label="সাইডবার নেভিগেশন"
-      className={cn(
-        "hidden md:sticky md:top-0 md:flex h-dvh shrink-0 flex-col bg-[var(--surface-sunken)] shadow-[1px_0_0_var(--surface-hairline)] transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-        collapsed ? "w-16" : "w-64",
-      )}
+      className={`surface-glass hidden shrink-0 flex-col overflow-x-hidden shadow-[1px_0_0_var(--surface-hairline)] md:sticky md:top-0 md:flex md:h-dvh ${
+        isMounted
+          ? "transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          : ""
+      } ${preMountWidthClasses}`}
       onMouseLeave={handleMouseLeave}
     >
       {/* Tooltip for collapsed rail */}
       {collapsed && tooltip && (
         <div
-          className="pointer-events-none fixed left-18 z-60 -translate-y-1/2 whitespace-nowrap rounded-lg border border-zinc-200 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white shadow-md dark:border-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
+          role="tooltip"
+          className="pointer-events-none fixed left-18 z-60 -translate-y-1/2 whitespace-nowrap rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-50 shadow-sm dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-900"
           style={{ top: tooltip.top }}
         >
           {tooltip.label}
@@ -307,55 +382,64 @@ export default function Sidebar() {
 
       {/* Header */}
       <div
-        className={cn(
-          "flex h-14 shrink-0 items-center",
-          collapsed ? "justify-center" : "justify-between px-4",
-        )}
+        data-sidebar-header="true"
+        className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--surface-hairline)] px-3"
       >
-        {!collapsed && (
+        {!collapsed ? (
           <>
             <Link
               href="/"
-              className="flex items-center gap-2 text-base font-semibold text-zinc-900 dark:text-zinc-100"
+              data-sidebar-row="true"
+              className="flex min-h-10 min-w-0 items-center gap-2 rounded-lg px-2 text-base font-semibold text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--surface-raised)]"
             >
-              <BrandIcon className="size-6 shrink-0" />
-              <span className="truncate">Totthobox</span>
+              <span
+                aria-hidden="true"
+                className="flex size-5 shrink-0 items-center justify-center"
+              >
+                <BrandIcon className="size-5" />
+              </span>
+              <span data-sidebar-text="true" className="truncate">
+                Totthobox
+              </span>
             </Link>
 
             <button
               type="button"
+              data-sidebar-text="true"
               onClick={toggleCollapsed}
-              className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)] motion-reduce:transition-none"
               title="সাইডবার সংকুচিত করুন"
               aria-label="সাইডবার সংকুচিত করুন"
+              aria-expanded={true}
             >
-              <PanelLeftClose className="size-4.5" strokeWidth={1.75} />
+              <PanelLeftClose className="size-4" strokeWidth={1.5} />
             </button>
           </>
-        )}
-
-        {collapsed && (
+        ) : (
           <button
             type="button"
             aria-label="সাইডবার প্রসারিত করুন"
-            className="group relative flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            aria-expanded={false}
+            className="group relative flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 hover:bg-[var(--surface-raised)] motion-reduce:transition-none"
             onMouseEnter={(e) => handleMouseEnter(e, "সাইডবার প্রসারিত করুন")}
             onMouseLeave={handleMouseLeave}
+            onFocus={(e) => handleMouseEnter(e, "সাইডবার প্রসারিত করুন")}
+            onBlur={handleMouseLeave}
             onClick={toggleCollapsed}
           >
-            <div className="absolute inset-0 flex items-center justify-center transition-opacity duration-150 group-hover:pointer-events-none group-hover:opacity-0">
-              <BrandIcon className="size-6" />
-            </div>
-            <div className="absolute inset-0 flex items-center justify-center text-zinc-900 opacity-0 transition-opacity duration-150 group-hover:opacity-100 dark:text-zinc-100">
-              <PanelLeft className="size-4.5" strokeWidth={1.75} />
-            </div>
+            <span className="flex size-5 items-center justify-center transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0">
+              <BrandIcon className="size-5" />
+            </span>
+            <span className="absolute inset-0 flex items-center justify-center text-[var(--text-primary)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <PanelLeft className="size-4" strokeWidth={1.5} />
+            </span>
           </button>
         )}
       </div>
 
       {/* Scrollable Navigation */}
       <div
-        className="flex-1 space-y-3 overflow-y-auto p-3"
+        className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-3"
         onScroll={handleMouseLeave}
       >
         <SearchTrigger
@@ -369,548 +453,292 @@ export default function Sidebar() {
         {activeModule && !showAllModules ? (
           <div className="space-y-2">
             {!collapsed && (
-              <div className="flex items-center justify-between px-1 pb-1.5 pt-2">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                  {activeModule === "international" && "গ্লোবাল তথ্য"}
-                  {activeModule === "tools" && "টুলস ও ইউটিলিটি"}
-                  {activeModule === "converter" && "কনভার্টার হাব"}
-                  {activeModule === "bangla" && "ক্যালেন্ডার ও ছুটি"}
-                  {activeModule === "bangladesh" && "বাংলাদেশ তথ্য"}
-                  {activeModule === "islam" && "ইসলামিক জ্ঞান"}
-                  {activeModule === "contact" && "জরুরি নম্বর"}
-                  {activeModule === "signs" && "সংকেত ও নিয়ম"}
-                  {activeModule === "news" && "সংবাদ শিরোনাম"}
-                  {activeModule === "settings" && "অ্যাকাউন্ট সেটিংস"}
+              <div
+                data-sidebar-text="true"
+                className="flex items-center justify-between gap-2 pt-1"
+              >
+                <span className="truncate px-2 text-xs font-medium text-[var(--text-muted)]">
+                  {activeModuleTitle}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => setShowAllModules(true)}
-                  className="rounded px-1.5 py-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-[var(--accent-ink)] transition-colors duration-150 hover:bg-[var(--accent-soft)] motion-reduce:transition-none"
                 >
-                  সকল বিভাগ
+                  <LayoutGrid className="size-3.5" strokeWidth={1.5} />
+                  <span>সব বিভাগ</span>
                 </button>
               </div>
             )}
 
+            {activeModule === "community" && (
+              <Suspense
+                fallback={
+                  <CommunityNavItemsView
+                    pathname={pathname}
+                    blogType={null}
+                    collapsed={collapsed}
+                    onHover={handleMouseEnter}
+                    onLeave={handleMouseLeave}
+                  />
+                }
+              >
+                <CommunityNavItems
+                  pathname={pathname}
+                  collapsed={collapsed}
+                  onHover={handleMouseEnter}
+                  onLeave={handleMouseLeave}
+                />
+              </Suspense>
+            )}
+
             {activeModule === "international" && (
-              <div className="space-y-0.5">
-                <SubItem
-                  href="/international/world-clock"
-                  label="বিশ্ব ঘড়ি ও টাইমজোন"
-                  icon={Clock}
-                  isActive={pathname === "/international/world-clock"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/international/crypto-forex"
-                  label="ক্রিপ্টো ও ফরেক্স রেট"
-                  icon={CircleDollarSign}
-                  isActive={pathname === "/international/crypto-forex"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/international/calling-codes"
-                  label="আন্তর্জাতিক ডায়ালিং কোড"
-                  icon={Phone}
-                  isActive={pathname === "/international/calling-codes"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/international/all-country"
-                  label="বিশ্বের দেশ ও বিশ্বকোষ"
-                  icon={Globe}
-                  isActive={pathname === "/international/all-country"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-              </div>
+              <RegistryModuleItems
+                categoryId="international"
+                pathname={pathname}
+                collapsed={collapsed}
+                onHover={handleMouseEnter}
+                onLeave={handleMouseLeave}
+              />
             )}
 
             {activeModule === "tools" && (
-              <div className="space-y-0.5">
-                <SubItem
-                  href="/tools/internet-speed-test"
-                  label="ইন্টারনেট স্পিড টেস্ট"
-                  icon={Gauge}
-                  isActive={pathname === "/tools/internet-speed-test"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/tax-vat-calculator"
-                  label="আয়কর ও ভ্যাট হিসাব"
-                  icon={Receipt}
-                  isActive={pathname === "/tools/tax-vat-calculator"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/password-generator"
-                  label="পাসওয়ার্ড জেনারেটর"
-                  icon={KeyRound}
-                  isActive={pathname === "/tools/password-generator"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/image-resizer"
-                  label="ইমেজ স্টুডিও (Resizer)"
-                  icon={ImageIcon}
-                  isActive={pathname === "/tools/image-resizer"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/age-calculator"
-                  label="বয়স ক্যালকুলেটর"
-                  icon={CalendarDays}
-                  isActive={pathname === "/tools/age-calculator"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/percentage-calculator"
-                  label="পার্সেন্টেজ ক্যালকুলেটর"
-                  icon={Percent}
-                  isActive={pathname === "/tools/percentage-calculator"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/word-and-character-counter"
-                  label="ওয়ার্ড ও অক্ষর কাউন্টার"
-                  icon={FileText}
-                  isActive={pathname === "/tools/word-and-character-counter"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/qrcode-generator"
-                  label="প্রফেশনাল QR কোড"
-                  icon={QrCode}
-                  isActive={pathname === "/tools/qrcode-generator"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/zodiac-calculator"
-                  label="রাশিফল ক্যালকুলেটর"
-                  icon={Compass}
-                  isActive={pathname === "/tools/zodiac-calculator"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/tools/writing-practice"
-                  label="শিশুশিক্ষা (Writing)"
-                  icon={BookOpen}
-                  isActive={pathname === "/tools/writing-practice"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-              </div>
+              <RegistryModuleItems
+                categoryId="tools"
+                pathname={pathname}
+                collapsed={collapsed}
+                onHover={handleMouseEnter}
+                onLeave={handleMouseLeave}
+              />
             )}
 
             {activeModule === "converter" && (
               <div className="space-y-0.5">
-                <SubItem
-                  href="/converter/currency"
-                  label="লাইভ কারেন্সি কনভার্টার"
-                  icon={CircleDollarSign}
-                  isActive={pathname === "/converter/currency"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/converter/number-to-word"
-                  label="Number to Word"
-                  icon={FileCode}
-                  isActive={pathname === "/converter/number-to-word"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/converter/adarshalipi"
-                  label="আদর্শলিপি কনভার্টার"
-                  icon={ArrowLeftRight}
-                  isActive={pathname === "/converter/adarshalipi"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/converter/image"
-                  label="ইমেজ ফরম্যাট কনভার্টার"
-                  icon={ImageIcon}
-                  isActive={pathname === "/converter/image"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/converter/document"
-                  label="ডকুমেন্ট কনভার্টার"
-                  icon={FileText}
-                  isActive={pathname === "/converter/document"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/converter/media"
-                  label="মিডিয়া কনভার্টার"
-                  icon={Volume2}
-                  isActive={pathname === "/converter/media"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/converter/file-data"
-                  label="ডাটা ফাইল কনভার্টার"
-                  icon={FolderArchive}
-                  isActive={pathname === "/converter/file-data"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
+                {primaryConverters.map((item) => (
+                  <SidebarItem
+                    key={item.id}
+                    href={item.href}
+                    label={item.label}
+                    iconName={item.icon}
+                    isActive={isRegistryItemActive(item, pathname)}
+                    collapsed={collapsed}
+                    onHover={handleMouseEnter}
+                    onLeave={handleMouseLeave}
+                  />
+                ))}
 
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setIsExtraConvertersOpen(!isExtraConvertersOpen)
-                    }
-                    className={cn(
-                      "flex min-h-9 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100",
-                      collapsed && "justify-center px-1",
-                    )}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <Layers
-                        className="size-3.5 shrink-0"
-                        strokeWidth={1.75}
-                      />
-                      {!collapsed && <span>অন্যান্য একক পরিমাপ (১০)</span>}
-                    </span>
-                    {!collapsed &&
-                      (isExtraConvertersOpen ? (
-                        <ChevronDown className="size-3.5" strokeWidth={1.75} />
-                      ) : (
-                        <ChevronRight className="size-3.5" strokeWidth={1.75} />
-                      ))}
-                  </button>
-
-                  {isExtraConvertersOpen && (
-                    <div
-                      className={cn(
-                        "space-y-0.5 pt-1",
-                        !collapsed &&
-                          "ml-3 border-l border-zinc-200 pl-2 dark:border-zinc-800",
-                      )}
+                {extraConverters.length > 0 && (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      data-sidebar-row="true"
+                      aria-expanded={isExtraConvertersOpen}
+                      aria-label={`অন্যান্য পরিমাপ (${formatBanglaCount(extraConverters.length)})`}
+                      onMouseEnter={(e) =>
+                        handleMouseEnter(
+                          e,
+                          `অন্যান্য পরিমাপ (${formatBanglaCount(extraConverters.length)})`,
+                        )
+                      }
+                      onMouseLeave={handleMouseLeave}
+                      onFocus={(e) =>
+                        handleMouseEnter(
+                          e,
+                          `অন্যান্য পরিমাপ (${formatBanglaCount(extraConverters.length)})`,
+                        )
+                      }
+                      onBlur={handleMouseLeave}
+                      onClick={() => setIsExtraConvertersOpen((prev) => !prev)}
+                      className={`group flex min-h-10 w-full items-center rounded-lg text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)] motion-reduce:transition-none ${
+                        collapsed
+                          ? "justify-center px-0"
+                          : "justify-between px-2"
+                      }`}
                     >
-                      <SubItem
-                        href="/converter/length"
-                        label="দৈর্ঘ্য কনভার্টার"
-                        icon={Ruler}
-                        isActive={pathname === "/converter/length"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/weight"
-                        label="ওজন কনভার্টার"
-                        icon={Scale}
-                        isActive={pathname === "/converter/weight"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/volume"
-                        label="পরিমাণ (Volume)"
-                        icon={Boxes}
-                        isActive={pathname === "/converter/volume"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/land"
-                        label="জমি ও ভূমির পরিমাপ"
-                        icon={Compass}
-                        isActive={pathname === "/converter/land"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/time"
-                        label="সময় কনভার্টার"
-                        icon={Clock}
-                        isActive={pathname === "/converter/time"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/area"
-                        label="এলাকা / ক্ষেত্রফল"
-                        icon={Compass}
-                        isActive={pathname === "/converter/area"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/temperature"
-                        label="তাপমাত্রা কনভার্টার"
-                        icon={Thermometer}
-                        isActive={pathname === "/converter/temperature"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/speed"
-                        label="গতিবেগ কনভার্টার"
-                        icon={Gauge}
-                        isActive={pathname === "/converter/speed"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/data"
-                        label="ডেটা স্টোরেজ কনভার্টার"
-                        icon={HardDrive}
-                        isActive={pathname === "/converter/data"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                      <SubItem
-                        href="/converter/energy"
-                        label="শক্তি/পাওয়ার কনভার্টার"
-                        icon={Zap}
-                        isActive={pathname === "/converter/energy"}
-                        collapsed={collapsed}
-                        onHover={handleMouseEnter}
-                        onLeave={handleMouseLeave}
-                      />
-                    </div>
-                  )}
-                </div>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="flex size-5 shrink-0 items-center justify-center"
+                        >
+                          <Layers
+                            className="size-4 text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]"
+                            strokeWidth={1.5}
+                          />
+                        </span>
+                        {!collapsed && (
+                          <span data-sidebar-text="true" className="truncate">
+                            অন্যান্য পরিমাপ (
+                            {formatBanglaCount(extraConverters.length)})
+                          </span>
+                        )}
+                      </span>
+                      {!collapsed &&
+                        (isExtraConvertersOpen ? (
+                          <ChevronDown
+                            className="size-3.5 shrink-0 text-[var(--text-muted)]"
+                            strokeWidth={1.5}
+                          />
+                        ) : (
+                          <ChevronRight
+                            className="size-3.5 shrink-0 text-[var(--text-muted)]"
+                            strokeWidth={1.5}
+                          />
+                        ))}
+                    </button>
+
+                    {isExtraConvertersOpen && (
+                      <div
+                        className={`space-y-0.5 pt-1 ${
+                          isMounted && !collapsed
+                            ? "ml-4 border-l border-[var(--surface-hairline)] pl-2"
+                            : ""
+                        }`}
+                      >
+                        {extraConverters.map((item) => (
+                          <SidebarItem
+                            key={item.id}
+                            href={item.href}
+                            label={item.label}
+                            iconName={item.icon}
+                            isActive={isRegistryItemActive(item, pathname)}
+                            collapsed={collapsed}
+                            onHover={handleMouseEnter}
+                            onLeave={handleMouseLeave}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
             {activeModule === "bangla" && (
-              <div className="space-y-0.5">
-                <SubItem
-                  href="/bangla/calendar"
-                  label="বাংলা ও ইংরেজি ক্যালেন্ডার"
-                  icon={CalendarDays}
-                  isActive={pathname === "/bangla/calendar"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/bangla/holiday"
-                  label="সরকারি ছুটির তালিকা"
-                  icon={CalendarRange}
-                  isActive={pathname === "/bangla/holiday"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-              </div>
+              <RegistryModuleItems
+                categoryId="bangla"
+                pathname={pathname}
+                collapsed={collapsed}
+                onHover={handleMouseEnter}
+                onLeave={handleMouseLeave}
+              />
             )}
 
-            {activeModule === "bangla" && (
-              <div className="space-y-0.5">
-                <SubItem
-                  href="/bangladesh/introduction"
-                  label="পরিচিতি ও ভৌগোলিক তথ্য"
-                  icon={Flag}
-                  isActive={pathname.startsWith("/bangladesh/introduction")}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/bangladesh/tourism"
-                  label="দর্শনীয় স্থান ও পর্যটন"
-                  icon={MapPin}
-                  isActive={pathname === "/bangladesh/tourism"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/bangladesh/history"
-                  label="ইতিহাস ও স্বাধীনতা"
-                  icon={BookOpen}
-                  isActive={pathname === "/bangladesh/history"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/bangladesh/establishment"
-                  label="ঐতিহাসিক স্থাপনা"
-                  icon={Landmark}
-                  isActive={pathname === "/bangladesh/establishment"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/bangladesh/public-figure"
-                  label="প্রখ্যাত গুণীজন"
-                  icon={User}
-                  isActive={pathname === "/bangladesh/public-figure"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-              </div>
+            {activeModule === "bangladesh" && (
+              <RegistryModuleItems
+                categoryId="bangladesh"
+                pathname={pathname}
+                collapsed={collapsed}
+                onHover={handleMouseEnter}
+                onLeave={handleMouseLeave}
+              />
             )}
 
             {activeModule === "islam" && (
-              <div className="space-y-0.5">
-                <SubItem
-                  href="/islam/basic"
-                  label="ইসলামের মৌলিক বিষয়"
-                  icon={BookOpen}
-                  isActive={pathname === "/islam/basic"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                <SubItem
-                  href="/islam/dowan"
-                  label="প্রয়োজনীয় দোয়া ও মোনাজাত"
-                  icon={Heart}
-                  isActive={pathname === "/islam/dowan"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-              </div>
+              <RegistryModuleItems
+                categoryId="islam"
+                pathname={pathname}
+                collapsed={collapsed}
+                onHover={handleMouseEnter}
+                onLeave={handleMouseLeave}
+              />
             )}
 
             {activeModule === "contact" && (
               <div className="space-y-0.5">
-                <SubItem
-                  href="/contact/police"
-                  label="বাংলাদেশ পুলিশ"
-                  icon={PhoneCall}
-                  isActive={pathname === "/contact/police"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                {contactCategories
-                  .filter((cat) => cat.slug !== "police")
-                  .map((cat) => (
-                    <SubItem
-                      key={cat.slug || cat.id}
-                      href={`/contact/${cat.slug}`}
-                      label={cat.name}
-                      icon={Phone}
-                      isActive={pathname === `/contact/${cat.slug}`}
-                      collapsed={collapsed}
-                      onHover={handleMouseEnter}
-                      onLeave={handleMouseLeave}
-                    />
-                  ))}
+                {!contactCategories.some((cat) => cat.slug === "police") && (
+                  <SidebarItem
+                    href="/contact/police"
+                    label="বাংলাদেশ পুলিশ"
+                    icon={PhoneCall}
+                    isActive={pathname === "/contact/police"}
+                    collapsed={collapsed}
+                    onHover={handleMouseEnter}
+                    onLeave={handleMouseLeave}
+                  />
+                )}
+                {contactCategories.map((cat) => (
+                  <SidebarItem
+                    key={cat.slug || cat.id}
+                    href={`/contact/${cat.slug}`}
+                    label={cat.name}
+                    icon={cat.slug === "police" ? PhoneCall : Phone}
+                    isActive={pathname === `/contact/${cat.slug}`}
+                    collapsed={collapsed}
+                    onHover={handleMouseEnter}
+                    onLeave={handleMouseLeave}
+                  />
+                ))}
               </div>
             )}
 
             {activeModule === "signs" && (
               <div className="space-y-0.5">
-                <SubItem
+                <SidebarItem
                   href="/signs/all"
-                  label="সকল সংকেত"
-                  icon={ShieldAlert}
+                  label="সকল প্রতীক নির্দেশিকা"
+                  iconName="Shield"
                   isActive={pathname === "/signs/all"}
                   collapsed={collapsed}
                   onHover={handleMouseEnter}
                   onLeave={handleMouseLeave}
                 />
-                {signCategories.map((cat) => (
-                  <SubItem
-                    key={cat.slug || cat.id}
-                    href={`/signs/${cat.slug}`}
-                    label={cat.name}
-                    icon={ShieldAlert}
-                    isActive={pathname.includes(cat.slug)}
-                    collapsed={collapsed}
-                    onHover={handleMouseEnter}
-                    onLeave={handleMouseLeave}
-                  />
-                ))}
+                {signCategories.length > 0
+                  ? signCategories
+                      .filter((cat) => cat.slug !== "all")
+                      .map((cat) => (
+                        <SidebarItem
+                          key={cat.slug || cat.id}
+                          href={`/signs/${cat.slug}`}
+                          label={cat.name}
+                          iconName={getSignCategoryIconName(cat.slug)}
+                          isActive={pathname === `/signs/${cat.slug}`}
+                          collapsed={collapsed}
+                          onHover={handleMouseEnter}
+                          onLeave={handleMouseLeave}
+                        />
+                      ))
+                  : (getNavCategory("signs")?.items ?? [])
+                      .filter(
+                        (item) => item.enabled && item.href !== "/signs/all",
+                      )
+                      .map((item) => (
+                        <SidebarItem
+                          key={item.id}
+                          href={item.href}
+                          label={item.label}
+                          iconName={item.icon}
+                          isActive={isRegistryItemActive(item, pathname)}
+                          collapsed={collapsed}
+                          onHover={handleMouseEnter}
+                          onLeave={handleMouseLeave}
+                        />
+                      ))}
               </div>
             )}
 
             {activeModule === "news" && (
-              <div className="space-y-0.5">
-                <SubItem
-                  href="/news/headlines"
-                  label="শীর্ষ সংবাদ"
-                  icon={Newspaper}
-                  isActive={pathname === "/news/headlines"}
-                  collapsed={collapsed}
-                  onHover={handleMouseEnter}
-                  onLeave={handleMouseLeave}
-                />
-                {(newsSources.bn ?? []).map((source) => (
-                  <SubItem
-                    key={source.key}
-                    href={`/news/headlines/${encodeURIComponent(source.key)}`}
-                    label={source.name}
-                    badge={
-                      Number.isFinite(source.total) && source.total > 0
-                        ? source.total
-                        : undefined
-                    }
-                    isActive={
-                      pathname ===
-                      `/news/headlines/${encodeURIComponent(source.key)}`
-                    }
-                    collapsed={collapsed}
-                    onHover={handleMouseEnter}
-                    onLeave={handleMouseLeave}
-                  />
-                ))}
+              <div className="space-y-3">
+                <div className="space-y-0.5">
+                  {mediaItems.map((item) => (
+                    <SidebarItem
+                      key={item.id}
+                      href={item.href}
+                      label={item.label}
+                      iconName={item.icon}
+                      isActive={isRegistryItemActive(item, pathname)}
+                      collapsed={collapsed}
+                      onHover={handleMouseEnter}
+                      onLeave={handleMouseLeave}
+                    />
+                  ))}
+                </div>
               </div>
             )}
 
             {activeModule === "settings" && (
               <div className="space-y-0.5">
-                <SubItem
+                <SidebarItem
                   href="/settings/profile"
                   label="প্রোফাইল"
                   icon={User}
@@ -919,7 +747,16 @@ export default function Sidebar() {
                   onHover={handleMouseEnter}
                   onLeave={handleMouseLeave}
                 />
-                <SubItem
+                <SidebarItem
+                  href="/settings/community"
+                  label="আমার পোস্টসমূহ"
+                  icon={FileText}
+                  isActive={pathname.startsWith("/settings/community")}
+                  collapsed={collapsed}
+                  onHover={handleMouseEnter}
+                  onLeave={handleMouseLeave}
+                />
+                <SidebarItem
                   href="/settings/password"
                   label="পাসওয়ার্ড"
                   icon={Lock}
@@ -928,7 +765,7 @@ export default function Sidebar() {
                   onHover={handleMouseEnter}
                   onLeave={handleMouseLeave}
                 />
-                <SubItem
+                <SidebarItem
                   href="/settings/delete-account"
                   label="অ্যাকাউন্ট মুছুন"
                   icon={Trash2}
@@ -940,132 +777,152 @@ export default function Sidebar() {
               </div>
             )}
 
-            {!collapsed && (
-              <div className="space-y-1 pt-3">
+            <div className="space-y-0.5 border-t border-[var(--surface-hairline)] pt-3">
+              {collapsed && (
                 <button
                   type="button"
                   onClick={() => setShowAllModules(true)}
-                  className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-soft)]"
+                  aria-label="সব বিভাগ দেখুন"
+                  onMouseEnter={(e) => handleMouseEnter(e, "সব বিভাগ দেখুন")}
+                  onMouseLeave={handleMouseLeave}
+                  onFocus={(e) => handleMouseEnter(e, "সব বিভাগ দেখুন")}
+                  onBlur={handleMouseLeave}
+                  className="group flex min-h-10 w-full items-center justify-center rounded-lg text-[var(--accent-ink)] transition-colors duration-150 hover:bg-[var(--accent-soft)] motion-reduce:transition-none"
                 >
-                  <Grid className="size-4" strokeWidth={1.75} />
-                  <span>অন্যান্য বিভাগ দেখুন</span>
+                  <span className="flex size-5 items-center justify-center">
+                    <LayoutGrid className="size-4" strokeWidth={1.5} />
+                  </span>
                 </button>
-                <Link
-                  href="/services"
-                  className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                >
-                  <Layers className="size-4" strokeWidth={1.75} />
-                  <span>সকল সেবার তালিকা</span>
-                </Link>
-              </div>
-            )}
+              )}
+
+              <SidebarItem
+                href="/services"
+                label="সকল সেবার তালিকা"
+                icon={Layers}
+                isActive={pathname === "/services"}
+                collapsed={collapsed}
+                onHover={handleMouseEnter}
+                onLeave={handleMouseLeave}
+              />
+            </div>
           </div>
         ) : (
-          <nav className="space-y-0.5" aria-label="সকল বিভাগ ও মডিউল">
+          <nav className="space-y-3" aria-label="সকল বিভাগ ও মডিউল">
             {activeModule && !collapsed && (
-              <div className="mb-1 flex items-center justify-between px-1 pb-1.5 pt-1">
-                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                  সকল প্রধান বিভাগ
+              <div
+                data-sidebar-text="true"
+                className="flex items-center justify-between gap-2 pt-1"
+              >
+                <span className="px-2 text-xs font-medium text-[var(--text-muted)]">
+                  সব বিভাগ
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowAllModules(false)}
-                  className="flex items-center gap-1 text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-[var(--accent-ink)] transition-colors duration-150 hover:bg-[var(--accent-soft)] motion-reduce:transition-none"
                 >
-                  <ArrowLeft className="size-3" strokeWidth={1.75} />
-                  বর্তমান মডিউল
+                  <ArrowLeft className="size-3.5" strokeWidth={1.5} />
+                  <span>{activeModuleTitle || "বর্তমান মডিউল"}</span>
                 </button>
               </div>
             )}
 
-            <SubItem
-              href="/international/world-clock"
-              label="গ্লোবাল তথ্য"
-              icon={Globe}
-              isActive={pathname.startsWith("/international")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
-            <SubItem
-              href="/tools/internet-speed-test"
-              label="টুলস ও ইউটিলিটি"
-              icon={Wrench}
-              isActive={pathname.startsWith("/tools")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
-            <SubItem
-              href="/converter/currency"
-              label="কনভার্টার হাব"
-              icon={ArrowLeftRight}
-              isActive={pathname.startsWith("/converter")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
-            <SubItem
-              href="/bangla/calendar"
-              label="বাংলা ক্যালেন্ডার ও ছুটি"
-              icon={Calendar}
-              isActive={pathname.startsWith("/bangla")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
-            <SubItem
-              href="/bangladesh/introduction"
-              label="বাংলাদেশ তথ্য"
-              icon={Flag}
-              isActive={pathname.startsWith("/bangladesh")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
-            <SubItem
-              href="/islam/basic"
-              label="ইসলামিক জ্ঞান"
-              icon={Moon}
-              isActive={pathname.startsWith("/islam")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
-            <SubItem
-              href="/contact/police"
-              label="জরুরি নম্বর ও সেবা"
-              icon={PhoneCall}
-              isActive={pathname.startsWith("/contact")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
-            <SubItem
-              href="/signs/all"
-              label="সংকেত ও সচেতনতা"
-              icon={ShieldAlert}
-              isActive={pathname.startsWith("/signs")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
-            <SubItem
-              href="/news/headlines"
-              label="সংবাদ শিরোনাম"
-              icon={Newspaper}
-              isActive={pathname.startsWith("/news")}
-              collapsed={collapsed}
-              onHover={handleMouseEnter}
-              onLeave={handleMouseLeave}
-            />
+            {activeModule && collapsed && (
+              <button
+                type="button"
+                onClick={() => setShowAllModules(false)}
+                aria-label={`${activeModuleTitle || "বর্তমান মডিউল"}-এ ফিরুন`}
+                onMouseEnter={(e) =>
+                  handleMouseEnter(
+                    e,
+                    `${activeModuleTitle || "বর্তমান মডিউল"}-এ ফিরুন`,
+                  )
+                }
+                onMouseLeave={handleMouseLeave}
+                onFocus={(e) =>
+                  handleMouseEnter(
+                    e,
+                    `${activeModuleTitle || "বর্তমান মডিউল"}-এ ফিরুন`,
+                  )
+                }
+                onBlur={handleMouseLeave}
+                className="flex min-h-10 w-full items-center justify-center rounded-lg text-[var(--accent-ink)] transition-colors duration-150 hover:bg-[var(--accent-soft)] motion-reduce:transition-none"
+              >
+                <span className="flex size-5 items-center justify-center">
+                  <ArrowLeft className="size-4" strokeWidth={1.5} />
+                </span>
+              </button>
+            )}
 
-            <div className="mt-2 pt-2">
-              <SubItem
+            {collapsed ? (
+              <div className="space-y-0.5">
+                {sections
+                  .flatMap((section) => section.categories)
+                  .map((cat) => (
+                    <SidebarItem
+                      key={cat.id}
+                      href={getCategorySidebarHref(cat)}
+                      label={cat.shortTitle}
+                      iconName={cat.icon}
+                      isActive={isCategoryActive(cat.id, activeModule)}
+                      collapsed={true}
+                      onHover={handleMouseEnter}
+                      onLeave={handleMouseLeave}
+                    />
+                  ))}
+              </div>
+            ) : (
+              sections.map((section, idx) => {
+                const headingId = `sidebar-section-${section.id}`;
+                return (
+                  <section
+                    key={section.id}
+                    aria-labelledby={headingId}
+                    className={`space-y-0.5 ${
+                      idx > 0
+                        ? "border-t border-[var(--surface-hairline)] pt-3"
+                        : ""
+                    }`}
+                  >
+                    <div
+                      id={headingId}
+                      data-sidebar-text="true"
+                      className="px-2 pb-1.5 text-xs font-medium text-[var(--text-muted)]"
+                    >
+                      {section.title}
+                    </div>
+                    {section.categories.map((cat) => (
+                      <SidebarItem
+                        key={cat.id}
+                        href={getCategorySidebarHref(cat)}
+                        label={cat.shortTitle}
+                        iconName={cat.icon}
+                        isActive={isCategoryActive(cat.id, activeModule)}
+                        collapsed={false}
+                        onHover={handleMouseEnter}
+                        onLeave={handleMouseLeave}
+                      />
+                    ))}
+                  </section>
+                );
+              })
+            )}
+
+            <div className="space-y-0.5 border-t border-[var(--surface-hairline)] pt-3">
+              <SidebarItem
                 href="/ai/chat"
                 label="Totthobox AI"
                 icon={MessageSquare}
                 isActive={pathname.startsWith("/ai")}
+                collapsed={collapsed}
+                onHover={handleMouseEnter}
+                onLeave={handleMouseLeave}
+              />
+              <SidebarItem
+                href="/services"
+                label="সকল সেবার তালিকা"
+                icon={Layers}
+                isActive={pathname === "/services"}
                 collapsed={collapsed}
                 onHover={handleMouseEnter}
                 onLeave={handleMouseLeave}
@@ -1076,7 +933,7 @@ export default function Sidebar() {
       </div>
 
       {/* Footer */}
-      <div className="sticky bottom-0 shrink-0 space-y-2 bg-[var(--surface-sunken)] p-2.5 shadow-[0_-1px_0_var(--surface-hairline)]">
+      <div className="sticky bottom-0 shrink-0 space-y-2 border-t border-[var(--surface-hairline)] p-3">
         <SidebarThemeControl
           collapsed={collapsed}
           onOpenSettings={openSettingsModal}

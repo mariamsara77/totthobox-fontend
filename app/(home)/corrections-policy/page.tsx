@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function CorrectionsPolicyPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12 space-y-8">
+    <div className="mx-auto max-w-2xl px-3 sm:px-4 py-8 sm:py-12 space-y-8">
       <PageHeader
         title="ভুল সংশোধন ও পরিমার্জন নীতিমালা"
         description="তথ্যের শতভাগ নির্ভুলতা ও স্বচ্ছতা নিশ্চিতকরণে তথ্যবক্সের প্রাতিষ্ঠানিক সংশোধনী প্রক্রিয়া"

@@ -36,7 +36,7 @@ export default function Navbar() {
   }, [isLoggedIn, setUnreadCount]);
 
   return (
-    <header className="pwa-safe-top z-40 w-full bg-[var(--surface-topbar)] shadow-[0_1px_0_var(--surface-hairline)] backdrop-blur-md transition-colors">
+    <header className="pwa-safe-top surface-glass z-40 w-full shadow-[0_1px_0_var(--surface-hairline)] transition-colors">
       <div className="flex h-14 items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <button

@@ -67,7 +67,7 @@ export function Modal({
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`relative z-10 w-full ${maxWidthClassName} rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-5 text-[var(--text-primary)] shadow-[var(--shadow-md)] focus-visible:outline-none`}
+        className={`surface-glass relative z-10 w-full ${maxWidthClassName} rounded-2xl border border-[var(--surface-border)] p-5 text-[var(--text-primary)] shadow-[var(--shadow-md)] focus-visible:outline-none`}
       >
         {(title || description) && (
           <div className="mb-4 flex items-start justify-between gap-3">

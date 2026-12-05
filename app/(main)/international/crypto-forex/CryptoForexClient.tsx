@@ -393,7 +393,7 @@ export default function CryptoForexClient() {
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <Coins className="w-3.5 h-3.5" />
-            লাইভ ফরেক্স ও ক্রিপ্টো রূপান্তর
+            লাইভ ফরেক্স ও ক্রিপ্টো কনভার্টার
           </span>
           <FavoriteButton
             tool={{
