@@ -11,6 +11,27 @@ import {
 
 const DEDUPE_WINDOW_MS = 1000;
 
+function pushPageView(pathname: string): void {
+  const pageLocation = sanitizeAnalyticsUrl(window.location.href);
+  let pagePath = pathname;
+  try {
+    if (pageLocation) {
+      const parsed = new URL(pageLocation);
+      pagePath = `${parsed.pathname}${parsed.search}`;
+    }
+  } catch {
+    pagePath = pathname;
+  }
+
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: "page_view",
+    page_path: pagePath,
+    page_title: document.title || "",
+    page_location: pageLocation || window.location.origin + pathname,
+  });
+}
+
 function RouteTrackerInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -18,6 +39,7 @@ function RouteTrackerInner() {
   const fullRouteKey = searchKey ? `${pathname}?${searchKey}` : pathname;
 
   const isFirstLoadRef = useRef(true);
+  const hasTrackedCurrentRouteRef = useRef(false);
   const lastPushedRef = useRef<{ routeKey: string; at: number } | null>(null);
 
   useEffect(() => {
@@ -28,8 +50,11 @@ function RouteTrackerInner() {
     // Skip first load to avoid double-counting.
     if (isFirstLoadRef.current) {
       isFirstLoadRef.current = false;
+      hasTrackedCurrentRouteRef.current = hasAnalyticsConsent();
       return;
     }
+
+    hasTrackedCurrentRouteRef.current = false;
 
     if (!hasAnalyticsConsent()) return;
 
@@ -43,55 +68,33 @@ function RouteTrackerInner() {
     }
     lastPushedRef.current = { routeKey: fullRouteKey, at: now };
 
-    const timerId = window.setTimeout(() => {
-      const pageLocation = sanitizeAnalyticsUrl(window.location.href);
-      let pagePath = pathname;
-      try {
-        if (pageLocation) {
-          const parsed = new URL(pageLocation);
-          pagePath = `${parsed.pathname}${parsed.search}`;
-        }
-      } catch {
-        pagePath = pathname;
-      }
+    let timerId = 0;
+    const rafId = window.requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => {
+        pushPageView(pathname);
+        hasTrackedCurrentRouteRef.current = true;
+      }, 50);
+    });
 
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: "page_view",
-        page_path: pagePath,
-        page_title: document.title || "",
-        page_location: pageLocation || window.location.origin + pathname,
-      });
-    }, 0);
-
-    return () => window.clearTimeout(timerId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timerId) window.clearTimeout(timerId);
+    };
   }, [pathname, fullRouteKey]);
 
-  // Immediately emit page_view when user grants analytics consent on current page
+  // Immediately emit page_view when user grants analytics consent on an untracked page
   useEffect(() => {
     const handleConsent = (event: Event) => {
       const customEvent = event as CustomEvent<{ analytics?: boolean }>;
-      if (customEvent?.detail?.analytics !== true) return;
-      if (isBot() || isIgnoredRoute(pathname)) return;
-
-      const pageLocation = sanitizeAnalyticsUrl(window.location.href);
-      let pagePath = pathname;
-      try {
-        if (pageLocation) {
-          const parsed = new URL(pageLocation);
-          pagePath = `${parsed.pathname}${parsed.search}`;
-        }
-      } catch {
-        pagePath = pathname;
+      if (customEvent?.detail?.analytics !== true) {
+        hasTrackedCurrentRouteRef.current = false;
+        return;
       }
+      if (isBot() || isIgnoredRoute(pathname)) return;
+      if (hasTrackedCurrentRouteRef.current) return;
 
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: "page_view",
-        page_path: pagePath,
-        page_title: document.title || "",
-        page_location: pageLocation || window.location.origin + pathname,
-      });
+      pushPageView(pathname);
+      hasTrackedCurrentRouteRef.current = true;
     };
 
     window.addEventListener("totthobox:consent-updated", handleConsent);

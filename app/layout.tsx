@@ -145,7 +145,10 @@ export const viewport: Viewport = {
 };
 
 const ENV_GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim();
-const GTM_ID = ENV_GTM_ID || "GTM-5RFHKJJJ";
+const GTM_ID =
+  ENV_GTM_ID && /^GTM-[A-Z0-9]+$/i.test(ENV_GTM_ID)
+    ? ENV_GTM_ID
+    : "GTM-5RFHKJJJ";
 
 if (process.env.NODE_ENV !== "production" && !ENV_GTM_ID) {
   // eslint-disable-next-line no-console
@@ -230,21 +233,23 @@ export default function RootLayout({
                 if (raw) {
                   var c = JSON.parse(raw);
                   gtag('consent', 'update', {
-                    'analytics_storage': c.analytics ? 'granted' : 'denied',
-                    'ad_storage': c.marketing ? 'granted' : 'denied',
-                    'ad_user_data': c.marketing ? 'granted' : 'denied',
-                    'ad_personalization': c.marketing ? 'granted' : 'denied'
+                    'analytics_storage': c.analytics === true ? 'granted' : 'denied',
+                    'ad_storage': c.marketing === true ? 'granted' : 'denied',
+                    'ad_user_data': c.marketing === true ? 'granted' : 'denied',
+                    'ad_personalization': c.marketing === true ? 'granted' : 'denied'
                   });
                 }
               } catch(e) {}
             `,
           }}
         />
-        {/* ONE GTM Container loaded once in root layout via next/script */}
+        {/* ONE GTM Container loaded once in root layout via official bootstrap snippet */}
         <Script
           id="google-tag-manager"
           strategy="afterInteractive"
-          src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+          dangerouslySetInnerHTML={{
+            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(GTM_ID)});`,
+          }}
         />
         {ADSENSE_ENABLED && ADSENSE_CLIENT && (
           <Script

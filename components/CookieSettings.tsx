@@ -52,24 +52,6 @@ function readCountry(): string | null {
   }
 }
 
-function pushConsentUpdate(prefs: Prefs) {
-  try {
-    const w = window as unknown as { dataLayer?: unknown[] };
-    w.dataLayer = w.dataLayer || [];
-    // GTM-এর জন্য arguments অবজেক্ট লাগে, array নয়
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    (function gtag(..._args: unknown[]) {
-      // eslint-disable-next-line prefer-rest-params
-      w.dataLayer!.push(arguments);
-    })("consent", "update", {
-      analytics_storage: prefs.analytics ? "granted" : "denied",
-      ad_storage: prefs.marketing ? "granted" : "denied",
-      ad_user_data: prefs.marketing ? "granted" : "denied",
-      ad_personalization: prefs.marketing ? "granted" : "denied",
-    });
-  } catch {}
-}
-
 export default function CookieSettings() {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -148,10 +130,7 @@ export default function CookieSettings() {
     }
     setSettings({ analytics: prefs.analytics, marketing: prefs.marketing });
     setIsOpen(false);
-    pushConsentUpdate({
-      analytics: prefs.analytics,
-      marketing: prefs.marketing,
-    });
+    // TagManager listens to this event and performs the single gtag('consent', 'update', ...) call
     window.dispatchEvent(
       new CustomEvent("totthobox:consent-updated", {
         detail: { analytics: prefs.analytics, marketing: prefs.marketing },

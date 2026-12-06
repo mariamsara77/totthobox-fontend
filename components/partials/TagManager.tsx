@@ -69,12 +69,8 @@ export function applyConsent(preferences: ConsentPreferences | null) {
 
 export default function TagManager() {
   useEffect(() => {
-    // Sync current preferences with Consent Mode v2 on mount
-    const saved = readConsent();
-    if (saved) {
-      applyConsent(saved);
-    }
-
+    // Initial saved preferences are already applied synchronously in <head>
+    // (#gtm-consent-default) before GTM loads. Here we only listen for runtime updates.
     const handleConsentUpdate = (event: Event) => {
       const customEvent = event as CustomEvent<ConsentPreferences>;
       applyConsent(customEvent.detail ?? readConsent());
