@@ -6,10 +6,15 @@ import { usePathname, useSearchParams } from "next/navigation";
 import {
   ChevronDown,
   ChevronRight,
+  ChevronUp,
+  FileText,
   Layers,
+  Lock,
+  LogOut,
   MessageSquare,
   Search,
   SlidersHorizontal,
+  Trash2,
   User as UserIcon,
   X,
 } from "lucide-react";
@@ -168,9 +173,11 @@ export default function MobileNavDrawer() {
   const { isDrawerOpen, closeDrawer } = useMobileNav();
   const { openSearchModal } = useSearchModal();
   const { openSettingsModal } = useSettingsModal();
-  const { user, isLoggedIn } = useAuth();
+  const { user, isLoggedIn, logout } = useAuth();
   const { openLoginModal } = useAuthModal();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const [dynamicContactItems, setDynamicContactItems] = useState<
     NavItem[] | null
@@ -240,6 +247,8 @@ export default function MobileNavDrawer() {
     setPrevOpen(isDrawerOpen);
     if (isDrawerOpen) {
       setExpandedCat(activeCategoryId);
+    } else {
+      setIsProfileMenuOpen(false);
     }
   }
 
@@ -254,11 +263,33 @@ export default function MobileNavDrawer() {
   useEffect(() => {
     if (!isDrawerOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeDrawer();
+      if (e.key === "Escape") {
+        if (isProfileMenuOpen) {
+          setIsProfileMenuOpen(false);
+        } else {
+          closeDrawer();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isDrawerOpen, closeDrawer]);
+  }, [isDrawerOpen, isProfileMenuOpen, closeDrawer]);
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    setIsProfileMenuOpen(false);
+    closeDrawer();
+
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout failed:", error);
+      window.location.href = "/";
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   if (!isDrawerOpen) return null;
 
@@ -479,8 +510,133 @@ export default function MobileNavDrawer() {
           </div>
         </div>
 
-        {/* Sticky Bottom Footer: Theme & Account */}
+        {/* Sticky Bottom Footer: Profile Menu, Theme & Account */}
         <div className="shrink-0 space-y-2 border-t border-[var(--surface-hairline)] bg-[var(--surface-sunken)] p-3">
+          {isLoggedIn && user && isProfileMenuOpen && (
+            <div
+              id="mobile-profile-menu"
+              role="menu"
+              aria-label="প্রোফাইল ও সেটিংস মেনু"
+              className="overflow-hidden rounded-xl border border-[var(--surface-hairline)] bg-[var(--surface-card)] shadow-sm"
+            >
+              <div className="flex items-center gap-3 px-3 py-2.5">
+                <img
+                  src={
+                    user.avatar_url ||
+                    `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                      user.name?.trim() ||
+                        user.slug?.trim() ||
+                        user.email?.split("@")[0] ||
+                        "User",
+                    )}&background=10b981&color=fff`
+                  }
+                  alt={user.name || "প্রোফাইল"}
+                  referrerPolicy="no-referrer"
+                  className="size-9 shrink-0 rounded-lg border border-[var(--surface-hairline)] object-cover"
+                />
+                <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+                  <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                    {user.name?.trim() ||
+                      user.slug?.trim() ||
+                      user.email?.split("@")[0] ||
+                      "User"}
+                  </span>
+                  <span className="truncate text-xs text-[var(--text-muted)]">
+                    {user.email?.trim() || "সংযুক্ত অ্যাকাউন্ট"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="h-px bg-[var(--surface-hairline)]" />
+
+              <div className="space-y-0.5 p-1.5">
+                {[
+                  {
+                    href: "/settings/profile",
+                    label: "প্রোফাইল",
+                    Icon: UserIcon,
+                    isActive: pathname === "/settings/profile",
+                  },
+                  {
+                    href: "/settings/community",
+                    label: "আমার পোস্টসমূহ",
+                    Icon: FileText,
+                    isActive: pathname.startsWith("/settings/community"),
+                  },
+                  {
+                    href: "/settings/password",
+                    label: "পাসওয়ার্ড",
+                    Icon: Lock,
+                    isActive: pathname === "/settings/password",
+                  },
+                  {
+                    href: `/messages/${user.slug || user.id}`,
+                    label: "মেসেজ",
+                    Icon: MessageSquare,
+                    isActive: pathname.startsWith("/messages"),
+                  },
+                  {
+                    href: "/settings/delete-account",
+                    label: "অ্যাকাউন্ট মুছুন",
+                    Icon: Trash2,
+                    isActive: pathname === "/settings/delete-account",
+                  },
+                ].map(({ href, label, Icon: ItemIcon, isActive }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    role="menuitem"
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => {
+                      setIsProfileMenuOpen(false);
+                      closeDrawer();
+                    }}
+                    className={`flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none ${
+                      isActive
+                        ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex size-5 shrink-0 items-center justify-center"
+                    >
+                      <ItemIcon
+                        className={`size-4 ${
+                          isActive
+                            ? "text-[var(--accent-ink)]"
+                            : "text-[var(--text-muted)]"
+                        }`}
+                        strokeWidth={1.5}
+                      />
+                    </span>
+                    <span className="truncate">{label}</span>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="h-px bg-[var(--surface-hairline)]" />
+
+              <div className="p-1.5">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--status-danger)] transition-colors duration-150 hover:bg-[var(--status-danger-soft)] disabled:opacity-50 motion-reduce:transition-none"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex size-5 shrink-0 items-center justify-center"
+                  >
+                    <LogOut className="size-4" strokeWidth={1.5} />
+                  </span>
+                  <span>{isLoggingOut ? "লগআউট হচ্ছে..." : "লগআউট"}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           <SidebarThemeControl
             touchFriendly
             showSettingsButton={false}
@@ -508,18 +664,50 @@ export default function MobileNavDrawer() {
             </button>
 
             {isLoggedIn && user ? (
-              <Link
-                href="/settings/profile"
-                onClick={closeDrawer}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--surface-hairline)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--surface-raised)] motion-reduce:transition-none"
+              <button
+                type="button"
+                aria-expanded={isProfileMenuOpen}
+                aria-haspopup="menu"
+                aria-controls="mobile-profile-menu"
+                onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                className={`flex min-h-11 items-center justify-between gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none ${
+                  isProfileMenuOpen
+                    ? "border-[var(--accent-soft-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                    : "border-[var(--surface-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)]"
+                }`}
               >
-                <UserIcon
-                  className="size-4 text-[var(--text-muted)]"
-                  strokeWidth={1.5}
+                <span className="flex min-w-0 items-center gap-1.5">
+                  {user.avatar_url ? (
+                    <img
+                      src={user.avatar_url}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      className="size-5 shrink-0 rounded-full border border-[var(--surface-hairline)] object-cover"
+                    />
+                  ) : (
+                    <UserIcon
+                      className={`size-4 shrink-0 ${
+                        isProfileMenuOpen
+                          ? "text-[var(--accent-ink)]"
+                          : "text-[var(--text-muted)]"
+                      }`}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="truncate">{user.name || "প্রোফাইল"}</span>
+                </span>
+                <ChevronUp
+                  className={`size-3.5 shrink-0 transition-transform duration-150 motion-reduce:transition-none ${
+                    isProfileMenuOpen
+                      ? "rotate-180 text-[var(--accent-ink)]"
+                      : "text-[var(--text-muted)]"
+                  }`}
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <span className="truncate">{user.name || "প্রোফাইল"}</span>
-              </Link>
+              </button>
             ) : (
               <button
                 type="button"
