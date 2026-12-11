@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function CopyrightPolicyPage() {
   return (
-    <main className="mx-auto max-w-2xl space-y-8 px-3 sm:px-4 py-8 sm:py-12">
+    <div className="mx-auto max-w-2xl space-y-8 px-3 sm:px-4 py-8 sm:py-12">
       <header className="space-y-3 text-center">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           কপিরাইট ও DMCA নীতি
@@ -61,15 +61,14 @@ export default function CopyrightPolicyPage() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">৩. অভিযোগ কীভাবে পাঠাবেন?</h2>
         <p className="text-sm leading-7 text-zinc-700 dark:text-zinc-300">
-          আপাতত অভিযোগ পাঠানোর প্রকাশিত যোগাযোগ ঠিকানা:
+          কপিরাইট বা DMCA সংক্রান্ত অভিযোগ পাঠানোর যোগাযোগ ঠিকানা:
           {" "}
           <a href="mailto:admin@totthobox.com" className="font-semibold text-indigo-700 underline dark:text-indigo-400">
             admin@totthobox.com
           </a>
           {" "}।
           email subject-এ “Copyright / DMCA Notice” লিখুন এবং প্রয়োজনীয় তথ্য
-          সংযুক্ত করুন। এই ঠিকানাটি site owner-এর পক্ষ থেকে নিয়মিত পর্যবেক্ষণ
-          করা হয় কি না, প্রকাশের আগে নিশ্চিত করতে হবে।
+          সংযুক্ত করুন।
         </p>
         <Link
           href="/contact-us"
@@ -88,10 +87,10 @@ export default function CopyrightPolicyPage() {
           অভিযোগ পাওয়া মাত্রই লঙ্ঘন প্রমাণিত হয়েছে—এমন ধরে নেওয়া হয় না।
         </p>
         <p className="text-sm leading-7 text-zinc-700 dark:text-zinc-300">
-          পাল্টা-নোটিশ, পুনঃস্থাপন, repeat-infringer policy এবং নির্দিষ্ট
-          jurisdiction-এর statutory deadline সম্পর্কে কোনো আইনি নিশ্চয়তা
-          এখানে দেওয়া হচ্ছে না। প্রয়োজন হলে আইনজীবীর পরামর্শ নিয়ে আনুষ্ঠানিক
-          DMCA process ও designated agent তথ্য প্রকাশ করতে হবে।
+          বর্তমানে এই পাতায় আলাদা কোনো নিযুক্ত DMCA designated agent,
+          পাল্টা-নোটিশ, পুনঃস্থাপন বা নির্দিষ্ট statutory deadline-এর আইনি
+          নিশ্চয়তা উল্লেখ করা হয়নি; প্রতিটি অভিযোগ প্রযোজ্য আইন ও নীতিমালার
+          আলোকে পর্যালোচনা করা হয়।
         </p>
       </section>
 
@@ -105,6 +104,6 @@ export default function CopyrightPolicyPage() {
           অনুযায়ী পরিচালিত হবে।
         </p>
       </section>
-    </main>
+    </div>
   );
 }

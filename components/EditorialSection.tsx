@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { splitLongParagraph } from "@/lib/content/paragraph-utils";
 import {
   BookOpen,
   HelpCircle,
@@ -101,9 +102,11 @@ export default function EditorialSection({
         </div>
 
         <div className="space-y-3 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
-          {introduction.map((paragraph, idx) => (
-            <p key={idx}>{paragraph}</p>
-          ))}
+          {introduction
+            .flatMap((paragraph) => splitLongParagraph(paragraph, 250))
+            .map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
         </div>
       </section>
 
@@ -114,9 +117,11 @@ export default function EditorialSection({
             {sec.heading}
           </h3>
           <div className="space-y-2.5 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
-            {sec.paragraphs.map((p, pIdx) => (
-              <p key={pIdx}>{p}</p>
-            ))}
+            {sec.paragraphs
+              .flatMap((p) => splitLongParagraph(p, 250))
+              .map((p, pIdx) => (
+                <p key={pIdx}>{p}</p>
+              ))}
           </div>
           {sec.bullets && sec.bullets.length > 0 && (
             <ul className="space-y-1.5 pt-1 text-sm sm:text-base text-zinc-700 dark:text-zinc-300">
@@ -184,9 +189,9 @@ export default function EditorialSection({
             ))}
           </ul>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            সূত্রের সাধারণ তালিকা দেওয়া হয়েছে; প্রতিটি তথ্য বা দাবির পাশে
-            নির্দিষ্ট নথি-রেফারেন্স যোগ করার কাজ সম্পাদকীয়ভাবে যাচাই করা
-            প্রয়োজন।
+            এখানে প্রাসঙ্গিক সাধারণ রেফারেন্স দেওয়া হয়েছে; সর্বশেষ সরকারি বা
+            প্রাতিষ্ঠানিক তথ্যের জন্য সংশ্লিষ্ট মূল উৎসে যাচাই করার অনুরোধ
+            রইল।
           </p>
         </section>
       )}

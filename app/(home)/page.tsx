@@ -98,7 +98,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen pb-20 md:pb-12">
       <header className="pwa-safe-top md:pt-0">
-        <div className="mx-auto max-w-2xl space-y-5 px-3 py-8 text-center sm:space-y-6 sm:px-3 sm:px-4 sm:py-12">
+        <div className="mx-auto max-w-2xl space-y-5 px-3 py-8 text-center sm:space-y-6 sm:px-4 sm:py-12">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             তথ্যবক্স · বাংলা ডিজিটাল সেবা ও তথ্যভান্ডার
           </p>
@@ -134,7 +134,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-10 overflow-x-hidden px-3 py-6 sm:px-3 sm:px-4 sm:py-8">
+      <div className="mx-auto max-w-6xl space-y-10 overflow-x-hidden px-3 py-6 sm:px-4 sm:py-8">
         {tools && (
           <CategorySection
             id="tools"
@@ -190,7 +190,7 @@ export default function HomePage() {
           iconName="BookOpen"
           items={TOTTHO_ITEMS}
         />
-      </main>
+      </div>
     </div>
   );
 }

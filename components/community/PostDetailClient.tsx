@@ -198,6 +198,14 @@ function AnswerItem({
     answer.is_accepted || post.accepted_answer_id === answer.id,
   );
   const isQuestion = post.type === "question";
+  const answerSlug =
+    typeof answer.slug === "string" ? answer.slug.trim() : "";
+  const liveAnswerViews = useTrackView({
+    type: "community_answer",
+    slug: answerSlug,
+    initial: answer.views_count ?? 0,
+    enabled: Boolean(answerSlug),
+  });
 
   const handleReplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -297,6 +305,17 @@ function AnswerItem({
             <time dateTime={answer.created_at}>
               {formatDateBn(answer.created_at)}
             </time>
+            {answerSlug && (
+              <>
+                <span className="mx-1.5" aria-hidden="true">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Eye className="size-3.5" aria-hidden="true" />
+                  {liveAnswerViews}
+                </span>
+              </>
+            )}
           </div>
         </div>
 
@@ -518,7 +537,7 @@ export default function PostDetailClient({
   const publishedDate = post.published_at || post.created_at;
   const answers = Array.isArray(post.answers) ? post.answers : [];
   const liveViewsCount = useTrackView({
-    type: "community-post",
+    type: "community_post",
     slug: post.slug,
     initial: post.views_count ?? 0,
   });

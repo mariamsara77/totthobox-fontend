@@ -7,11 +7,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/weight" },
-  title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
+  title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার",
   description:
     "সহজেই কেজি (kg), গ্রাম (g), পাউন্ড (lb), আউন্স এবং মেট্রিক টন কনভার্ট করুন। Totthobox-এর নিখুঁত Weight Converter ও ভর রূপান্তর নির্দেশিকা।",
   openGraph: {
-    title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
+    title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার",
     description:
       "সহজেই কেজি (kg), গ্রাম (g), পাউন্ড (lb), আউন্স এবং মেট্রিক টন কনভার্ট করুন। Totthobox-এর নিখুঁত Weight Converter ও ভর রূপান্তর নির্দেশিকা।",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার | Totthobox",
+    title: "অনলাইন ওজন কনভার্টার - কেজি, গ্রাম, পাউন্ড কনভার্টার",
     description: "সহজেই কেজি (kg), গ্রাম (g), পাউন্ড (lb), আউন্স এবং মেট্রিক টন কনভার্ট করুন। Totthobox-এর নিখুঁত Weight Converter।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },

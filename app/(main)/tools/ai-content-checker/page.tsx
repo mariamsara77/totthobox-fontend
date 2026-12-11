@@ -7,14 +7,14 @@ import { aiContentCheckerContent } from "@/lib/content/tools/ai-content-checker"
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "AI কনটেন্ট চেকার - লেখা AI দিয়ে তৈরি কি না যাচাই করুন | তথ্যবক্স",
+  title: "AI কনটেন্ট চেকার - লেখা AI দিয়ে তৈরি কি না যাচাই করুন",
   description:
     "আপনার বাংলা বা ইংরেজি লেখা AI দিয়ে তৈরি কি না তা বিনামূল্যে যাচাই করুন। ধাপে ধাপে বিশ্লেষণ, ঝুঁকির মাত্রা ও লেখা উন্নত করার পরামর্শ পান।",
   alternates: {
     canonical: "https://totthobox.com/tools/ai-content-checker",
   },
   openGraph: {
-    title: "AI কনটেন্ট চেকার - লেখা AI দিয়ে তৈরি কি না যাচাই করুন | তথ্যবক্স",
+    title: "AI কনটেন্ট চেকার - লেখা AI দিয়ে তৈরি কি না যাচাই করুন",
     description:
       "আপনার বাংলা বা ইংরেজি লেখা AI দিয়ে তৈরি কি না তা বিনামূল্যে যাচাই করুন। ধাপে ধাপে বিশ্লেষণ ও উন্নত করার পরামর্শ পান।",
     type: "website",

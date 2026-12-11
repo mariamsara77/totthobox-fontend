@@ -140,7 +140,10 @@ assert.ok(adSenseLoader.includes("export function loadAdSense(clientId?: string)
 assert.ok(adSenseLoader.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="));
 assert.ok(adUnit.includes("loadAdSense(clientId);"));
 assert.ok(adUnit.includes("if (!canRender) return;"));
-assert.ok(adUnit.includes("if (!marketingConsent) {"));
+assert.ok(rootLayout.includes("gtag('consent', 'default'"));
+assert.ok(rootLayout.includes("'ad_storage': 'denied'"));
+assert.ok(rootLayout.includes("'ad_user_data': 'denied'"));
+assert.ok(rootLayout.includes("'ad_personalization': 'denied'"));
 assert.ok(adSlot.includes('new Set<PublicAdPageType>(["article", "guide"])'));
 assert.ok(adSlot.includes("contentWords >= 500"));
 assert.ok(adSlot.includes('process.env.ADSENSE_ENABLED === "true"'));
@@ -150,11 +153,13 @@ assert.ok(rootLayout.includes('id="google-tag-manager"'));
 assert.ok(rootLayout.includes('googletagmanager.com/gtm.js'));
 assert.ok(rootLayout.includes('ns.html?id='));
 assert.ok(tagManager.includes('analytics_storage: analytics ? "granted" : "denied"'));
+assert.ok(tagManager.includes('ad_storage: marketing ? "granted" : "denied"'));
 assert.ok(!tagManager.includes('googletagmanager.com/gtag/js'));
 
 assert.ok(adUnit.includes("if (!canRender || adBlocked) return null;"));
-assert.ok(adUnit.includes("{marketingConsent && ("));
+assert.ok(adUnit.includes("Consent enforcement is handled by Google Consent Mode v2 & Funding Choices."));
 assert.ok(adUnit.includes("loadAdSense(clientId);"));
+assert.doesNotMatch(worker, /googlesyndication|adsbygoogle/);
 
 process.stdout.write("PWA cache-security checks passed.\n");
 

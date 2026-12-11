@@ -7,7 +7,7 @@ import { imageResizerContent } from "@/lib/content/tools/image-resizer";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "ছবি রিসাইজ, ক্রপ ও সাইজ কমানোর অনলাইন টুল | Image Resizer | তথ্যবক্স",
+  title: "ছবি রিসাইজ, ক্রপ ও সাইজ কমানোর অনলাইন টুল (Image Resizer)",
   description:
     "যেকোনো ফর্ম, সিভি, ভিসা বা ভার্সিটি অ্যাডমিশনের জন্য ছবির রেজুলেশন (Pixel) ও সাইজ (KB) সহজেই ঠিক করুন। ছবি রিসাইজ, ক্রপ এবং কম্প্রেস করে JPG/PNG/WebP ফরম্যাটে ফ্রিতে ডাউনলোড করুন।",
   alternates: {

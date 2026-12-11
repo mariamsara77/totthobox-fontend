@@ -6,12 +6,14 @@ import { ArrowLeft, Eye, Play, Pause, Star, ChevronDown } from "lucide-react";
 import InteractiveActions from "./InteractiveActions";
 import MediaGallery from "@/components/MediaGallery";
 import CommentSection from "@/components/comments/CommentSection";
+import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
+import ArticleDateMeta from "@/components/ArticleDateMeta";
 
 interface Props {
   initialData: {
     item: any;
-    views: number;
+    views?: number;
     shareable_text: string;
   };
   slug: string;
@@ -25,7 +27,7 @@ function getExcerpt(value: string, maxLength: number): string {
   return `${excerpt.trimEnd()}...`;
 }
 export default function DowaShowClient({ initialData, slug }: Props) {
-  const { item, views, shareable_text } = initialData;
+  const { item, views = 0, shareable_text } = initialData;
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -94,16 +96,16 @@ export default function DowaShowClient({ initialData, slug }: Props) {
   return (
     <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/" className="hover:underline">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           হোম
         </Link>
-        <span>/</span>
-        <Link href="/islam/dowan" className="hover:underline">
+        <span aria-hidden="true">/</span>
+        <Link href="/islam/dowan" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           দোয়া সংগ্রহ
         </Link>
-        <span>/</span>
-        <span className="truncate opacity-70">{item.bangla_name}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{item.bangla_name}</span>
       </nav>
 
       <script
@@ -125,7 +127,11 @@ export default function DowaShowClient({ initialData, slug }: Props) {
         )}
         <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-zinc-400/10">
           <Eye className="w-3.5 h-3.5" />
-          {(views || 0).toLocaleString("bn-BD")}
+          <ViewCounter
+            type="dowa"
+            slug={item.slug || slug}
+            initial={Number(item.views_count ?? views ?? 0)}
+          />
         </span>
       </div>
 
@@ -139,7 +145,15 @@ export default function DowaShowClient({ initialData, slug }: Props) {
             {item.arabic_name}
           </p>
         )}
-        <p className="text-sm opacity-70">আরবি · উচ্চারণ · অর্থ ও ফজিলত</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">আরবি · উচ্চারণ · অর্থ ও ফজিলত</p>
+        <div className="flex justify-center">
+          <ArticleDateMeta
+            createdAt={item.created_at}
+            updatedAt={item.updated_at}
+            sourceUrl={item.source_url}
+            sourceName={item.source_name}
+          />
+        </div>
       </header>
 
       {/* Media Gallery */}
@@ -199,7 +213,7 @@ export default function DowaShowClient({ initialData, slug }: Props) {
           <div className="space-y-2">
             <h3 className="text-sm font-semibold opacity-80">অনুবাদ ও অর্থ</h3>
             <div
-              className="rounded-2xl bg-zinc-400/10 py-5 px-4 prose dark:prose-invert max-w-none text-sm leading-relaxed"
+              className="rounded-2xl bg-zinc-400/10 py-5 px-4 prose dark:prose-invert max-w-none text-base leading-[1.8]"
               dangerouslySetInnerHTML={{ __html: item.bangla_meaning }}
             />
           </div>
@@ -209,14 +223,14 @@ export default function DowaShowClient({ initialData, slug }: Props) {
           <div className="space-y-2">
             <h3 className="text-sm font-semibold opacity-80">ফজিলত ও আমল</h3>
             <div
-              className="rounded-2xl bg-zinc-400/10 py-5 px-4 prose dark:prose-invert max-w-none text-sm leading-relaxed"
+              className="rounded-2xl bg-zinc-400/10 py-5 px-4 prose dark:prose-invert max-w-none text-base leading-[1.8]"
               dangerouslySetInnerHTML={{ __html: item.bangla_fojilot }}
             />
           </div>
         )}
 
         {!item.bangla_text && !item.bangla_meaning && !item.bangla_fojilot && (
-          <p className="text-sm opacity-60">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             এই দোয়ার বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।
           </p>
         )}

@@ -7,7 +7,7 @@ import { ageCalculatorContent } from "@/lib/content/tools/age-calculator";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "স্মার্ট এজ ক্যালকুলেটর - সঠিক বয়স ও বয়সের পার্থক্য হিসাব | তথ্যবক্স",
+  title: "স্মার্ট এজ ক্যালকুলেটর - সঠিক বয়স ও বয়সের পার্থক্য হিসাব",
   description:
     "অনলাইনে নিখুঁতভাবে আপনার বয়স, পরবর্তী জন্মদিন, দুইজনের বয়সের পার্থক্য এবং আরও অনেক কিছু হিসাব করুন। বাংলায় সহজ ও দ্রুত এজ ক্যালকুলেটর।",
   alternates: {

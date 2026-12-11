@@ -7,7 +7,7 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/image" },
-  title: "অনলাইন ইমেজ কনভার্টার - JPG, PNG, WebP, SVG, AVIF, ICO | Totthobox",
+  title: "অনলাইন ইমেজ কনভার্টার - JPG, PNG, WebP, SVG, AVIF, ICO",
   description:
     "ব্রাউজারে দ্রুত ও নিরাপদে ছবি কনভার্ট করুন। JPG, PNG, WebP, GIF, SVG, AVIF ও ICO ফরম্যাট সমর্থন। ১০০% ফ্রি ও প্রাইভেট ইমেজ কনভার্সন গাইড।",
   openGraph: {

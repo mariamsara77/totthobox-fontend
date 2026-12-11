@@ -20,6 +20,7 @@ interface SignItem {
   description_plain: string;
   thumb: string | null;
   category: { id: number; name: string; slug: string } | null;
+  views_count?: number;
 }
 
 interface Creator {

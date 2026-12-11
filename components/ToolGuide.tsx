@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import TrackToolUsage from "@/components/analytics/TrackToolUsage";
+import { splitLongParagraph } from "@/lib/content/paragraph-utils";
 import {
   HelpCircle,
   Lightbulb,
@@ -136,9 +137,11 @@ export default function ToolGuide({ content, guide, className = "" }: ToolGuideP
         </div>
 
         <div className="space-y-3 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
-          {introduction.map((paragraph, idx) => (
-            <p key={idx}>{paragraph}</p>
-          ))}
+          {introduction
+            .flatMap((paragraph) => splitLongParagraph(paragraph, 250))
+            .map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
         </div>
       </section>
 

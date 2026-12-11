@@ -258,8 +258,31 @@ function iconFor(path: string) {
   return BookOpen;
 }
 
+const EDITORIAL_INDEX_PATHS = new Set([
+  "/bangla/holiday",
+  "/bangladesh/introduction",
+  "/bangladesh/history",
+  "/bangladesh/establishment",
+  "/bangladesh/tourism",
+  "/bangladesh/public-figure",
+  "/islam/basic",
+  "/islam/dowan",
+  "/international/world-clock",
+  "/international/crypto-forex",
+  "/international/calling-codes",
+]);
+
 export default function RelatedLinks() {
   const pathname = usePathname();
+  // Pages using ToolGuide or EditorialSection already render curated related links.
+  if (
+    pathname.startsWith("/tools/") ||
+    pathname.startsWith("/converter/") ||
+    EDITORIAL_INDEX_PATHS.has(pathname) ||
+    /^\/signs\/[^/]+$/.test(pathname)
+  ) {
+    return null;
+  }
   const group = groups.find((item) => item.match(pathname));
   if (!group) return null;
 

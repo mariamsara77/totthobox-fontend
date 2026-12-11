@@ -7,7 +7,6 @@ import {
   Cpu,
   PhoneCall,
   ShieldAlert,
-  Tv,
   Image as ImageIcon,
   Clock,
   Calculator,
@@ -45,8 +44,6 @@ import {
   Truck,
   HeartHandshake,
   AlertTriangle,
-  Radio,
-  Volume2,
 } from "lucide-react";
 import type { CompactServiceItem } from "@/components/home/CategorySection";
 
@@ -426,43 +423,6 @@ export const SERVICES_CATALOG: CatalogCategory[] = [
         label: "সকল সংকেত",
         icon: ShieldAlert,
         color: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
-      },
-    ],
-  },
-
-  // 10. Live TV & Public Broadcast
-  {
-    id: "livetv",
-    title: "লাইভ সম্প্রচার ও জাতীয় টিভি",
-    subtitle: "রাষ্ট্রীয় টেলিভিশন ও তথ্য সম্প্রচার ডিরেক্টরি",
-    icon: Tv,
-    iconColor: "bg-red-500/10 text-red-600 dark:text-red-400",
-    viewAllHref: "/live-tv",
-    items: [
-      {
-        href: "/live-tv",
-        label: "বিটিভি জাতীয়",
-        icon: Tv,
-        color: "bg-red-500/10 text-red-600 dark:text-red-400",
-        badge: "লাইভ",
-      },
-      {
-        href: "/live-tv",
-        label: "সংসদ টেলিভিশন",
-        icon: Radio,
-        color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-      },
-      {
-        href: "/live-tv",
-        label: "বিটিভি ওয়ার্ল্ড",
-        icon: Globe,
-        color: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-      },
-      {
-        href: "/live-tv",
-        label: "বাংলাদেশ বেতার",
-        icon: Volume2,
-        color: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
       },
     ],
   },

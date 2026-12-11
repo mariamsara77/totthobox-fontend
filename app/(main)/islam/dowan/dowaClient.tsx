@@ -30,6 +30,7 @@ interface DowaItem {
   media: MediaItem[];
   media_count: number;
   is_featured: boolean;
+  views_count?: number;
 }
 
 interface Creator {

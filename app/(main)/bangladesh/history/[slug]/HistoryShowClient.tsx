@@ -15,6 +15,8 @@ import CommentSection from "@/components/comments/CommentSection";
 import CreatorList from "@/components/creators/CreatorList";
 import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
+import ArticleDateMeta from "@/components/ArticleDateMeta";
+import { normalizeArticleHtml } from "@/lib/content/paragraph-utils";
 
 type History = {
   id: number;
@@ -31,6 +33,10 @@ type History = {
   image_url?: string;
   images?: { url: string; caption?: string }[];
   views_count?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+  source_url?: string | null;
+  source_name?: string | null;
   reactions?: {
     like_count: number;
     dislike_count: number;
@@ -114,16 +120,16 @@ export default function HistoryShowClient({ history }: Props) {
         }}
       />
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/" className="hover:underline">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           হোম
         </Link>
-        <span>/</span>
-        <Link href="/bangladesh/history" className="hover:underline">
+        <span aria-hidden="true">/</span>
+        <Link href="/bangladesh/history" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           ঐতিহাসিক স্থান
         </Link>
-        <span>/</span>
-        <span className="truncate opacity-70">{history.title}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{history.title}</span>
       </nav>
 
       {/* Header */}
@@ -165,6 +171,13 @@ export default function HistoryShowClient({ history }: Props) {
               initial={history.views_count ?? 0}
             />
           </div>
+
+          <ArticleDateMeta
+            createdAt={history.created_at}
+            updatedAt={history.updated_at}
+            sourceUrl={history.source_url}
+            sourceName={history.source_name}
+          />
         </div>
 
         {/* Creators */}
@@ -209,11 +222,11 @@ export default function HistoryShowClient({ history }: Props) {
         <h2 className="text-lg font-bold">বিস্তারিত বিবরণ</h2>
         {history.description ? (
           <div
-            className="prose dark:prose-invert max-w-none text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: history.description }}
+            className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
+            dangerouslySetInnerHTML={{ __html: normalizeArticleHtml(history.description) }}
           />
         ) : (
-          <p className="text-sm opacity-60">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             এই স্থানের বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।
           </p>
         )}

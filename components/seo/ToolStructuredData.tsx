@@ -20,31 +20,30 @@ export default function ToolStructuredData({
   name,
   description,
   url,
-  applicationCategory = "UtilityApplication",
-  featureList = [],
 }: ToolStructuredDataProps) {
+  // Emit WebPage rather than WebApplication/SoftwareApplication so pages without
+  // verified user ratings/reviews do not trigger invalid SoftwareApplication rich-result errors.
   const schema = {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
+    "@type": "WebPage",
     name,
     description,
     url,
-    applicationCategory,
-    operatingSystem: "All",
-    browserRequirements: "Requires JavaScript. Requires HTML5.",
     inLanguage: "bn-BD",
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Totthobox",
+      url: "https://totthobox.com",
+    },
     publisher: {
       "@type": "Organization",
       name: "Totthobox",
       url: "https://totthobox.com",
-      logo: "https://totthobox.com/og-image.png",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://totthobox.com/og-image.png",
+      },
     },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "BDT",
-    },
-    ...(featureList.length > 0 && { featureList }),
   };
 
   return (

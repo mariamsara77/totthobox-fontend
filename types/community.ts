@@ -59,9 +59,11 @@ export interface CommunityAnswer {
   id: number;
   post_id: number;
   parent_id?: number | null;
+  slug?: string;
   body: string;
   author?: CommunityAuthor | null;
   user?: CommunityAuthor | null;
+  views_count?: number;
   votes_count?: number;
   upvotes_count?: number;
   downvotes_count?: number;

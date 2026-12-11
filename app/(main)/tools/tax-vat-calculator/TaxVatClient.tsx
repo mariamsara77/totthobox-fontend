@@ -327,9 +327,9 @@ export default function TaxVatClient() {
             {/* Slabs breakdown */}
             {taxCalculation.slabs.length > 0 && (
               <div className="space-y-2 pt-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                   ধাপে ধাপে স্লাব ভিত্তিক হিসাব
-                </h3>
+                </h2>
                 <div className="divide-y divide-zinc-200/80 dark:divide-zinc-800 border border-zinc-200/80 dark:border-zinc-800 rounded-xl overflow-hidden text-xs">
                   {taxCalculation.slabs.map((slab, i) => (
                     <div key={i} className="flex justify-between p-3 bg-white dark:bg-zinc-900">

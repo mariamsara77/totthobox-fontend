@@ -1836,10 +1836,10 @@ export default function AdorshoLipiConverter() {
         {/* AdorshoLipi */}
         <article className="bg-zinc-400/10 rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 ">
+            <h2 className="flex items-center gap-2 ">
               <Printer className="size-4 " />
               আদর্শলিপি (ANSI)
-            </h3>
+            </h2>
             <span className="  bg-zinc-400/10  px-2.5 py-1 rounded-full">
               Print Standard
             </span>
@@ -1871,10 +1871,10 @@ export default function AdorshoLipiConverter() {
         {/* Unicode */}
         <article className="bg-zinc-400/10 rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 ">
+            <h2 className="flex items-center gap-2 ">
               <Languages className="size-4 " />
               ইউনিকোড (Unicode)
-            </h3>
+            </h2>
             <span className="  bg-zinc-400/10  px-2.5 py-1 rounded-full">
               Web Standard
             </span>

@@ -149,7 +149,7 @@ function CommentItemInner({
           ) : (
             <span
               aria-hidden="true"
-              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[11px] font-semibold text-[var(--accent-ink)]"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)]"
             >
               {getInitials(authorName)}
             </span>
@@ -167,7 +167,7 @@ function CommentItemInner({
               {formatRelativeTimeBn(comment.created_at)}
             </time>
             {comment.is_edited && (
-              <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+              <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                 সম্পাদিত
               </span>
             )}

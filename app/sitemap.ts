@@ -77,7 +77,6 @@ const publicRoutes = [
   "/signs/trafik-sain",
   "/signs/agun",
   "/contact/police",
-  "/live-tv",
 ];
 
 function hasIndexableContent(item: unknown): boolean {

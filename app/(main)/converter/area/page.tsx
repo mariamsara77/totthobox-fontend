@@ -7,11 +7,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/area" },
-  title: "অনলাইন ক্ষেত্রফল কনভার্টার - Square Meter, Foot, Acre, Hectare | Totthobox",
+  title: "অনলাইন ক্ষেত্রফল কনভার্টার - Square Meter, Foot, Acre, Hectare",
   description:
     "সহজেই Square Meter, Square Foot, Acre, Hectare কনভার্ট করুন। Totthobox-এর নিখুঁত Area Converter ও প্রমিত ক্ষেত্রফল পরিমাপ গাইড।",
   openGraph: {
-    title: "অনলাইন ক্ষেত্রফল কনভার্টার - Square Meter, Foot, Acre, Hectare | Totthobox",
+    title: "অনলাইন ক্ষেত্রফল কনভার্টার - Square Meter, Foot, Acre, Hectare",
     description:
       "সহজেই Square Meter, Square Foot, Acre, Hectare কনভার্ট করুন। Totthobox-এর নিখুঁত Area Converter ও প্রমিত ক্ষেত্রফল পরিমাপ গাইড।",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন ক্ষেত্রফল কনভার্টার - Square Meter, Foot, Acre, Hectare | Totthobox",
+    title: "অনলাইন ক্ষেত্রফল কনভার্টার - Square Meter, Foot, Acre, Hectare",
     description: "সহজেই Square Meter, Square Foot, Acre, Hectare কনভার্ট করুন। Totthobox-এর নিখুঁত Area Converter ও প্রমিত ক্ষেত্রফল পরিমাপ গাইড।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },

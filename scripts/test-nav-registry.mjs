@@ -42,7 +42,7 @@ for (const item of ALL_NAV_ITEMS) {
   }
 
   // 5. Check sensitive categories have ads disabled and noindex
-  if (item.category === "media" || item.href === "/live-tv" || item.href.startsWith("/news")) {
+  if (item.category === "media" || item.href.startsWith("/news")) {
     if (item.adsEnabled !== false) {
       errors.push(`POLICY VIOLATION: "${item.href}" in media/news must have adsEnabled = false`);
     }

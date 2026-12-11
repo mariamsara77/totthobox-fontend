@@ -5,7 +5,7 @@ import { BookOpen, Calendar, Clock, HelpCircle, ShieldCheck } from "lucide-react
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "বাংলা ক্যালেন্ডার — আজকের বাংলা তারিখ, বঙ্গাব্দ ও সরকারি ছুটি | তথ্যবক্স",
+  title: "বাংলা ক্যালেন্ডার — আজকের বাংলা তারিখ, বঙ্গাব্দ ও সরকারি ছুটি",
   description:
     "আজকের সঠিক বাংলা তারিখ, বঙ্গাব্দ সাল, ঋতু, হিজরি ও ইংরেজি তারিখের হিসাব দেখুন। বাংলা একাডেমি প্রমিত বর্ষপঞ্জি ও বাংলাদেশ সরকারের সরকারি ছুটির তালিকা।",
   alternates: { canonical: "https://totthobox.com/bangla/calendar" },

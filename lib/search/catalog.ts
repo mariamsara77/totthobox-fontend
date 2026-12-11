@@ -407,17 +407,6 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
     ],
   },
   {
-    id: "service-livetv",
-    title: "লাইভ টিভি ও সংবাদ চ্যানেল",
-    subtitle: "বাংলাদেশের জাতীয় ও সংবাদ টেলিভিশন চ্যানেলের হালনাগাদ তথ্য",
-    label: "লাইভ টিভি",
-    url: "/live-tv",
-    type: "news",
-    icon: "tv",
-    color: "red",
-    keywords: ["লাইভ টিভি", "টিভি চ্যানেল", "সংবাদ", "খবর চ্যানেল", "live tv", "bangla news", "tv channel"],
-  },
-  {
     id: "service-islam-basic",
     title: "ইসলামিক মৌলিক জ্ঞান ও আকীদা",
     subtitle: "কালেমা, ঈমান, সালাত, সাওম, যাকাত ও হজের নির্ভরযোগ্য সারসংক্ষেপ",

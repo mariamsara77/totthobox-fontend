@@ -96,9 +96,6 @@ export function resolveActiveModule(
   if (pathname.startsWith("/islam")) return "islam";
   if (pathname.startsWith("/contact")) return "contact";
   if (pathname.startsWith("/signs")) return "signs";
-  if (pathname.startsWith("/live-tv")) {
-    return "news";
-  }
   if (pathname.startsWith("/settings")) return "settings";
   return null;
 }

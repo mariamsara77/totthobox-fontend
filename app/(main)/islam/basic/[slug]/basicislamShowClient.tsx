@@ -8,13 +8,16 @@ import { TbRosetteDiscountCheckFilled } from "react-icons/tb";
 import InteractiveActions from "./InteractiveActions";
 import MediaGallery from "@/components/MediaGallery";
 import CommentSection from "@/components/comments/CommentSection";
+import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
+import ArticleDateMeta from "@/components/ArticleDateMeta";
+import { normalizeArticleHtml } from "@/lib/content/paragraph-utils";
 
 interface Props {
   initialData: {
     item: any;
     creators: any[];
-    views: number;
+    views?: number;
   };
   slug: string;
 }
@@ -27,7 +30,7 @@ function getExcerpt(value: string, maxLength: number): string {
   return `${excerpt.trimEnd()}...`;
 }
 export default function BasicIslamShowClient({ initialData, slug }: Props) {
-  const { item, creators = [], views } = initialData;
+  const { item, creators = [], views = 0 } = initialData;
   const [showCreators, setShowCreators] = useState(false);
   const creatorsRef = useRef<HTMLDivElement>(null);
 
@@ -81,16 +84,16 @@ export default function BasicIslamShowClient({ initialData, slug }: Props) {
   return (
     <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/" className="hover:underline">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           হোম
         </Link>
-        <span>/</span>
-        <Link href="/islam/basic" className="hover:underline">
+        <span aria-hidden="true">/</span>
+        <Link href="/islam/basic" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           ইসলামের মৌলিক জ্ঞান
         </Link>
-        <span>/</span>
-        <span className="truncate opacity-70">{item.title}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{item.title}</span>
       </nav>
 
       {/* Header */}
@@ -104,8 +107,20 @@ export default function BasicIslamShowClient({ initialData, slug }: Props) {
 
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-zinc-400/10">
             <Eye className="w-3.5 h-3.5" />
-            {(views || 0).toLocaleString("bn-BD")} ভিউ
+            <ViewCounter
+              type="basic_islam"
+              slug={item.slug || slug}
+              initial={Number(item.views_count ?? views ?? 0)}
+              suffix=" ভিউ"
+            />
           </div>
+
+          <ArticleDateMeta
+            createdAt={item.created_at}
+            updatedAt={item.updated_at}
+            sourceUrl={item.source_url}
+            sourceName={item.source_name}
+          />
         </div>
 
         {/* Creators */}
@@ -200,11 +215,11 @@ export default function BasicIslamShowClient({ initialData, slug }: Props) {
         <h2 className="text-lg font-bold">বিস্তারিত বিবরণ</h2>
         {item.description ? (
           <div
-            className="prose dark:prose-invert max-w-none text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: item.description }}
+            className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
+            dangerouslySetInnerHTML={{ __html: normalizeArticleHtml(item.description) }}
           />
         ) : (
-          <p className="text-sm opacity-60">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             এই বিষয়ের বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।
           </p>
         )}

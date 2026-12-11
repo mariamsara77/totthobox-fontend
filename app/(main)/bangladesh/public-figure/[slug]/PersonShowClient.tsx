@@ -8,6 +8,8 @@ import CommentSection from "@/components/comments/CommentSection";
 import CreatorList from "@/components/creators/CreatorList";
 import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
+import ArticleDateMeta from "@/components/ArticleDateMeta";
+import { normalizeArticleHtml } from "@/lib/content/paragraph-utils";
 
 type Category = {
   id: number;
@@ -40,6 +42,10 @@ type Person = {
   current_role?: CurrentRole | null;
   histories?: HistoryItem[];
   views_count?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+  source_url?: string | null;
+  source_name?: string | null;
   reactions?: {
     like_count: number;
     dislike_count: number;
@@ -130,16 +136,16 @@ export default function PersonShowClient({ person }: Props) {
   return (
     <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/" className="hover:underline">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           হোম
         </Link>
-        <span>/</span>
-        <Link href="/bangladesh/public-figure" className="hover:underline">
+        <span aria-hidden="true">/</span>
+        <Link href="/bangladesh/public-figure" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           প্রোফাইল আর্কাইভ
         </Link>
-        <span>/</span>
-        <span className="truncate opacity-70">{person.name}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{person.name}</span>
       </nav>
 
       {/* Header */}
@@ -185,6 +191,13 @@ export default function PersonShowClient({ person }: Props) {
               initial={person.views_count ?? 0}
             />
           </div>
+
+          <ArticleDateMeta
+            createdAt={person.created_at}
+            updatedAt={person.updated_at}
+            sourceUrl={person.source_url}
+            sourceName={person.source_name}
+          />
         </div>
 
         {/* Creators */}
@@ -203,11 +216,11 @@ export default function PersonShowClient({ person }: Props) {
         <h2 className="text-lg font-bold">জীবন বৃত্তান্ত</h2>
         {person.bio ? (
           <div
-            className="prose dark:prose-invert max-w-none text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: person.bio }}
+            className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
+            dangerouslySetInnerHTML={{ __html: normalizeArticleHtml(person.bio) }}
           />
         ) : (
-          <p className="text-sm opacity-60">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             এই ব্যক্তির বিস্তারিত জীবনবৃত্তান্ত এখনো যোগ করা হয়নি।
           </p>
         )}

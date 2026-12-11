@@ -8,6 +8,8 @@ import CommentSection from "@/components/comments/CommentSection";
 import CreatorList from "@/components/creators/CreatorList";
 import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
+import ArticleDateMeta from "@/components/ArticleDateMeta";
+import { normalizeArticleHtml } from "@/lib/content/paragraph-utils";
 
 type Tourism = {
   id: number;
@@ -23,6 +25,10 @@ type Tourism = {
   district?: string;
   division?: string;
   views_count?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+  source_url?: string | null;
+  source_name?: string | null;
   like_count?: number;
   dislike_count?: number;
   has_like?: boolean;
@@ -94,16 +100,16 @@ export default function TourismShowClient({ tourism }: Props) {
   return (
     <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/" className="hover:underline">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           হোম
         </Link>
-        <span>/</span>
-        <Link href="/bangladesh/tourism" className="hover:underline">
+        <span aria-hidden="true">/</span>
+        <Link href="/bangladesh/tourism" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           পর্যটন কেন্দ্র
         </Link>
-        <span>/</span>
-        <span className="truncate opacity-70">{tourism.title}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{tourism.title}</span>
       </nav>
 
       {/* Header */}
@@ -134,6 +140,13 @@ export default function TourismShowClient({ tourism }: Props) {
               initial={tourism.views_count ?? 0}
             />
           </div>
+
+          <ArticleDateMeta
+            createdAt={tourism.created_at}
+            updatedAt={tourism.updated_at}
+            sourceUrl={tourism.source_url}
+            sourceName={tourism.source_name}
+          />
         </div>
 
         {/* Creators */}
@@ -152,11 +165,11 @@ export default function TourismShowClient({ tourism }: Props) {
         <h2 className="text-lg font-bold">বিস্তারিত বিবরণ</h2>
         {tourism.description ? (
           <div
-            className="prose dark:prose-invert max-w-none text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: tourism.description }}
+            className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
+            dangerouslySetInnerHTML={{ __html: normalizeArticleHtml(tourism.description) }}
           />
         ) : (
-          <p className="text-sm opacity-60">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             এই স্থানের বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।
           </p>
         )}

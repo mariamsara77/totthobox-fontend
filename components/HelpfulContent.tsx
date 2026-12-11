@@ -300,6 +300,10 @@ const guides: Record<string, Guide> = {
 
 export default function HelpfulContent() {
   const pathname = usePathname();
+  // Tool and converter pages already render the comprehensive ToolGuide component.
+  if (pathname.startsWith("/tools/") || pathname.startsWith("/converter/")) {
+    return null;
+  }
   const guide = guides[pathname];
   if (!guide) return null;
 

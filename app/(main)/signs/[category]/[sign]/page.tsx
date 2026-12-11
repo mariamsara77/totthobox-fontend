@@ -56,7 +56,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  const title = `${item.name} | ${cat.name} | ট্রাফিক সাইন | তথ্যবক্স`;
+  const catLabel = cat.name || "ট্রাফিক সাইন";
+  const title = catLabel.includes("ট্রাফিক")
+    ? `${item.name} | ${catLabel}`
+    : `${item.name} | ${catLabel} | ট্রাফিক সাইন`;
   const description = cleanDescription
     ? cleanDescription.length > 160
       ? `${cleanDescription.slice(0, 157).trimEnd()}...`

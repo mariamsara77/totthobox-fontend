@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function EditorialPolicyPage() {
   return (
-    <main className="max-w-2xl mx-auto px-3 sm:px-4 py-8 sm:py-12 space-y-10">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-8 sm:py-12 space-y-10">
       {/* Header */}
       <header className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-8 text-center sm:text-left">
         <p className="text-xs font-medium text-[var(--accent-ink)]">
@@ -96,7 +96,7 @@ export default function EditorialPolicyPage() {
           </h2>
         </div>
         <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-          তথ্যের ধরন অনুযায়ী আমরা প্রাথমিক সরকারি নথি, সংশ্লিষ্ট প্রতিষ্ঠানের ওয়েবসাইট, স্বীকৃত গ্রন্থ বা নির্ভরযোগ্য রেফারেন্স ব্যবহার করতে অগ্রাধিকার দিই। সব বিদ্যমান রেকর্ডে এখনো পৃথক উৎস-লিংক যুক্ত হয়নি; উৎস অনুপস্থিত থাকলে তা সম্পাদকীয়ভাবে পূরণ করতে হবে:
+          তথ্যের ধরন অনুযায়ী আমরা প্রাথমিক সরকারি নথি, সংশ্লিষ্ট প্রতিষ্ঠানের ওয়েবসাইট, স্বীকৃত গ্রন্থ বা নির্ভরযোগ্য রেফারেন্স ব্যবহার করতে অগ্রাধিকার দিই। যেসব রেকর্ডে মূল উৎস সংরক্ষিত আছে, সেগুলোর পাশে সংশ্লিষ্ট রেফারেন্স প্রদর্শন করা হয়:
         </p>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-sm text-zinc-700 dark:text-zinc-300">
           <li className="flex items-start gap-2.5 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/20">
@@ -195,6 +195,6 @@ export default function EditorialPolicyPage() {
           <p><strong>সরাসরি ফর্ম:</strong> <Link href="/contact-us" className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">আমাদের যোগাযোগ পাতায় যান &rarr;</Link></p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -7,7 +7,7 @@ import { passwordGeneratorContent } from "@/lib/content/tools/password-generator
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "নিরাপদ পাসওয়ার্ড ও হ্যাশ জেনারেটর | Strong Password & Hash Generator",
+  title: "নিরাপদ পাসওয়ার্ড ও হ্যাশ জেনারেটর",
   description:
     "ওয়েব ক্রিপ্টো এপিআই দিয়ে তৈরি করুন হ্যাক-প্রুফ শক্তিশালী র্যান্ডম পাসওয়ার্ড, মেমোর্যাবল পাসফ্রেজ ও তাৎক্ষণিক SHA-256 হ্যাশ। সম্পূর্ণ বিনামূল্যে ও ক্লায়েন্ট-সাইড সুরক্ষিত।",
   alternates: { canonical: "https://totthobox.com/tools/password-generator" },

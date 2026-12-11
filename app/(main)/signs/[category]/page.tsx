@@ -45,7 +45,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : data?.category?.name || category;
 
   return {
-    title: `${catName} | ট্রাফিক সাইন ও চিহ্ন নির্দেশিকা | তথ্যবক্স`,
+    title: isAll
+      ? "সকল ট্রাফিক সাইন ও রোড চিহ্ন"
+      : `${catName} | ট্রাফিক সাইন ও চিহ্ন নির্দেশিকা`,
     description: `বাংলাদেশের ${catName}-এর সচিত্র তালিকা। প্রতিটি সাইন বা চিহ্নের ছবি, নাম, সঠিক অর্থ ও ট্রাফিক আইন সম্পর্কিত বিস্তারিত নিয়ম জানুন।`,
     alternates: {
       canonical: `https://totthobox.com/signs/${category}`,

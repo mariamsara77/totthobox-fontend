@@ -8,6 +8,8 @@ import CommentSection from "@/components/comments/CommentSection";
 import CreatorList from "@/components/creators/CreatorList";
 import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
+import ArticleDateMeta from "@/components/ArticleDateMeta";
+import { normalizeArticleHtml } from "@/lib/content/paragraph-utils";
 
 type Intro = {
   id: number;
@@ -18,6 +20,10 @@ type Intro = {
   image_url?: string;
   images?: { url: string; caption?: string }[];
   views_count?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+  source_url?: string | null;
+  source_name?: string | null;
   reactions?: {
     like_count: number;
     dislike_count: number;
@@ -99,17 +105,23 @@ export default function IntroductionShowClient({ intro }: Props) {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema),
+        }}
+      />
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/" className="hover:underline">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           হোম
         </Link>
-        <span>/</span>
-        <Link href="/bangladesh/introduction" className="hover:underline">
+        <span aria-hidden="true">/</span>
+        <Link href="/bangladesh/introduction" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           বাংলাদেশের পরিচিতি
         </Link>
-        <span>/</span>
-        <span className="truncate opacity-70">{intro.title}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{intro.title}</span>
       </nav>
 
       {/* Header */}
@@ -137,6 +149,13 @@ export default function IntroductionShowClient({ intro }: Props) {
               initial={intro.views_count ?? 0}
             />
           </div>
+
+          <ArticleDateMeta
+            createdAt={intro.created_at}
+            updatedAt={intro.updated_at}
+            sourceUrl={intro.source_url}
+            sourceName={intro.source_name}
+          />
         </div>
 
         {/* Creators */}
@@ -157,11 +176,11 @@ export default function IntroductionShowClient({ intro }: Props) {
         <h2 className="text-lg font-bold">বিস্তারিত বিবরণ</h2>
         {intro.description ? (
           <div
-            className="prose dark:prose-invert max-w-none text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: intro.description }}
+            className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
+            dangerouslySetInnerHTML={{ __html: normalizeArticleHtml(intro.description) }}
           />
         ) : (
-          <p className="text-sm opacity-60">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             এই তথ্যের বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।
           </p>
         )}

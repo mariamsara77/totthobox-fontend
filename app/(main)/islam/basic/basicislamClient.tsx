@@ -29,6 +29,7 @@ interface BasicIslamItem {
   description_plain: string;
   media: MediaItem[];
   media_count: number;
+  views_count?: number;
 }
 
 interface Creator {

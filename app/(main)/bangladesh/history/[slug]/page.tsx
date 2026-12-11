@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Keep genuinely thin records (< 300 words) out of search until their existing source content is enriched.
   const isThin = isThinContent(extractRecordText(item), 300);
 
-  const title = `${item.title} | বাংলাদেশের ঐতিহাসিক স্থান | তথ্যবক্স`;
+  const title = `${item.title} | বাংলাদেশের ঐতিহাসিক স্থান`;
   const contentDescription = extractRecordText(item)
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")

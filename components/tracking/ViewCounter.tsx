@@ -5,12 +5,18 @@ import { getVisitorId } from "@/lib/visitor-id";
 
 export type ContentViewType =
   | "community-post"
+  | "community_post"
+  | "community_answer"
   | "tourism"
   | "history"
   | "establishment"
   | "person"
   | "intro"
   | "holiday"
+  | "sign"
+  | "basic_islam"
+  | "dowa"
+  | "buy_sell_post"
   | "app"
   | "news";
 
@@ -20,8 +26,10 @@ interface ViewApiResult {
 }
 
 const inFlightRequests = new Map<string, Promise<ViewApiResult | null>>();
+const recentlyDispatched = new Map<string, number>();
 const viewCountStore = new Map<string, number>();
 const storeListeners = new Set<() => void>();
+const DEDUP_WINDOW_MS = 2000;
 
 function subscribeToViewStore(listener: () => void): () => void {
   storeListeners.add(listener);
@@ -44,16 +52,30 @@ function defaultBanglaFormatter(count: number): string {
   }
 }
 
+function normalizeViewType(type: ContentViewType): ContentViewType {
+  return type === "community-post" ? "community_post" : type;
+}
+
 function dispatchViewRequest(
   type: ContentViewType,
   slug: string,
   visitorId: string,
   contentKey: string,
 ): Promise<ViewApiResult | null> {
+  const normalizedType = normalizeViewType(type);
   const existing = inFlightRequests.get(contentKey);
   if (existing) {
     return existing;
   }
+
+  const lastDispatchedAt = recentlyDispatched.get(contentKey);
+  if (
+    typeof lastDispatchedAt === "number" &&
+    Date.now() - lastDispatchedAt < DEDUP_WINDOW_MS
+  ) {
+    return Promise.resolve(null);
+  }
+  recentlyDispatched.set(contentKey, Date.now());
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -66,7 +88,7 @@ function dispatchViewRequest(
     method: "POST",
     headers,
     body: JSON.stringify({
-      type,
+      type: normalizedType,
       key: slug,
       ...(visitorId ? { visitor_id: visitorId } : {}),
     }),
@@ -82,10 +104,16 @@ function dispatchViewRequest(
       if (!data || typeof data !== "object") return null;
 
       const hasCountedFlag = typeof data.counted === "boolean";
-      const validCount =
-        typeof data.views_count === "number" &&
-        Number.isFinite(data.views_count)
+      const parsedCount =
+        typeof data.views_count === "number"
           ? data.views_count
+          : typeof data.views_count === "string" &&
+              data.views_count.trim() !== ""
+            ? Number(data.views_count)
+            : Number.NaN;
+      const validCount =
+        Number.isFinite(parsedCount) && parsedCount >= 0
+          ? parsedCount
           : undefined;
 
       if (!hasCountedFlag && validCount === undefined) {
@@ -125,7 +153,8 @@ export function useTrackView({
   enabled = true,
 }: UseTrackViewOptions): number {
   const safeInitial = Number.isFinite(initial) ? initial : 0;
-  const contentKey = `${type}:${slug}`;
+  const normalizedType = normalizeViewType(type);
+  const contentKey = `${normalizedType}:${slug}`;
 
   const getSnapshot = useCallback((): number | undefined => {
     return viewCountStore.get(contentKey);

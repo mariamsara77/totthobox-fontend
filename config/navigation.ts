@@ -659,28 +659,6 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
       },
     ],
   },
-  {
-    id: "media",
-    title: "সংবাদ ও রাষ্ট্রীয় সম্প্রচার",
-    shortTitle: "সংবাদ",
-    description: "জাতীয় সংবাদ বুলেটিন ও সরকারি সম্প্রচার ডিরেক্টরি",
-    icon: "Tv",
-    viewAllHref: "/services#media",
-    items: [
-      {
-        id: "media-livetv",
-        label: "লাইভ সম্প্রচার ডিরেক্টরি",
-        description: "বিটিভি ও সংসদ টেলিভিশনের অফিশিয়াল সম্প্রচার তথ্য",
-        href: "/live-tv",
-        icon: "Video",
-        category: "media",
-        badge: "অফিশিয়াল",
-        enabled: true,
-        indexable: false, // Protected live broadcast directory
-        adsEnabled: false, // Strictly no ads on live stream guides
-      },
-    ],
-  },
 ];
 
 // Flat list helper for search and lookups

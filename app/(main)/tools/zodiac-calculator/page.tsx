@@ -7,7 +7,7 @@ import { zodiacCalculatorContent } from "@/lib/content/tools/zodiac-calculator";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "স্মার্ট রাশিফল ক্যালকুলেটর - সঠিক রাশি ও রাশির মিল জানুন | তথ্যবক্স",
+  title: "স্মার্ট রাশিফল ক্যালকুলেটর - সঠিক রাশি ও রাশির মিল জানুন",
   description:
     "অনলাইনে জন্মতারিখ দিয়ে আপনার সঠিক রাশি (Zodiac Sign), বৈশিষ্ট্য, শুভ সংখ্যা এবং দুইজনের রাশির মধ্যে কতটা মিল রয়েছে তা নিখুঁতভাবে হিসেব করুন।",
   alternates: {

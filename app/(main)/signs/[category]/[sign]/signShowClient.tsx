@@ -8,21 +8,27 @@ import { TbRosetteDiscountCheckFilled } from "react-icons/tb";
 import InteractiveActions from "./InteractiveActions";
 import MediaGallery from "@/components/MediaGallery";
 import CommentSection from "@/components/comments/CommentSection";
+import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
+import { normalizeArticleHtml } from "@/lib/content/paragraph-utils";
 
 interface Props {
   initialData: {
     category: any;
     item: any;
     creators: any[];
-    views: number;
+    views?: number;
   };
   categorySlug: string;
   signSlug: string;
 }
 
-export default function SignShowClient({ initialData, categorySlug }: Props) {
-  const { category, item, creators = [], views } = initialData;
+export default function SignShowClient({
+  initialData,
+  categorySlug,
+  signSlug,
+}: Props) {
+  const { category, item, creators = [], views = 0 } = initialData;
   const [showCreators, setShowCreators] = useState(false);
   const creatorsRef = useRef<HTMLDivElement>(null);
 
@@ -124,7 +130,11 @@ export default function SignShowClient({ initialData, categorySlug }: Props) {
 
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-zinc-400/10">
             <Eye className="w-3.5 h-3.5" />
-            {(views || 0).toLocaleString("bn-BD")}
+            <ViewCounter
+              type="sign"
+              slug={item.slug || signSlug}
+              initial={Number(item.views_count ?? views ?? 0)}
+            />
           </div>
         </div>
 
@@ -215,8 +225,8 @@ export default function SignShowClient({ initialData, categorySlug }: Props) {
         <h2 className="text-lg font-bold">বিস্তারিত বিবরণ</h2>
         {item.description ? (
           <div
-            className="prose dark:prose-invert max-w-none text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: item.description }}
+            className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
+            dangerouslySetInnerHTML={{ __html: normalizeArticleHtml(item.description) }}
           />
         ) : (
           <p className="text-sm opacity-60">

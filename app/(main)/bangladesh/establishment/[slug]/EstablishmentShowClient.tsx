@@ -10,6 +10,8 @@ import CreatorList from "@/components/creators/CreatorList";
 import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
 import type { Establishment } from "@/types/establishment";
+import ArticleDateMeta from "@/components/ArticleDateMeta";
+import { normalizeArticleHtml } from "@/lib/content/paragraph-utils";
 
 type Props = {
   establishment: Establishment;
@@ -64,20 +66,20 @@ export default function EstablishmentShowClient({ establishment }: Props) {
   return (
     <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/" className="hover:underline">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           হোম
         </Link>
 
-        <span>/</span>
+        <span aria-hidden="true">/</span>
 
-        <Link href="/bangladesh/establishment" className="hover:underline">
+        <Link href="/bangladesh/establishment" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
           স্থাপনাসমূহ
         </Link>
 
-        <span>/</span>
+        <span aria-hidden="true">/</span>
 
-        <span className="truncate opacity-70">{establishment.title}</span>
+        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{establishment.title}</span>
       </nav>
 
       {/* Header */}
@@ -119,6 +121,11 @@ export default function EstablishmentShowClient({ establishment }: Props) {
               initial={establishment.views_count ?? 0}
             />
           </div>
+
+          <ArticleDateMeta
+            createdAt={establishment.created_at}
+            updatedAt={establishment.updated_at}
+          />
         </div>
 
         {/* Creators */}
@@ -138,13 +145,13 @@ export default function EstablishmentShowClient({ establishment }: Props) {
 
         {establishment.description ? (
           <div
-            className="prose dark:prose-invert max-w-none text-sm leading-relaxed"
+            className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
             dangerouslySetInnerHTML={{
-              __html: establishment.description.replace(/<h1(\s|>)/gi, "<h2$1").replace(/<\/h1>/gi, "</h2>"),
+              __html: normalizeArticleHtml(establishment.description),
             }}
           />
         ) : (
-          <p className="text-sm opacity-60">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             এই স্থাপনার বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।
           </p>
         )}

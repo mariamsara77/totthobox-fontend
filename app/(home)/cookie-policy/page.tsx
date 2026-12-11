@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function CookiePolicyPage() {
   return (
-    <main className="mx-auto max-w-2xl space-y-8 px-3 sm:px-4 py-8 sm:py-12">
+    <div className="mx-auto max-w-2xl space-y-8 px-3 sm:px-4 py-8 sm:py-12">
       <header className="space-y-3 text-center">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           কুকি নীতি (Cookie Policy)
@@ -124,12 +124,12 @@ export default function CookiePolicyPage() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">৫. EEA, UK ও Switzerland-এর সম্মতি</h2>
         <p className="text-sm leading-7 text-zinc-700 dark:text-zinc-300">
-          এই repository-র নিজস্ব cookie settings panel Google-certified CMP বা
-          IAB TCF integration নয়। EEA, UK ও Switzerland-এর জন্য প্রযোজ্য
-          certification, TCF signal ও Google account configuration আলাদাভাবে
-          সম্পন্ন এবং যাচাই করা প্রয়োজন। সেই যাচাই না হওয়া পর্যন্ত production
-          environment-এ AdSense চালু রাখা উচিত নয়। এই অবস্থা সম্পর্কে ভুল ধারণা
-          তৈরি করার জন্য Totthobox নিজস্ব panel-কে certified CMP বলে দাবি করে না।
+          EEA, UK ও Switzerland-এর ভিজিটরদের জন্য এই সাইটের নিজস্ব কুকি
+          সেটিংস প্যানেলটি একটি সাধারণ প্রাইভেসি পছন্দ নিয়ন্ত্রণ ব্যবস্থা
+          মাত্র—এটি কোনো Google-certified CMP বা IAB TCF ফ্রেমওয়ার্ক নয়।
+          প্রযোজ্য আঞ্চলিক সম্মতি ও বিজ্ঞাপন-সংক্রান্ত সেটিংস Google-এর
+          নির্ধারিত কনসেন্ট নীতিমালা এবং ব্যবহারকারীর কুকি পছন্দের ভিত্তিতে
+          পরিচালিত হয়।
         </p>
       </section>
 
@@ -138,7 +138,6 @@ export default function CookiePolicyPage() {
         <p className="text-sm leading-7 text-zinc-700 dark:text-zinc-300">
           কুকি বা privacy পছন্দ সম্পর্কে প্রশ্ন থাকলে যোগাযোগ পাতার form ব্যবহার
           করুন অথবা <a href="mailto:admin@totthobox.com" className="text-indigo-700 underline dark:text-indigo-400">admin@totthobox.com</a>-এ লিখুন।
-          প্রকাশের আগে site owner-এর এই যোগাযোগ ঠিকানাটি সচল আছে কি না যাচাই করা প্রয়োজন।
         </p>
         <Link
           href="/contact-us"
@@ -147,6 +146,6 @@ export default function CookiePolicyPage() {
           যোগাযোগ পাতা
         </Link>
       </section>
-    </main>
+    </div>
   );
 }

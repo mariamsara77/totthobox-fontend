@@ -47,14 +47,18 @@ export function buildCommunityCategoryMetadata(
   sp: CommunityListingSearchParams,
 ): Metadata {
   const config = CATEGORY_SEO[type];
-  const hasSearch = Boolean(sp.search?.trim());
+  const hasFilter = Boolean(
+    sp.search?.trim() ||
+      sp.tag?.trim() ||
+      (sp.sort && sp.sort !== "latest"),
+  );
   const pageNum = Math.max(1, Number(sp.page || 1) || 1);
 
   return {
     title: config.title,
     description: config.description,
     alternates: { canonical: config.canonical },
-    ...(hasSearch || pageNum > 1
+    ...(hasFilter || pageNum > 1
       ? { robots: { index: false, follow: true } }
       : {}),
     openGraph: {
