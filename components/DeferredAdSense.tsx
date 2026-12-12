@@ -1,11 +1,13 @@
+import { hasCertifiedCmp } from "@/lib/consent";
+
 /**
- * Load AdSense only on demand from an eligible, explicitly opted-in AdUnit.
- * A root-layout loader could permit Auto ads on private, utility, filter, or
- * other ineligible pages.
+ * Load AdSense only on demand from an eligible, explicitly opted-in AdUnit,
+ * and never without an active Google-certified CMP.
  */
 export function loadAdSense(clientId?: string) {
   if (
     typeof document === "undefined" ||
+    !hasCertifiedCmp() ||
     !/^ca-pub-\d{16}$/.test(clientId ?? "") ||
     document.querySelector("script[data-totthobox-adsense]")
   ) {
