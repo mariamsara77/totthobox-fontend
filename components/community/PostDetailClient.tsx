@@ -34,6 +34,8 @@ import {
 } from "lucide-react";
 import VoteControls from "@/components/community/VoteControls";
 import AuthorAvatar from "@/components/community/AuthorAvatar";
+import ReportContentButton from "@/components/community/ReportContentButton";
+import { checkClientAntiSpam, recordClientSubmit } from "@/lib/anti-spam";
 import { useTrackView } from "@/components/tracking/ViewCounter";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthModal } from "@/context/AuthModalContext";
@@ -123,7 +125,7 @@ const READER_MARKDOWN_COMPONENTS: Components = {
     <a
       href={href}
       target="_blank"
-      rel="noopener noreferrer"
+      rel="noopener noreferrer nofollow ugc"
       className="font-medium text-[var(--accent-ink)] underline underline-offset-4 hover:opacity-85"
     >
       {children}
@@ -418,6 +420,11 @@ function AnswerItem({
             </button>
           </>
         )}
+        <ReportContentButton
+          targetType="answer"
+          targetId={answer.id}
+          compact
+        />
       </div>
 
       {/* Nested Reply Form */}
@@ -495,6 +502,7 @@ export default function PostDetailClient({
 
   const [post, setPost] = useState<CommunityPost>(initialPost);
   const [newAnswer, setNewAnswer] = useState("");
+  const [answerHoneypot, setAnswerHoneypot] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [inlineLightboxSrc, setInlineLightboxSrc] = useState<string | null>(
     null,
@@ -560,9 +568,23 @@ export default function PostDetailClient({
     }
     if (!newAnswer.trim() || submitting) return;
 
+    const spamError = checkClientAntiSpam({
+      honeypotValue: answerHoneypot,
+      actionKey: "community_answer",
+      cooldownMs: 15_000,
+      text: newAnswer,
+      minLength: 15,
+      maxExternalLinks: 2,
+    });
+    if (spamError) {
+      toast.error(spamError);
+      return;
+    }
+
     setSubmitting(true);
     try {
       await createCommunityAnswer(post.id, { body: newAnswer.trim() });
+      recordClientSubmit("community_answer");
       setNewAnswer("");
       toast.success(
         isQuestion ? "আপনার উত্তর যোগ হয়েছে!" : "আপনার মন্তব্য যোগ হয়েছে!",
@@ -793,6 +815,11 @@ export default function PostDetailClient({
                   <Share2 className="size-4" aria-hidden="true" />
                   শেয়ার
                 </button>
+                <ReportContentButton
+                  targetType="post"
+                  targetId={post.id}
+                  targetTitle={post.title}
+                />
               </div>
             </div>
 
@@ -1012,6 +1039,16 @@ export default function PostDetailClient({
                   </div>
                 ) : (
                   <form onSubmit={handleAnswerSubmit} className="space-y-3">
+                    <input
+                      type="text"
+                      name="website_url"
+                      value={answerHoneypot}
+                      onChange={(e) => setAnswerHoneypot(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="hidden"
+                    />
                     <textarea
                       value={newAnswer}
                       onChange={(e) => setNewAnswer(e.target.value)}
@@ -1020,7 +1057,13 @@ export default function PostDetailClient({
                       placeholder="স্পষ্ট ও সহায়ক উত্তর লিখুন (Markdown সমর্থিত)..."
                       className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[var(--accent-primary)] focus:bg-[var(--surface-card)] focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                     />
-                    <div className="flex justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Link
+                        href="/community/guidelines"
+                        className="text-xs text-zinc-500 underline hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                      >
+                        কমিউনিটি নীতিমালা পড়ুন
+                      </Link>
                       <button
                         type="submit"
                         disabled={submitting || !newAnswer.trim()}

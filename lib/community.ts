@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { isThinContent } from "@/lib/seo/word-count";
+import { countWords, isThinContent } from "@/lib/seo/word-count";
+import { countExternalLinks } from "@/lib/anti-spam";
 import type {
   CommunityAnswer,
   CommunityAuthor,
@@ -269,12 +270,36 @@ export function extractCommunityPostText(post: CommunityPost): string {
   return parts.join(" ");
 }
 
+function isCommunityContentApproved(post: CommunityPost): boolean {
+  const record = post as unknown as Record<string, unknown>;
+  return (
+    record.is_approved === true ||
+    record.moderation_status === "approved"
+  );
+}
+
+function hasUnapprovedExternalLinks(post: CommunityPost): boolean {
+  if (isCommunityContentApproved(post)) return false;
+  const rawParts: string[] = [];
+  if (typeof post.body === "string") rawParts.push(post.body);
+  if (Array.isArray(post.answers)) {
+    for (const ans of post.answers) {
+      if (typeof ans?.body === "string") rawParts.push(ans.body);
+    }
+  }
+  return countExternalLinks(rawParts.join(" ")) > 0;
+}
+
 export function isCommunityPostIndexable(
   post: CommunityPost,
   minWords = 300,
 ): boolean {
   if (!isCommunityPostPublished(post)) return false;
-  return !isThinContent(extractCommunityPostText(post), minWords);
+  const text = extractCommunityPostText(post);
+  if (countWords(text) < 40) return false;
+  if (isThinContent(text, minWords)) return false;
+  if (hasUnapprovedExternalLinks(post)) return false;
+  return true;
 }
 
 export function getCommunityPostRobots(
@@ -284,7 +309,12 @@ export function getCommunityPostRobots(
   if (!post || !isCommunityPostPublished(post)) {
     return { index: false, follow: false };
   }
-  if (isThinContent(extractCommunityPostText(post), minWords)) {
+  const text = extractCommunityPostText(post);
+  if (
+    countWords(text) < 40 ||
+    isThinContent(text, minWords) ||
+    hasUnapprovedExternalLinks(post)
+  ) {
     return { index: false, follow: true };
   }
   return { index: true, follow: true };
