@@ -16,7 +16,11 @@ export function proxy(request: NextRequest) {
   const token = request.cookies.get("auth_token")?.value;
   const pathname = request.nextUrl.pathname;
 
-  if (pathname === "/live-tv" || pathname.startsWith("/live-tv/")) {
+  if (
+    pathname === "/live-tv" ||
+    pathname.startsWith("/live-tv/") ||
+    pathname === "/contact/emergency"
+  ) {
     return new NextResponse("Gone", {
       status: 410,
       headers: {

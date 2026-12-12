@@ -26,9 +26,9 @@ const OFFLINE_CAPABLE_TOOLS = [
     icon: Calculator,
   },
   {
-    title: "জরুরি সেবা নম্বর (৯৯৯)",
-    description: "পুলিশ, অ্যাম্বুলেন্স ও ফায়ার সার্ভিসের জরুরি হটলাইন",
-    href: "/contact/emergency",
+    title: "পুলিশ যোগাযোগ নম্বর",
+    description: "বিভাগ, জেলা ও থানা অনুযায়ী পুলিশ যোগাযোগ নম্বর ও ঠিকানা",
+    href: "/contact/police",
     icon: Phone,
   },
   {

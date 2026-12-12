@@ -81,9 +81,9 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/web-app-manifest-192x192.png", sizes: "192x192", type: "image/png" }],
       },
       {
-        name: "জরুরি সেবা (৯৯৯)",
-        short_name: "জরুরি সেবা",
-        url: "/contact/emergency",
+        name: "পুলিশ যোগাযোগ নম্বর",
+        short_name: "পুলিশ নম্বর",
+        url: "/contact/police",
         icons: [{ src: "/web-app-manifest-192x192.png", sizes: "192x192", type: "image/png" }],
       },
       {
