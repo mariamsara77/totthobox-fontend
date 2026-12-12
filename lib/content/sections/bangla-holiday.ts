@@ -61,9 +61,9 @@ export const banglaHolidayArticle: EditorialArticle = {
       description: "আজকের বাংলা, ইংরেজি ও হিজরি তারিখ এবং বঙ্গাব্দ সনের পূর্ণাঙ্গ বিবরণ।"
     },
     {
-      title: "জরুরি যোগাযোগ নম্বরসমূহ",
-      href: "/contact",
-      description: "জাতীয় জরুরি হেল্পলাইন, ফায়ার সার্ভিস ও পুলিশ স্টেশনের যোগাযোগ নম্বর।"
+      title: "জরুরি পুলিশ ও যোগাযোগ নম্বর",
+      href: "/contact/police",
+      description: "সারা বাংলাদেশের পুলিশ স্টেশনের জরুরি যোগাযোগ নম্বর।"
     }
   ]
 };

@@ -93,9 +93,9 @@
       ]
     },
     {
-      "name": "জরুরি যোগাযোগ",
-      "short_name": "যোগাযোগ",
-      "url": "/contact",
+      "name": "জরুরি পুলিশ নম্বর",
+      "short_name": "পুলিশ নম্বর",
+      "url": "/contact/police",
       "icons": [
         {
           "src": "/web-app-manifest-192x192.png",

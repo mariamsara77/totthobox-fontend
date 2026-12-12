@@ -67,10 +67,10 @@ export async function generateMetadata({
   let description: string;
 
   if (searchTerm) {
-    title = `"${searchTerm}" — ${catName} নম্বর | তথ্যবক্স`;
+    title = `"${searchTerm}" — ${catName} নম্বর`;
     description = `"${searchTerm}" সম্পর্কিত ${catName} যোগাযোগ নম্বর ও ঠিকানা।`;
   } else {
-    title = `জরুরী ${catName} ফোন নম্বর সারা বাংলাদেশ | তথ্যবক্স`;
+    title = `জরুরী ${catName} ফোন নম্বর সারা বাংলাদেশ`;
     description = `সারাদেশের গুরুত্বপূর্ণ ${catName} যোগাযোগ নম্বর ও ঠিকানা। বিভাগ, জেলা, থানা দিয়ে খুঁজুন।`;
   }
 

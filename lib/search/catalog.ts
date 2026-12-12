@@ -296,10 +296,10 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   // --- CORE SERVICES & REFERENCE SECTIONS ---
   {
     id: "service-emergency",
-    title: "জাতীয় জরুরি সেবা ও হটলাইন",
-    subtitle: "পুলিশ, ফায়ার সার্ভিস ও জরুরি যোগাযোগ ডিরেক্টরি",
+    title: "জরুরি পুলিশ স্টেশন ও হটলাইন",
+    subtitle: "সারা বাংলাদেশের পুলিশ স্টেশনের জরুরি যোগাযোগ নম্বর",
     label: "জরুরি সেবা",
-    url: "/contact",
+    url: "/contact/police",
     type: "contact",
     icon: "phone",
     color: "red",
