@@ -24,6 +24,10 @@ export default function AuthorAvatar({
       <img
         src={avatarUrl}
         alt={name}
+        width={40}
+        height={40}
+        loading="lazy"
+        decoding="async"
         onError={() => setFailedSrc(avatarUrl)}
         className={`${sizeClass} shrink-0 rounded-full object-cover`}
       />

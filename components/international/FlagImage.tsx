@@ -24,6 +24,9 @@ export function FlagImage({
   return (
     <div className={`rounded-xl overflow-hidden ${className}`}>
       <MediaGallery
+        width={width}
+        height={height}
+        priority
         media={[
           {
             url: imageUrl,

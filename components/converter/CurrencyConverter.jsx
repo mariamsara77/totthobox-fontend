@@ -280,7 +280,7 @@ export default function CurrencyConverter() {
               aria-label="মুদ্রা নির্বাচন করুন"
             >
               <div className="flex items-center min-w-0">
-                <img src={getFlagUrl(fromCurrency)} className="w-5 h-4 mr-3 rounded-xs shrink-0 object-cover" alt="flag" />
+                <img src={getFlagUrl(fromCurrency)} width={20} height={16} className="w-5 h-4 mr-3 rounded-xs shrink-0 object-cover" alt={`${fromCurrency} flag`} />
                 <span className="font-semibold text-zinc-900 dark:text-zinc-100">{fromCurrency}</span>
                 <span className="ml-2 text-zinc-500 truncate text-sm">- {currencyData[fromCurrency]?.label}</span>
               </div>
@@ -309,7 +309,7 @@ export default function CurrencyConverter() {
                         setFromSearch("");
                       }}
                     >
-                      <img src={getSmallFlagUrl(code)} className="mr-3 rounded-xs w-5 h-auto shrink-0" alt={currency.label} />
+                      <img src={getSmallFlagUrl(code)} width={20} height={14} loading="lazy" decoding="async" className="mr-3 rounded-xs w-5 h-auto shrink-0" alt={currency.label} />
                       <strong className="text-zinc-900 dark:text-zinc-100">{code}</strong>
                       <span className="ml-2 text-zinc-500 text-sm truncate">- {currency.label}</span>
                     </li>
@@ -352,7 +352,7 @@ export default function CurrencyConverter() {
               aria-label="লক্ষ্য মুদ্রা নির্বাচন করুন"
             >
               <div className="flex items-center min-w-0">
-                <img src={getFlagUrl(toCurrency)} className="w-5 h-4 mr-3 rounded-xs shrink-0 object-cover" alt="flag" />
+                <img src={getFlagUrl(toCurrency)} width={20} height={16} className="w-5 h-4 mr-3 rounded-xs shrink-0 object-cover" alt={`${toCurrency} flag`} />
                 <span className="font-semibold text-zinc-900 dark:text-zinc-100">{toCurrency}</span>
                 <span className="ml-2 text-zinc-500 truncate text-sm">- {currencyData[toCurrency]?.label}</span>
               </div>
@@ -381,7 +381,7 @@ export default function CurrencyConverter() {
                         setToSearch("");
                       }}
                     >
-                      <img src={getSmallFlagUrl(code)} className="mr-3 rounded-xs w-5 h-auto shrink-0" alt={currency.label} />
+                      <img src={getSmallFlagUrl(code)} width={20} height={14} loading="lazy" decoding="async" className="mr-3 rounded-xs w-5 h-auto shrink-0" alt={currency.label} />
                       <strong className="text-zinc-900 dark:text-zinc-100">{code}</strong>
                       <span className="ml-2 text-zinc-500 text-sm truncate">- {currency.label}</span>
                     </li>

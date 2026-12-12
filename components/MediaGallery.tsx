@@ -13,9 +13,17 @@ type MediaProps = string | { url: string; caption?: string };
 
 interface MediaGalleryProps {
   media: MediaProps | MediaProps[];
+  width?: number;
+  height?: number;
+  priority?: boolean;
 }
 
-export default function MediaGallery({ media }: MediaGalleryProps) {
+export default function MediaGallery({
+  media,
+  width = 800,
+  height = 600,
+  priority = false,
+}: MediaGalleryProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
 
@@ -79,8 +87,12 @@ export default function MediaGallery({ media }: MediaGalleryProps) {
             >
               <img
                 src={item.src}
-                alt={item.alt}
-                loading="lazy"
+                alt={item.alt || "ছবি"}
+                width={width}
+                height={height}
+                loading={priority && index === 0 ? "eager" : "lazy"}
+                decoding={priority && index === 0 ? "sync" : "async"}
+                fetchPriority={priority && index === 0 ? "high" : undefined}
                 className={`w-full h-full object-cover transition-transform duration-200 group-hover:scale-105 ${
                   isFirstLarge ? 'aspect-auto' : 'aspect-4/3'
                 }`}
