@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ContactClient from "./ContactClient";
 import Disclaimer from "@/components/Disclaimer";
@@ -118,22 +117,14 @@ export default async function ContactPage({ params }: Props) {
   const initialContactsData = await getInitialContacts(category.id);
 
   return (
-    <Suspense
-      fallback={
-        <div className="max-w-2xl mx-auto p-4 text-center py-20 animate-pulse text-zinc-500">
-          যোগাযোগ তথ্য প্রস্তুত হচ্ছে...
-        </div>
-      }
-    >
-      <div className="space-y-6">
-        <ContactClient
-          category={category}
-          initialContactsData={initialContactsData}
-        />
-        <div className="max-w-2xl mx-auto px-3 sm:px-4 pb-8">
-          <Disclaimer type={slug === "emergency" ? "emergency" : "general"} />
-        </div>
+    <div className="space-y-6">
+      <ContactClient
+        category={category}
+        initialContactsData={initialContactsData}
+      />
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 pb-8">
+        <Disclaimer type={slug === "emergency" ? "emergency" : "general"} />
       </div>
-    </Suspense>
+    </div>
   );
 }

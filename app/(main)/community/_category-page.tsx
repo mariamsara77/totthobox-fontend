@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import CommunityHubClient from "@/components/community/CommunityHubClient";
 import { fetchCommunityPostsServer } from "@/lib/server/community";
@@ -97,37 +96,11 @@ export async function renderCommunityCategoryPage(
   });
 
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-2xl space-y-4 overflow-x-hidden px-3 py-6 sm:px-4 sm:py-8">
-          <div className="h-24 animate-pulse rounded-2xl bg-zinc-400/10" />
-          <div className="h-11 animate-pulse rounded-xl bg-zinc-400/10" />
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={i}
-              className="animate-pulse space-y-3 rounded-2xl bg-zinc-400/10 p-5"
-            >
-              <div className="flex items-center gap-2">
-                <div className="h-5 w-20 rounded-full bg-zinc-400/15" />
-                <div className="h-5 w-16 rounded-full bg-zinc-400/10" />
-              </div>
-              <div className="h-5 w-4/5 rounded-md bg-zinc-400/15" />
-              <div className="h-4 w-full rounded-md bg-zinc-400/10" />
-              <div className="flex items-center justify-between pt-1">
-                <div className="h-3 w-28 rounded-full bg-zinc-400/15" />
-                <div className="h-3 w-20 rounded-full bg-zinc-400/10" />
-              </div>
-            </div>
-          ))}
-        </div>
-      }
-    >
-      <CommunityHubClient
-        activeType={type}
-        initialPosts={posts}
-        initialMeta={meta}
-        initialError={error}
-      />
-    </Suspense>
+    <CommunityHubClient
+      activeType={type}
+      initialPosts={posts}
+      initialMeta={meta}
+      initialError={error}
+    />
   );
 }
