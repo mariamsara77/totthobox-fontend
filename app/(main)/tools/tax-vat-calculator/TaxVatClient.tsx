@@ -5,21 +5,12 @@ import { Receipt, Calculator, Percent, DollarSign, Check, HelpCircle, ShieldChec
 import { FavoriteButton } from "@/components/tools/QuickFavorites";
 import { ShareToolButton, CopyResultButton } from "@/components/tools/ToolActions";
 
-type TaxCategory = "general" | "female_senior" | "disabled" | "freedom_fighter";
-type LocationZone = "metro" | "other_city" | "rural";
-
-const CATEGORY_THRESHOLDS: Record<TaxCategory, number> = {
-  general: 350000,
-  female_senior: 400000,
-  disabled: 475000,
-  freedom_fighter: 500000,
-};
-
-const MINIMUM_TAX_MAP: Record<LocationZone, number> = {
-  metro: 5000,
-  other_city: 4000,
-  rural: 3000,
-};
+import {
+  TAX_RATES_CONFIG,
+  calculateBangladeshIncomeTax,
+  type TaxCategory,
+  type LocationZone,
+} from "@/config/tax-rates";
 
 export default function TaxVatClient() {
   const [activeTab, setActiveTab] = useState<"tax" | "vat">("tax");
@@ -35,95 +26,14 @@ export default function TaxVatClient() {
   const [vatRate, setVatRate] = useState<string>("15");
   const [vatMode, setVatMode] = useState<"exclusive" | "inclusive">("exclusive");
 
-  // ---------- Income Tax Calculations (NBR Bangladesh Rules) ----------
+  // ---------- Income Tax Calculations (via config/tax-rates.ts) ----------
   const taxCalculation = useMemo(() => {
-    const income = parseFloat(annualIncome) || 0;
-    const inv = parseFloat(investment) || 0;
-    const threshold = CATEGORY_THRESHOLDS[taxCategory];
-    const minTax = MINIMUM_TAX_MAP[locationZone];
-
-    if (income <= threshold) {
-      return {
-        taxableIncome: 0,
-        grossTax: 0,
-        rebate: 0,
-        netTax: 0,
-        slabs: [],
-        effectiveRate: 0,
-        isZeroTax: true,
-      };
-    }
-
-    let remaining = income - threshold;
-    const taxableIncome = remaining;
-    let grossTax = 0;
-    const slabs: { label: string; amount: number; rate: number; tax: number }[] = [];
-
-    // Slabs:
-    // 1st Next 1,00,000 @ 5%
-    const s1 = Math.min(remaining, 100000);
-    if (s1 > 0) {
-      const t = s1 * 0.05;
-      grossTax += t;
-      slabs.push({ label: "পরবর্তী ১,০০,০০০ টাকা", amount: s1, rate: 5, tax: t });
-      remaining -= s1;
-    }
-
-    // 2nd Next 4,00,000 @ 10%
-    const s2 = Math.min(remaining, 400000);
-    if (s2 > 0) {
-      const t = s2 * 0.1;
-      grossTax += t;
-      slabs.push({ label: "পরবর্তী ৪,০০,০০০ টাকা", amount: s2, rate: 10, tax: t });
-      remaining -= s2;
-    }
-
-    // 3rd Next 5,00,000 @ 15%
-    const s3 = Math.min(remaining, 500000);
-    if (s3 > 0) {
-      const t = s3 * 0.15;
-      grossTax += t;
-      slabs.push({ label: "পরবর্তী ৫,০০,০০০ টাকা", amount: s3, rate: 15, tax: t });
-      remaining -= s3;
-    }
-
-    // 4th Next 5,00,000 @ 20%
-    const s4 = Math.min(remaining, 500000);
-    if (s4 > 0) {
-      const t = s4 * 0.2;
-      grossTax += t;
-      slabs.push({ label: "পরবর্তী ৫,০০,০০০ টাকা", amount: s4, rate: 20, tax: t });
-      remaining -= s4;
-    }
-
-    // Rest @ 25%
-    if (remaining > 0) {
-      const t = remaining * 0.25;
-      grossTax += t;
-      slabs.push({ label: "অবশিষ্ট আয়ের ওপর", amount: remaining, rate: 25, tax: t });
-    }
-
-    // Investment Tax Rebate (15% on eligible investment up to limits)
-    const maxAllowableInvestment = taxableIncome * 0.2;
-    const eligibleInvestment = Math.min(inv, maxAllowableInvestment);
-    const rebate = Math.min(eligibleInvestment * 0.15, grossTax);
-
-    let netTax = grossTax - rebate;
-    if (netTax > 0 && netTax < minTax) {
-      netTax = minTax;
-    }
-
-    const effectiveRate = income > 0 ? (netTax / income) * 100 : 0;
-
-    return {
-      taxableIncome,
-      grossTax,
-      rebate,
-      netTax,
-      slabs,
-      effectiveRate,
-      isZeroTax: false,
-    };
+    return calculateBangladeshIncomeTax({
+      income: parseFloat(annualIncome) || 0,
+      category: taxCategory,
+      zone: locationZone,
+      investment: parseFloat(investment) || 0,
+    });
   }, [annualIncome, taxCategory, locationZone, investment]);
 
   // ---------- VAT Calculations ----------
@@ -205,6 +115,38 @@ export default function TaxVatClient() {
           </div>
         </div>
       </header>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3.5 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400">
+        <span>
+          <strong>অর্থবছর:</strong> {TAX_RATES_CONFIG.fiscalYearLabel}
+        </span>
+        <span>
+          <strong>হার সর্বশেষ হালনাগাদ:</strong> {TAX_RATES_CONFIG.lastUpdatedLabel}
+        </span>
+      </div>
+
+      {!TAX_RATES_CONFIG.verified && (
+        <aside
+          aria-label="কর হার যাচাই সতর্কতা"
+          className="rounded-2xl border border-amber-300 bg-amber-50/90 p-4 text-xs sm:text-sm leading-relaxed text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-100"
+        >
+          <p className="font-semibold">
+            এই হার যাচাই-অপেক্ষমাণ, আনুষ্ঠানিক হারের জন্য{" "}
+            <a
+              href={TAX_RATES_CONFIG.nbrUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-bold"
+            >
+              NBR দেখুন
+            </a>
+            ।
+          </p>
+          <p className="mt-1 text-xs opacity-90">
+            নিচের হিসাব কেবল আনুমানিক রেফারেন্সের জন্য; চূড়ান্ত কর রিটার্ন ও ভ্যাট দাখিলের আগে জাতীয় রাজস্ব বোর্ডের (NBR) সর্বশেষ প্রজ্ঞাপন যাচাই করুন।
+          </p>
+        </aside>
+      )}
 
       {/* ========== TAB 1: INCOME TAX ========== */}
       {activeTab === "tax" && (
