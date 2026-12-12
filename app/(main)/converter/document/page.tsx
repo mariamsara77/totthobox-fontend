@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import AdvancedDocumentConverter from "@/components/tools/AdvancedDocumentConverter";
 import ToolGuide from "@/components/ToolGuide";
+import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { documentConverterGuide } from "@/lib/content/converters/document";
 
 export const revalidate = 86400;
@@ -33,6 +34,12 @@ export default function DocumentConverterPage() {
       <div className="max-w-2xl mx-auto">
         <AdvancedDocumentConverter />
       </div>
+      <ToolSafetyNotice title="ব্যবহারের দায়িত্ব ও ডকুমেন্ট সতর্কতা">
+        <p>
+          শুধুমাত্র আপনার নিজের বা অনুমোদিত ডকুমেন্ট রূপান্তর করুন। কোনো
+          অফিসিয়াল, আইনি বা আর্থিক নথি বিকৃত বা জাল করার জন্য ব্যবহার করবেন না।
+        </p>
+      </ToolSafetyNotice>
       <ToolGuide guide={documentConverterGuide} />
     </div>
   );

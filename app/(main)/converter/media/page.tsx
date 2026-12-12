@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import MediaConverter from "@/components/converter/MediaConverter";
 import ToolGuide from "@/components/ToolGuide";
+import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { mediaConverterGuide } from "@/lib/content/converters/media";
 
 export const revalidate = 86400;
@@ -33,6 +34,14 @@ export default function MediaConverterPage() {
       <div className="max-w-2xl mx-auto">
         <MediaConverter />
       </div>
+      <ToolSafetyNotice title="কপিরাইট ও ব্যবহার নির্দেশিকা">
+        <p>
+          কেবল আপনার নিজের তৈরি বা বৈধ অনুমোদনপ্রাপ্ত অডিও ও ভিডিও ফাইলই রূপান্তর
+          করুন। কপিরাইটযুক্ত বা তৃতীয় পক্ষের স্বত্বাধীন কনটেন্ট অনুমোদন ছাড়া
+          রূপান্তর বা বিতরণ করবেন না। রূপান্তর প্রক্রিয়া সরাসরি আপনার ব্রাউজারে
+          সম্পন্ন হয়।
+        </p>
+      </ToolSafetyNotice>
       <ToolGuide guide={mediaConverterGuide} />
     </div>
   );

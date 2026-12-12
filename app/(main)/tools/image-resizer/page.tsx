@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import ImageResizer from "@/components/tools/ImageResizer";
 import ToolStructuredData from "@/components/seo/ToolStructuredData";
 import ToolGuide from "@/components/ToolGuide";
+import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { imageResizerContent } from "@/lib/content/tools/image-resizer";
 
 export const revalidate = 86400;
@@ -49,8 +50,15 @@ export default function ImageResizerPage() {
           "WebP, JPG ও PNG ফরম্যাটে তাৎক্ষণিক ডাউনলোড",
         ]}
       />
-      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6">
         <ImageResizer />
+        <ToolSafetyNotice title="কপিরাইট ও ব্যবহার নির্দেশিকা">
+          <p>
+            শুধুমাত্র আপনার নিজের বা অনুমোদিত ছবি ক্রপ ও রিসাইজ করুন। সরকারি
+            বা অফিসিয়াল আবেদনে ব্যবহারের আগে নির্ধারিত ছবির মাপ ও নিয়মাবলি
+            যাচাই করে নিন।
+          </p>
+        </ToolSafetyNotice>
         <ToolGuide content={imageResizerContent} />
       </div>
     </>

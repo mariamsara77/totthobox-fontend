@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import CryptoForexClient from "./CryptoForexClient";
 import ToolStructuredData from "@/components/seo/ToolStructuredData";
 import EditorialSection from "@/components/EditorialSection";
+import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { internationalCryptoForexArticle } from "@/lib/content/sections/international-crypto-forex";
 
 export const revalidate = 60;
@@ -47,6 +48,15 @@ export default function CryptoForexPage() {
         <div className="max-w-2xl mx-auto">
           <CryptoForexClient />
         </div>
+        <ToolSafetyNotice title="তথ্যমূলক সতর্কতা (আর্থিক পরামর্শ নয়)">
+          <p>
+            এখানে প্রদর্শিত ক্রিপ্টোকারেন্সি ও বৈদেশিক মুদ্রার হার কেবল সাধারণ
+            তথ্যের জন্য এবং কোনো বিনিয়োগ বা আর্থিক পরামর্শ নয়। বাজারের
+            পরিবর্তনশীলতার কারণে এই রেটগুলো সূচকীয় (indicative); যেকোনো
+            লেনদেনের আগে সংশ্লিষ্ট ব্যাংক বা অনুমোদিত এক্সচেঞ্জ থেকে সর্বশেষ
+            দর ও সময় যাচাই করুন।
+          </p>
+        </ToolSafetyNotice>
         <EditorialSection article={internationalCryptoForexArticle} />
       </div>
     </>

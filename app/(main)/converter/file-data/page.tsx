@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import DataConverter from "@/components/converter/DataConverter";
 import ToolGuide from "@/components/ToolGuide";
+import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { fileDataConverterGuide } from "@/lib/content/converters/file-data";
 
 export const revalidate = 86400;
@@ -42,6 +43,12 @@ export default function DataConverterPage() {
       <div className="max-w-2xl mx-auto">
         <DataConverter />
       </div>
+      <ToolSafetyNotice title="ডেটা যাচাই নির্দেশিকা">
+        <p>
+          কেবল অনুমোদিত ডেটা রূপান্তর করুন এবং উৎপাদন বা আনুষ্ঠানিক কাজে
+          ব্যবহারের আগে রূপান্তরিত ফরম্যাটের সঠিকতা নিজে যাচাই করে নিন।
+        </p>
+      </ToolSafetyNotice>
       <ToolGuide guide={fileDataConverterGuide} />
     </div>
   );

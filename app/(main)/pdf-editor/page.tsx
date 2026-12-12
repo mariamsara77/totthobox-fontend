@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PdfEditor from "@/components/pdf-editor/PdfEditor";
+import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 
 export const revalidate = 86400;
 
@@ -37,6 +38,14 @@ export default function PdfEditorPage() {
         </p>
       </header>
       <PdfEditor />
+      <ToolSafetyNotice title="নিরাপত্তা ও ব্যবহারের শর্তাবলি">
+        <p>
+          সরকারি নথি, সার্টিফিকেট, জাতীয় পরিচয়পত্র, পাসপোর্ট বা আর্থিক দলিল
+          পরিবর্তন, জাল বা বিকৃত করার উদ্দেশ্যে এই টুল ব্যবহার করা সম্পূর্ণ
+          নিষিদ্ধ। PDF পঠন ও সম্পাদনা আপনার ব্রাউজারেই (client-side) সম্পন্ন হয়;
+          কোনো ফাইল আমাদের সার্ভারে আপলোড করা হয় না।
+        </p>
+      </ToolSafetyNotice>
       <section
         aria-labelledby="pdf-editor-guide-title"
         className="mx-auto w-full max-w-2xl space-y-4 border-t border-zinc-200 pt-8 dark:border-zinc-800"
