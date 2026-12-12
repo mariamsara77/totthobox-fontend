@@ -7,7 +7,7 @@ import { internationalWorldClockArticle } from "@/lib/content/sections/internati
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "বিশ্ব ঘড়ি ও আন্তর্জাতিক টাইমজোন কনভার্টার | World Clock & Timezone",
+  title: "বিশ্ব ঘড়ি ও আন্তর্জাতিক টাইমজোন কনভার্টার | তথ্যবক্স",
   description:
     "বিশ্বের প্রধান শহরগুলোর রিয়েল-টাইম লাইভ সময়, দিন-রাত্রির স্ট্যাটাস এবং যেকোনো দেশের সাথে স্থানীয় সময়ের পার্থক্য সহজে রূপান্তর করুন।",
   alternates: { canonical: "https://totthobox.com/international/world-clock" },

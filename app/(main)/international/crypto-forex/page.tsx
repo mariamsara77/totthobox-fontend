@@ -7,7 +7,7 @@ import { internationalCryptoForexArticle } from "@/lib/content/sections/internat
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "লাইভ ক্রিপ্টো ও ফরেক্স রেট কনভার্টার | Live Crypto & Forex Converter",
+  title: "লাইভ ক্রিপ্টো ও ফরেক্স রেট কনভার্টার | Totthobox",
   description:
     "বিটকয়েন, ইথেরিয়াম, ইউএসডিটিসহ শীর্ষ ক্রিপ্টোকারেন্সির লাইভ দাম এবং ডলার, ইউরো, টাকার রিয়েল-টাইম এক্সচেঞ্জ রেট রূপান্তর করুন সহজে।",
   alternates: { canonical: "https://totthobox.com/international/crypto-forex" },

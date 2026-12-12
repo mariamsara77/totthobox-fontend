@@ -85,11 +85,20 @@ export async function generateMetadata({
       locale: "bn_BD",
       siteName: "Totthobox",
       url: `https://totthobox.com/contact/${slug}`,
+      images: [
+        {
+          url: "https://totthobox.com/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: ["https://totthobox.com/og-image.png"],
     },
     alternates: {
       canonical: `https://totthobox.com/contact/${slug}`,

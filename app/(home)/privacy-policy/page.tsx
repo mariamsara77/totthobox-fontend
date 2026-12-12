@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/privacy-policy" },
   title: "গোপনীয়তা নীতি (Privacy Policy) | তথ্যবক্স",
   description:
-    "Totthobox-এর সম্পূর্ণ গোপনীয়তা নীতি। আমরা কীভাবে আপনার ব্যক্তিগত তথ্য, কুকিজ এবং Google AdSense-এর মাধ্যমে তথ্য সংগ্রহ, ব্যবহার ও সুরক্ষা করি তা বিস্তারিত জানুন।",
+    "Totthobox-এর সম্পূর্ণ গোপনীয়তা নীতি। আমরা কীভাবে আপনার তথ্য, কুকিজ ও Google AdSense ডেটা সংগ্রহ, ব্যবহার ও সুরক্ষা করি তা জানুন।",
   openGraph: {
     title: "গোপনীয়তা নীতি | Totthobox",
     description:

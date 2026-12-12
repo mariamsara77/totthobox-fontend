@@ -59,7 +59,10 @@ export async function generateMetadata({
     .replace(/\s+/g, " ")
     .trim();
   const isThin = isThinContent(extractRecordText(item, ["bangla_name", "arabic_text", "bangla_text", "bangla_meaning", "bangla_fojilot"]), 300);
-  const title = `${item.bangla_name} - আরবি, উচ্চারণ, অর্থ ও আমল | দোয়া সংগ্রহ | তথ্যবক্স`;
+  const title =
+    (item.bangla_name || "").length > 40
+      ? item.bangla_name
+      : `${item.bangla_name} - অর্থ ও আমল | দোয়া`;
   const sourceDescription = cleanMeaning || cleanText || cleanFojilot;
   const descriptionText =
     sourceDescription ||
@@ -69,6 +72,7 @@ export async function generateMetadata({
       ? `${descriptionText.slice(0, 157).trimEnd()}...`
       : descriptionText;
   const canonical = `https://totthobox.com/islam/dowan/${encodeURIComponent(item.slug || slug)}`;
+  const ogImage = item.first_media_url || "https://totthobox.com/og-image.png";
 
   return {
     title,
@@ -81,15 +85,18 @@ export async function generateMetadata({
       title,
       description,
       type: "article",
+      ...(item.created_at ? { publishedTime: item.created_at } : {}),
+      ...(item.updated_at ? { modifiedTime: item.updated_at } : {}),
       url: canonical,
       siteName: "Totthobox",
-      images: item.first_media_url ? [{ url: item.first_media_url }] : [],
+      images: [{ url: ogImage, alt: item.bangla_name || item.title }],
       locale: "bn_BD",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
     alternates: {
       canonical,

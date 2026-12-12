@@ -68,11 +68,13 @@ export function buildCommunityCategoryMetadata(
       siteName: "Totthobox",
       type: "website",
       locale: "bn_BD",
+      images: [{ url: "https://totthobox.com/og-image.png", width: 1200, height: 630, alt: "Totthobox" }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${config.title} | Totthobox`,
       description: config.description,
+      images: ["https://totthobox.com/og-image.png"],
     },
   };
 }

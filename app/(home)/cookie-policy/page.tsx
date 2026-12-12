@@ -6,7 +6,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "কুকি নীতি (Cookie Policy) | তথ্যবক্স",
   description:
-    "Totthobox কীভাবে প্রয়োজনীয় স্টোরেজ, অ্যানালিটিক্স ও বিজ্ঞাপন-সংক্রান্ত কুকি ব্যবহার করে, কীভাবে পছন্দ পরিবর্তন করবেন এবং তৃতীয় পক্ষের সেটিংস কোথায় পাবেন তা জানুন।",
+    "Totthobox কীভাবে প্রয়োজনীয় স্টোরেজ, অ্যানালিটিক্স ও বিজ্ঞাপন কুকি ব্যবহার করে এবং পছন্দ পরিবর্তন করবেন তা জানুন।",
   alternates: { canonical: "https://totthobox.com/cookie-policy" },
   openGraph: {
     title: "কুকি নীতি | Totthobox",
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     siteName: "Totthobox",
     type: "website",
     locale: "bn_BD",
+    images: [{ url: "https://totthobox.com/og-image.png", width: 1200, height: 630, alt: "Totthobox" }],
   },
   twitter: {
     card: "summary",

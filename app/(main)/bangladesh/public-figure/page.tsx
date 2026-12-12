@@ -8,7 +8,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobo
 async function getInitialData() {
   try {
     const response = await fetch(
-      `${API_BASE}/api/people?page=1&per_page=10`,
+      `${API_BASE}/api/people?page=1&per_page=60`,
       { next: { revalidate: 1800, tags: ["people-list"] } },
     );
     if (!response.ok) return null;

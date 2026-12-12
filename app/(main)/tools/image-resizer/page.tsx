@@ -9,7 +9,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "ছবি রিসাইজ, ক্রপ ও সাইজ কমানোর অনলাইন টুল (Image Resizer)",
   description:
-    "যেকোনো ফর্ম, সিভি, ভিসা বা ভার্সিটি অ্যাডমিশনের জন্য ছবির রেজুলেশন (Pixel) ও সাইজ (KB) সহজেই ঠিক করুন। ছবি রিসাইজ, ক্রপ এবং কম্প্রেস করে JPG/PNG/WebP ফরম্যাটে ফ্রিতে ডাউনলোড করুন।",
+    "যেকোনো ফর্ম, সিভি, ভিসা বা অ্যাডমিশনের জন্য ছবির রেজুলেশন (Pixel) ও সাইজ (KB) ঠিক করুন। ছবি রিসাইজ, ক্রপ ও কম্প্রেস করে ফ্রি ডাউনলোড করুন।",
   alternates: {
     canonical: "https://totthobox.com/tools/image-resizer",
   },

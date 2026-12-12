@@ -315,26 +315,6 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
-      {
-        source: "/software",
-        destination: "/services",
-        permanent: true,
-      },
-      {
-        source: "/software/all",
-        destination: "/services",
-        permanent: true,
-      },
-      {
-        source: "/software/all/:platform",
-        destination: "/services",
-        permanent: true,
-      },
-      {
-        source: "/software/:slug",
-        destination: "/services",
-        permanent: true,
-      },
       ...getLegacyRedirects(),
     ];
   },

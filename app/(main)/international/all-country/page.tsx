@@ -165,7 +165,20 @@ export async function generateMetadata({
 
       url: canonical,
 
+      siteName: SITE_NAME,
+
+      locale: "bn_BD",
+
       type: "website",
+
+      images: [
+        {
+          url: "https://totthobox.com/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "Totthobox — বিশ্বের সকল দেশ",
+        },
+      ],
     },
   };
 }

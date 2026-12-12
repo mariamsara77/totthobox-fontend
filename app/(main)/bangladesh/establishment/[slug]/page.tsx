@@ -161,7 +161,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   |--------------------------------------------------------------------------
   */
 
-  const title = `${item.title} | বাংলাদেশের স্থাপনা ও প্রতিষ্ঠান | Totthobox`;
+  const title =
+    item.title.length > 45
+      ? item.title
+      : `${item.title} | বাংলাদেশের স্থাপনা`;
 
   const description = createDescription(item.description, item.title);
 
@@ -169,7 +172,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     item.slug,
   )}`;
 
-  const imageUrl = getAbsoluteImageUrl(item.image_url);
+  const imageUrl = getAbsoluteImageUrl(item.image_url) || `${SITE_URL}/og-image.png`;
 
   return {
     /*
@@ -220,6 +223,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: "article",
 
+      ...(item.created_at ? { publishedTime: item.created_at } : {}),
+      ...(item.updated_at ? { modifiedTime: item.updated_at } : {}),
+
       locale: "bn_BD",
 
       siteName: SITE_NAME,
@@ -230,18 +236,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
       description,
 
-      ...(imageUrl
-        ? {
-            images: [
-              {
-                url: imageUrl,
-                width: 1200,
-                height: 630,
-                alt: item.title,
-              },
-            ],
-          }
-        : {}),
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: item.title,
+        },
+      ],
     },
 
     /*

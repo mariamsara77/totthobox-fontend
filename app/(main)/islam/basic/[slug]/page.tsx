@@ -47,7 +47,10 @@ export async function generateMetadata({
     .replace(/\s+/g, " ")
     .trim();
   const isThin = isThinContent(extractRecordText(item), 300);
-  const title = `${item.title} | ইসলামের মৌলিক জ্ঞান | তথ্যবক্স`;
+  const title =
+    item.title.length > 40
+      ? item.title
+      : `${item.title} | ইসলামের মৌলিক জ্ঞান`;
   const descriptionSource =
     cleanDescription ||
     `${item.title} — ইসলামের মৌলিক জ্ঞান, ব্যাখ্যা ও প্রাসঙ্গিক তথ্য।`;
@@ -56,6 +59,7 @@ export async function generateMetadata({
       ? `${descriptionSource.slice(0, 157).trimEnd()}...`
       : descriptionSource;
   const canonical = `https://totthobox.com/islam/basic/${encodeURIComponent(item.slug || slug)}`;
+  const ogImage = item.first_media_url || "https://totthobox.com/og-image.png";
 
   return {
     title,
@@ -68,15 +72,18 @@ export async function generateMetadata({
       title,
       description,
       type: "article",
+      ...(item.created_at ? { publishedTime: item.created_at } : {}),
+      ...(item.updated_at ? { modifiedTime: item.updated_at } : {}),
       url: canonical,
       siteName: "Totthobox",
-      images: item.first_media_url ? [{ url: item.first_media_url }] : [],
+      images: [{ url: ogImage, alt: item.title }],
       locale: "bn_BD",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
     alternates: {
       canonical,

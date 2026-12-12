@@ -6,7 +6,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "কপিরাইট ও DMCA নীতি | Totthobox",
   description:
-    "Totthobox-এ কপিরাইট অভিযোগ, অনুমতিবিহীন ব্যবহার ও takedown request জমা দেওয়ার পদ্ধতি জানুন।",
+    "Totthobox-এ কপিরাইট, ট্রেডমার্ক, মেধাস্বত্ব সুরক্ষা, অনুমতিবিহীন ব্যবহার এবং DMCA takedown request জমা দেওয়ার সম্পূর্ণ পদ্ধতি জানুন।",
   alternates: { canonical: "https://totthobox.com/copyright-policy" },
   openGraph: {
     title: "কপিরাইট ও DMCA নীতি | Totthobox",
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     siteName: "Totthobox",
     type: "website",
     locale: "bn_BD",
+    images: [{ url: "https://totthobox.com/og-image.png", width: 1200, height: 630, alt: "Totthobox" }],
   },
   twitter: {
     card: "summary",

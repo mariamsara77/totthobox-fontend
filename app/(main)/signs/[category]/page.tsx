@@ -59,11 +59,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Totthobox",
       type: "website",
       locale: "bn_BD",
+      images: [{ url: "https://totthobox.com/og-image.png", width: 1200, height: 630, alt: "Totthobox" }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${catName} | ট্রাফিক সাইন নির্দেশিকা | তথ্যবক্স`,
       description: `বাংলাদেশের ${catName}-এর সচিত্র তালিকা ও অর্থসহ বিস্তারিত নিয়ম।`,
+      images: ["https://totthobox.com/og-image.png"],
     },
   };
 }

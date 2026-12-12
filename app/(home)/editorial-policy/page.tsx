@@ -26,7 +26,7 @@ export const metadata: Metadata = {
       "তথ্যবক্সের তথ্য সংগ্রহ, যাচাইকরণ, সম্পাদকীয় স্বাধীনতা এবং সংশোধনী নীতিমালা।",
     url: "https://totthobox.com/editorial-policy",
     siteName: "Totthobox",
-    type: "article",
+    type: "website",
     locale: "bn_BD",
     images: [
       {

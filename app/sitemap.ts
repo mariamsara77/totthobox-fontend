@@ -63,6 +63,7 @@ const publicRoutes = [
   "/converter/weight",
   "/pdf-editor",
   "/tools/age-calculator",
+  "/tools/ai-content-checker",
   "/tools/image-resizer",
   "/tools/percentage-calculator",
   "/tools/qrcode-generator",
@@ -81,6 +82,64 @@ const publicRoutes = [
 
 function hasIndexableContent(item: unknown): boolean {
   return !isThinContent(extractRecordText(item), 300);
+}
+
+function hasIndexableDowaContent(item: unknown): boolean {
+  return !isThinContent(
+    extractRecordText(item, [
+      "bangla_name",
+      "arabic_text",
+      "bangla_text",
+      "bangla_meaning",
+      "bangla_fojilot",
+    ]),
+    300,
+  );
+}
+
+function hasIndexableSignContent(item: unknown): boolean {
+  return !isThinContent(
+    extractRecordText(item, ["name", "description_plain", "description"]),
+    300,
+  );
+}
+
+type SitemapSignEntry = {
+  categorySlug: string;
+  slug: string;
+  updatedAt?: Date;
+};
+
+async function fetchIndexableSigns(
+  revalidateSeconds = 86400,
+  timeoutMs = 8000,
+): Promise<SitemapSignEntry[]> {
+  const json = await fetchJsonWithTimeout(
+    `${API_BASE}/api/signs/all`,
+    revalidateSeconds,
+    timeoutMs,
+  );
+  if (!json) return [];
+
+  const items = extractItems(json);
+  const entries: SitemapSignEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const item of items) {
+    if (!isRecord(item) || !hasIndexableSignContent(item)) continue;
+    const slug = typeof item.slug === "string" ? item.slug.trim() : "";
+    const cat = isRecord(item.category) && typeof item.category.slug === "string"
+      ? item.category.slug.trim()
+      : "";
+    if (!slug || !cat) continue;
+    const key = `${cat}/${slug}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      entries.push({ categorySlug: cat, slug, updatedAt: parseRecordDate(item) });
+    }
+  }
+
+  return entries;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -301,6 +360,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     islamBasic,
     islamDowa,
     people,
+    signs,
     communityPosts,
   ] = await Promise.all([
     getAllCountries(),
@@ -310,8 +370,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchSlugs("/api/tourism-bd", { includeItem: hasIndexableContent }),
     fetchSlugs("/api/establishment-bd", { includeItem: hasIndexableContent }),
     fetchSlugs("/api/islam/basic", { includeItem: hasIndexableContent }),
-    fetchSlugs("/api/islam/dowan", { includeItem: hasIndexableContent }),
+    fetchSlugs("/api/islam/dowan", { includeItem: hasIndexableDowaContent }),
     fetchSlugs("/api/people", { includeItem: hasIndexableContent }),
+    fetchIndexableSigns(),
     fetchIndexableCommunityPosts(),
   ]);
 
@@ -365,6 +426,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...people.map((item) => ({
       url: `${SITE_URL}/bangladesh/public-figure/${encodeURIComponent(item.slug)}`,
+      lastModified: item.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+    ...signs.map((item) => ({
+      url: `${SITE_URL}/signs/${encodeURIComponent(item.categorySlug)}/${encodeURIComponent(item.slug)}`,
       lastModified: item.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.5,

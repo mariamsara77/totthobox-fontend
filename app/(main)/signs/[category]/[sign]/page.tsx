@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import SignShowClient from "./signShowClient";
+import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
 import { fetchApi } from "@/lib/api/fetcher";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
@@ -66,6 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : cleanDescription
     : `${item.name} ট্রাফিক সাইনের অর্থ ও ব্যবহার।`;
   const canonical = `https://totthobox.com/signs/${encodeURIComponent(category)}/${encodeURIComponent(sign)}`;
+  const ogImage = item.first_media_url || "https://totthobox.com/og-image.png";
 
   const isThin = isThinContent(extractRecordText(item, ["name", "description_plain", "description"]), 300);
 
@@ -80,15 +82,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "article",
+      ...(item.created_at ? { publishedTime: item.created_at } : {}),
+      ...(item.updated_at ? { modifiedTime: item.updated_at } : {}),
       url: canonical,
       siteName: "Totthobox",
-      images: item.first_media_url ? [{ url: item.first_media_url }] : [],
+      images: [{ url: ogImage, alt: item.name }],
       locale: "bn_BD",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
     alternates: {
       canonical,
@@ -101,11 +106,30 @@ export default async function SignShowPage({ params }: Props) {
   const data = await getItem(category, sign);
   if (!data) notFound();
 
+  const item = data.item;
+  const plainDesc = (item.description_plain || item.description || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description =
+    plainDesc.slice(0, 160) || `${item.name} ট্রাফিক সাইনের অর্থ ও ব্যবহার।`;
+
   return (
-    <SignShowClient
-      initialData={data}
-      categorySlug={category}
-      signSlug={sign}
-    />
+    <>
+      <ArticleStructuredData
+        title={item.name}
+        description={description}
+        url={`https://totthobox.com/signs/${encodeURIComponent(category)}/${encodeURIComponent(sign)}`}
+        publishedTime={item.created_at}
+        modifiedTime={item.updated_at}
+        imageUrl={item.first_media_url || item.image_url}
+        section={data.category?.name || "ট্রাফিক সাইন"}
+      />
+      <SignShowClient
+        initialData={data}
+        categorySlug={category}
+        signSlug={sign}
+      />
+    </>
   );
 }

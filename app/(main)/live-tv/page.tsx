@@ -30,11 +30,21 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "লাইভ টিভি, বেতার ও জরুরি হটলাইন গাইড | তথ্যবক্স",
   description:
-    "বিটিভি, বিটিভি চট্টগ্রাম, বিটিভি নিউজ, সংসদ টিভি ও বাংলাদেশ বেতারের পরিচিতি, এফএম ফ্রিকোয়েন্সি, অফিশিয়াল ওয়েবসাইট, দেখা-শোনার উপায় এবং ৯৯৯, ৩৩৩, ১০৯-সহ জরুরি হটলাইন নম্বর এক পাতায়।",
+    "বিটিভি, সংসদ টিভি ও বাংলাদেশ বেতারের পরিচিতি, এফএম ফ্রিকোয়েন্সি, অফিশিয়াল ওয়েবসাইট এবং ৯৯৯, ৩৩৩, ১০৯ জরুরি হটলাইন নম্বর গাইড।",
   alternates: { canonical: "https://totthobox.com/live-tv" },
-  // কনটেন্ট সমৃদ্ধ হওয়ায় ইনডেক্স চালু করা হলো। আগের মতো বন্ধ রাখতে index: false করুন।
+  openGraph: {
+    title: "লাইভ টিভি, বেতার ও জরুরি হটলাইন গাইড | তথ্যবক্স",
+    description:
+      "বিটিভি, সংসদ টিভি ও বাংলাদেশ বেতারের এফএম ফ্রিকোয়েন্সি এবং সরকারি জরুরি হটলাইন নম্বর গাইড।",
+    url: "https://totthobox.com/live-tv",
+    siteName: "Totthobox",
+    type: "website",
+    locale: "bn_BD",
+    images: [{ url: "https://totthobox.com/og-image.png", width: 1200, height: 630, alt: "Totthobox" }],
+  },
+  // Aligned with robots.ts disallow: ["/live-tv"]
   robots: {
-    index: true,
+    index: false,
     follow: true,
   },
 };

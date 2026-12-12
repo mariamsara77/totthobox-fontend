@@ -205,13 +205,6 @@ export default function IntroductionShowClient({ intro }: Props) {
         বাংলাদেশের পরিচিতি তালিকায় ফিরে যান
       </Link>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
-
       {/* About Section (AdSense friendly) */}
       <section className="rounded-2xl bg-zinc-400/10 p-5 space-y-3">
         <h2 className="text-lg font-bold">{intro.title} সম্পর্কে</h2>

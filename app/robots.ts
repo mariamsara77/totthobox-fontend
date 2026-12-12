@@ -11,7 +11,6 @@ export default function robots(): MetadataRoute.Robots {
     "/ai/",
     "/messages/",
     "/offline",
-    "/live-tv", // Aggregator broadcast directory protected from scraper crawlers
   ];
 
   return {

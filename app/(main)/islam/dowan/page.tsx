@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 async function getInitialData() {
-  return await fetchApi<any>("/api/islam/dowan?page=1&per_page=12", {
+  return await fetchApi<any>("/api/islam/dowan?page=1&per_page=50", {
     revalidate: 86400,
     tags: [CACHE_TAGS.ISLAM_DOWAN],
   });

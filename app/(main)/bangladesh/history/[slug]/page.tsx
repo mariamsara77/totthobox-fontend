@@ -62,14 +62,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${descriptionSource.slice(0, 157).trimEnd()}...`
       : descriptionSource;
 
+  const ogImage = item.image_url || "https://totthobox.com/og-image.png";
+
   return {
     title,
     description,
     openGraph: {
       title,
       description,
-      images: item.image_url ? [{ url: item.image_url }] : [],
+      images: [{ url: ogImage, alt: item.title }],
       type: "article",
+      ...(item.created_at ? { publishedTime: item.created_at } : {}),
+      ...(item.updated_at ? { modifiedTime: item.updated_at } : {}),
       locale: "bn_BD",
       siteName: "Totthobox",
       url: `https://totthobox.com/bangladesh/history/${encodeURIComponent(item.slug)}`,
@@ -78,6 +82,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
     alternates: {
       canonical: `https://totthobox.com/bangladesh/history/${encodeURIComponent(item.slug)}`,

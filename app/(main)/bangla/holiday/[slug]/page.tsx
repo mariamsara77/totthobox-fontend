@@ -103,14 +103,21 @@ export async function generateMetadata({
       url: `https://totthobox.com/bangla/holiday/${encodeURIComponent(slug)}`,
       siteName: "Totthobox",
       type: "article",
+      ...(holiday.created_at ? { publishedTime: holiday.created_at } : {}),
+      ...(holiday.updated_at ? { modifiedTime: holiday.updated_at } : {}),
       locale: "bn_BD",
-      images: holiday.image_url ? [{ url: holiday.image_url }] : [],
+      images: [
+        {
+          url: holiday.image_url || "https://totthobox.com/og-image.png",
+          alt: holiday.title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: seo.title || `${holiday.title} | ছুটির ক্যালেন্ডার`,
       description: seo.description || holiday.title,
-      images: holiday.image_url ? [{ url: holiday.image_url }] : [],
+      images: [holiday.image_url || "https://totthobox.com/og-image.png"],
     },
   };
 }

@@ -55,8 +55,19 @@ export async function generateMetadata({
       url: canonicalUrl,
       siteName: "Totthobox",
       type: post.type === "article" ? "article" : "website",
+      ...(post.type === "article" && (post.published_at || post.created_at)
+        ? { publishedTime: post.published_at || post.created_at }
+        : {}),
+      ...(post.type === "article" && post.updated_at
+        ? { modifiedTime: post.updated_at }
+        : {}),
       locale: "bn_BD",
-      ...(images.length > 0 ? { images: [{ url: images[0], alt: post.title }] } : {}),
+      images: [
+        {
+          url: images[0] || "https://totthobox.com/og-image.png",
+          alt: post.title,
+        },
+      ],
     },
   };
 }

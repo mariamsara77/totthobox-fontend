@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/disclaimer" },
   title: "দায়মুক্তি ও তথ্য নীতিমালা (Disclaimer) | তথ্যবক্স",
   description:
-    "Totthobox-এর সম্পূর্ণ দায়মুক্তি ও নীতিমালা। প্ল্যাটফর্মের তথ্য, ক্যালকুলেটর, কনভার্টার, জরুরি সেবা এবং তৃতীয় পক্ষের বিষয়বস্তুর সঠিকতা, সীমাবদ্ধতা ও ব্যবহারের নিয়ম সম্পর্কে জানুন।",
+    "Totthobox-এর সম্পূর্ণ দায়মুক্তি ও নীতিমালা। আমাদের তথ্য, ক্যালকুলেটর, কনভার্টার ও জরুরি সেবার সঠিকতা, সীমাবদ্ধতা ও ব্যবহারের নিয়ম জানুন।",
   openGraph: {
     title: "দায়মুক্তি ও নীতিমালা (Disclaimer) | Totthobox",
     description:

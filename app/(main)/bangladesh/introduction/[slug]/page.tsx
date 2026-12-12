@@ -69,7 +69,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .replace(/\s+/g, " ")
     .trim();
   const isThin = isThinContent(extractRecordText(intro), 300);
-  const title = `${intro.title} | বাংলাদেশের পরিচিতি | তথ্যবক্স`;
+  const title =
+    intro.title.length > 45
+      ? intro.title
+      : `${intro.title} | বাংলাদেশের পরিচিতি`;
   const descriptionSource =
     cleanDescription ||
     contentDescription ||
@@ -79,6 +82,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${descriptionSource.slice(0, 157).trimEnd()}...`
       : descriptionSource;
   const canonical = `https://totthobox.com/bangladesh/introduction/${encodeURIComponent(intro.slug)}`;
+  const ogImage = intro.image_url || "https://totthobox.com/og-image.png";
 
   return {
     title,
@@ -90,8 +94,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: intro.image_url ? [{ url: intro.image_url }] : [],
+      images: [{ url: ogImage, alt: intro.title }],
       type: "article",
+      ...(intro.created_at ? { publishedTime: intro.created_at } : {}),
+      ...(intro.updated_at ? { modifiedTime: intro.updated_at } : {}),
       locale: "bn_BD",
       siteName: "Totthobox",
       url: canonical,
@@ -100,6 +106,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
     alternates: {
       canonical,

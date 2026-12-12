@@ -103,6 +103,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "website",
+      url: `https://totthobox.com/international/country/${encodeURIComponent(country.slug)}`,
+      siteName: "Totthobox",
       locale: "bn_BD",
       images: [
         {

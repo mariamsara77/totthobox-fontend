@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/data" },
   title: "অনলাইন ডাটা স্টোরেজ কনভার্টার - MB, GB, TB, PB | Totthobox",
   description:
-    "সহজেই MB, GB, TB, PB কনভার্ট করুন। Totthobox-এর নিখুঁত Data Storage Converter ও পূর্ণাঙ্গ মেমরি পরিমাপ গাইড।",
+    "সহজেই Bit, Byte, KB, MB, GB, TB ও PB কনভার্ট করুন। Totthobox-এর নিখুঁত Data Storage Converter এবং মেমরি পরিমাপের সম্পূর্ণ গাইড।",
   openGraph: {
     title: "অনলাইন ডাটা স্টোরেজ কনভার্টার - MB, GB, TB, PB | Totthobox",
     description:

@@ -80,6 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : cleanBio
     : fallbackDescription;
   const canonical = `https://totthobox.com/bangladesh/public-figure/${encodeURIComponent(person.slug)}`;
+  const ogImage = person.image_url || "https://totthobox.com/og-image.png";
 
   return {
     title,
@@ -91,7 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: person.image_url ? [{ url: person.image_url }] : [],
+      images: [{ url: ogImage, alt: person.name }],
       type: "profile",
       locale: "bn_BD",
       siteName: "Totthobox",
@@ -101,6 +102,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
     alternates: {
       canonical,
