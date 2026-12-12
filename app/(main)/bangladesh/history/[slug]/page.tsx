@@ -9,6 +9,11 @@ import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
+import {
+  formatPageTitle,
+  buildMetaDescription,
+  buildOgImageUrl,
+} from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -40,29 +45,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const cleanDescription = (item.description || "")
-    .replace(/<[^>]+>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  // Keep genuinely thin records (< 300 words) out of search until their existing source content is enriched.
   const isThin = isThinContent(extractRecordText(item), 300);
+  const categoryLabel =
+    item.type_label || item.category?.name || "বাংলাদেশের ইতিহাস";
+  const title = formatPageTitle(`${item.title} — ${categoryLabel}`);
+  const description = buildMetaDescription(
+    item.description || extractRecordText(item),
+    `${item.title} — ${categoryLabel} ও ঐতিহ্য সম্পর্কে বিস্তারিত তথ্য জানুন তথ্যবক্সে।`,
+  );
 
-  const title = `${item.title} | বাংলাদেশের ঐতিহাসিক স্থান`;
-  const contentDescription = extractRecordText(item)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const descriptionSource =
-    cleanDescription ||
-    contentDescription ||
-    `${item.title} — বাংলাদেশের ইতিহাস ও ঐতিহাসিক স্থান সম্পর্কে বিস্তারিত তথ্য।`;
-  const description =
-    descriptionSource.length > 160
-      ? `${descriptionSource.slice(0, 157).trimEnd()}...`
-      : descriptionSource;
-
-  const ogImage = item.image_url || "https://totthobox.com/og-image.png";
+  const ogImage =
+    item.image_url || buildOgImageUrl(item.title, categoryLabel);
 
   return {
     title,
@@ -70,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: [{ url: ogImage, alt: item.title }],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: item.title }],
       type: "article",
       ...(item.created_at ? { publishedTime: item.created_at } : {}),
       ...(item.updated_at ? { modifiedTime: item.updated_at } : {}),

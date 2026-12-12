@@ -9,6 +9,11 @@ import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
+import {
+  formatPageTitle,
+  buildMetaDescription,
+  buildOgImageUrl,
+} from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -72,23 +77,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const cleanDescription = getPlainText(item.description);
   const isThin = isThinContent(extractRecordText(item), 300);
-  const title = `${item.title} | বাংলাদেশের পর্যটন কেন্দ্র | তথ্যবক্স`;
-  const contentDescription = extractRecordText(item)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\\s+/g, " ")
-    .trim();
-  const descriptionSource =
-    (cleanDescription ? getMetaDescription(item.title, item.description) : "") ||
-    contentDescription ||
-    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য।`;
-  const description =
-    descriptionSource.length > 160
-      ? `${descriptionSource.slice(0, 157).trimEnd()}...`
-      : descriptionSource;
+  const title = formatPageTitle(`${item.title} — বাংলাদেশের পর্যটন কেন্দ্র`);
+  const description = buildMetaDescription(
+    item.description || extractRecordText(item),
+    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য জানুন তথ্যবক্সে।`,
+  );
   const canonical = `https://totthobox.com/bangladesh/tourism/${encodeURIComponent(item.slug)}`;
-  const ogImage = item.image_url || "https://totthobox.com/og-image.png";
+  const ogImage =
+    item.image_url || buildOgImageUrl(item.title, "বাংলাদেশের পর্যটন");
 
   return {
     title,

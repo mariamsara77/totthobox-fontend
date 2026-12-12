@@ -9,6 +9,11 @@ import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
+import {
+  formatPageTitle,
+  buildMetaDescription,
+  buildOgImageUrl,
+} from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -70,17 +75,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const personText = extractRecordText(person, ["name", "bio"]) + " " + (person.histories || []).map((h) => h.title).join(" ");
   const isThin = isThinContent(personText, 300);
 
-  const title = `${person.name} | প্রোফাইল আর্কাইভ | তথ্যবক্স`;
+  const title = formatPageTitle(`${person.name} — প্রোফাইল আর্কাইভ`);
   const fallbackDescription = role
-    ? `${person.name}-এর ${role} ও কর্মজীবনের তথ্য।`
-    : `${person.name}-এর প্রোফাইল ও কর্মজীবনের তথ্য।`;
-  const description = cleanBio
-    ? cleanBio.length > 160
-      ? `${cleanBio.slice(0, 157).trimEnd()}...`
-      : cleanBio
-    : fallbackDescription;
+    ? `${person.name}-এর ${role} ও কর্মজীবনের বিস্তারিত তথ্য জানুন তথ্যবক্সে।`
+    : `${person.name}-এর প্রোফাইল, পরিচিতি ও কর্মজীবনের বিস্তারিত তথ্য জানুন তথ্যবক্সে।`;
+  const description = buildMetaDescription(cleanBio, fallbackDescription);
   const canonical = `https://totthobox.com/bangladesh/public-figure/${encodeURIComponent(person.slug)}`;
-  const ogImage = person.image_url || "https://totthobox.com/og-image.png";
+  const ogImage =
+    person.image_url || buildOgImageUrl(person.name, "বিশিষ্ট ব্যক্তিত্ব");
 
   return {
     title,

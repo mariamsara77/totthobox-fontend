@@ -248,61 +248,32 @@ export default function HistoryShowClient({ history }: Props) {
         className="inline-flex items-center gap-2 text-sm hover:underline"
       >
         <ArrowLeft className="w-4 h-4" />
-        ঐতিহাসিক স্থান তালিকায় ফিরে যান
+        ইতিহাস ও ঐতিহ্য তালিকায় ফিরে যান
       </Link>
 
-      {/* About */}
-      <section className="rounded-2xl bg-zinc-400/10 p-5 space-y-3">
-        <h2 className="text-lg font-bold">{history.title} সম্পর্কে</h2>
-        <div className="text-sm leading-relaxed space-y-2 opacity-90">
-          <p>
-            <strong>{history.title}</strong> হলো বাংলাদেশের একটি ঐতিহাসিক স্থান
-            {history.era ? ` (${history.era})` : ""}।
-          </p>
-          {(history.division || history.district || history.thana) && (
-            <p>
-              অবস্থান: {[history.division, history.district, history.thana]
-                .filter(Boolean)
-                .join(" → ")}
-              ।
-            </p>
-          )}
-          {descriptionText && (
-            <p>
-              {getExcerpt(descriptionText, 320)}
-            </p>
-          )}
+      {/* Related Bangladesh Knowledge Links */}
+      <section
+        aria-label="সংশ্লিষ্ট বাংলাদেশ তথ্য"
+        className="rounded-2xl bg-zinc-400/10 p-5 space-y-3"
+      >
+        <h2 className="text-base font-bold">সংশ্লিষ্ট বাংলাদেশ তথ্য</h2>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link href="/bangladesh/history" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            বাংলাদেশের ইতিহাস
+          </Link>
+          <Link href="/bangladesh/tourism" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            পর্যটন কেন্দ্র
+          </Link>
+          <Link href="/bangladesh/establishment" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            জাতীয় স্থাপনা
+          </Link>
+          <Link href="/bangladesh/public-figure" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            বিশিষ্ট ব্যক্তিত্ব
+          </Link>
+          <Link href="/bangladesh/introduction" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            বাংলাদেশ পরিচিতি
+          </Link>
         </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">প্রায়শই জিজ্ঞাসিত প্রশ্ন</h2>
-
-        <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none hover:bg-zinc-400/15 transition">
-            <span className="text-sm font-medium">{history.title} কী?</span>
-            <ChevronDown className="w-4 h-4 group-open:rotate-180 transition shrink-0" />
-          </summary>
-          <div className="px-4 pb-4 text-sm leading-relaxed border-t border-zinc-400/20 pt-3 opacity-90">
-            {descriptionText ? getExcerpt(descriptionText, 280) : "এই স্থানের বিস্তারিত তথ্য এখনো যোগ করা হয়নি।"}
-          </div>
-        </details>
-
-        <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none hover:bg-zinc-400/15 transition">
-            <span className="text-sm font-medium">
-              অন্যান্য ঐতিহাসিক স্থান কোথায় দেখব?
-            </span>
-            <ChevronDown className="w-4 h-4 group-open:rotate-180 transition shrink-0" />
-          </summary>
-          <div className="px-4 pb-4 text-sm leading-relaxed border-t border-zinc-400/20 pt-3 opacity-90">
-            <Link href="/bangladesh/history" className="underline">
-              ঐতিহাসিক স্থান
-            </Link>{" "}
-            তালিকায় ফিরে গিয়ে অন্যান্য স্থান দেখতে পারবেন।
-          </div>
-        </details>
       </section>
 
       <CommentSection type={COMMENTABLE_TYPES.HISTORY_BD} id={history.id} />
