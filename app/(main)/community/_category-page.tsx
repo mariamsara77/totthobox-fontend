@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import CommunityHubClient from "@/components/community/CommunityHubClient";
 import { fetchCommunityPostsServer } from "@/lib/server/community";
 import type { CommunitySort, CommunityTypeFilter } from "@/types/community";
@@ -128,6 +129,53 @@ export async function renderCommunityCategoryPage(
         initialMeta={meta}
         initialError={error}
       />
+      {type === "question" && (
+        <section
+          aria-labelledby="qa-how-it-works"
+          className="mx-auto mt-8 max-w-2xl rounded-2xl border border-zinc-200/80 bg-[var(--surface-card)] p-5 sm:p-6 space-y-3 text-sm leading-7 text-zinc-700 dark:border-zinc-800/80 dark:text-zinc-300"
+        >
+          <h2
+            id="qa-how-it-works"
+            className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            প্রশ্নোত্তর বিভাগ কীভাবে কাজ করে?
+          </h2>
+          <p className="text-zinc-600 dark:text-zinc-400">
+            তথ্যবক্স কমিউনিটির প্রশ্নোত্তর বিভাগে নিবন্ধিত সদস্যরা বাংলাদেশ, নাগরিক সেবা,
+            প্রযুক্তি, শিক্ষা, জমি ও দৈনন্দিন সমস্যা নিয়ে স্পষ্ট প্রশ্ন করতে পারেন এবং
+            অন্যান্য সদস্যরা সহায়ক উত্তর ও অভিজ্ঞতা শেয়ার করতে পারেন।
+          </p>
+          <ul className="list-disc space-y-1.5 pl-5 text-zinc-600 dark:text-zinc-400">
+            <li>
+              <strong>সহজ অংশগ্রহণ:</strong> যেকোনো প্রশ্ন পড়া যায় লগইন ছাড়াই; নতুন
+              প্রশ্ন বা উত্তর জমা দিতে অ্যাকাউন্টে লগইন প্রয়োজন হয়।
+            </li>
+            <li>
+              <strong>নীতিমালা ও মান:</strong> স্প্যাম, অপ্রাসঙ্গিক প্রচারণামূলক লিংক,
+              কপিরাইট লঙ্ঘন ও আক্রমণাত্মক ভাষা নিষিদ্ধ। বিস্তারিত দেখুন{" "}
+              <Link
+                href="/community/guidelines"
+                className="font-medium text-[var(--accent-ink)] underline"
+              >
+                কমিউনিটি নীতিমালা
+              </Link>
+              ।
+            </li>
+            <li>
+              <strong>মডারেশন ও রিপোর্ট:</strong> প্রতিটি প্রশ্ন ও উত্তরের সাথে{" "}
+              <strong>রিপোর্ট</strong> বাটন রয়েছে। যেকোনো পাঠক নীতিমালা-বহির্ভূত
+              কনটেন্ট রিপোর্ট করতে বা{" "}
+              <Link
+                href="/contact-us"
+                className="font-medium text-[var(--accent-ink)] underline"
+              >
+                যোগাযোগ পাতায়
+              </Link>{" "}
+              অভিযোগ জানাতে পারেন।
+            </li>
+          </ul>
+        </section>
+      )}
     </Suspense>
   );
 }

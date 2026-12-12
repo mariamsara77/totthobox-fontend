@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import UserAnalytics from "@/components/UserAnalytics";
 import HeroSearch from "@/components/home/HeroSearch";
@@ -135,6 +136,41 @@ export default function HomePage() {
       </header>
 
       <div className="mx-auto max-w-6xl space-y-10 overflow-x-hidden px-3 py-6 sm:px-4 sm:py-8">
+        <section
+          aria-labelledby="home-about-heading"
+          className="mx-auto max-w-4xl rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-5 sm:p-7 space-y-3 text-sm sm:text-base leading-7 text-zinc-700 dark:text-zinc-300"
+        >
+          <h2
+            id="home-about-heading"
+            className="text-lg sm:text-xl font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            তথ্যবক্স (Totthobox) কী এবং কাদের জন্য?
+          </h2>
+          <p>
+            তথ্যবক্স হলো বাংলা ভাষায় নির্মিত একটি সমন্বিত ডিজিটাল সেবা ও তথ্যভান্ডার প্ল্যাটফর্ম। দৈনন্দিন হিসাব-নিকাশ, ফাইল রূপান্তর, সঠিক বাংলা তারিখ ও ছুটির তালিকা দেখা এবং প্রয়োজনীয় তথ্য খোঁজার কাজকে সহজ করতেই এই প্ল্যাটফর্মটি তৈরি করা হয়েছে। বাংলাদেশের শিক্ষার্থী, চাকরির পরীক্ষার্থী, চাকরিজীবী, ক্ষুদ্র উদ্যোক্তা এবং সাধারণ নাগরিকদের পাশাপাশি প্রবাসী বাংলা ভাষাভাষীরাও বিনামূল্যে এখানকার সেবা ব্যবহার করতে পারেন।
+          </p>
+          <p>
+            একটি সাইটেই ছয়টি মূল বিভাগে সেবাগুলো সাজানো হয়েছে: দৈনন্দিন অনলাইন টুলস (বয়স ক্যালকুলেটর, পাসওয়ার্ড জেনারেটর, কিউআর কোড, ছবি রিসাইজার, ওয়ার্ড কাউন্টার ও পিডিএফ এডিটর), একক ও ফাইল কনভার্টার (জমির মাপ, মুদ্রা, ডকুমেন্ট, ইমেজ ও অডিও-ভিডিও), বাংলা ক্যালেন্ডার ও সরকারি ছুটির তালিকা, পুলিশ ও ফায়ার সার্ভিসের মতো জরুরি যোগাযোগ নম্বর, বাংলাদেশ-আন্তর্জাতিক-ইসলামিক-সংকেত বিষয়ক জ্ঞানভান্ডার এবং প্রশ্নোত্তর ও নিবন্ধভিত্তিক কমিউনিটি।
+          </p>
+          <p>
+            আমাদের প্রায় সব টুল ও কনভার্টার সম্পূর্ণ বিনামূল্যে এবং কোনো ধরনের লগইন বা অ্যাকাউন্ট ছাড়াই সরাসরি ব্রাউজারে ব্যবহার করা যায়। তথ্যভান্ডারের পাতাগুলোতে প্রকাশিত প্রতিটি তথ্য আমাদের{" "}
+            <Link
+              href="/editorial-policy"
+              className="font-medium text-[var(--accent-ink)] underline underline-offset-2"
+            >
+              সম্পাদকীয় নীতিমালা
+            </Link>{" "}
+            অনুসরণ করে প্রস্তুত ও পর্যালোচনা করা হয়। কোনো পাতায় তথ্যগত ত্রুটি বা অসংগতি দেখা গেলে পাঠকরা সরাসরি{" "}
+            <Link
+              href="/corrections-policy"
+              className="font-medium text-[var(--accent-ink)] underline underline-offset-2"
+            >
+              সংশোধন নীতিমালা
+            </Link>{" "}
+            অনুযায়ী সংশোধনের অনুরোধ পাঠাতে পারেন।
+          </p>
+        </section>
+
         {tools && (
           <CategorySection
             id="tools"

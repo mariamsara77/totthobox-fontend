@@ -103,6 +103,25 @@ export default function AuthorsPage() {
         </article>
       </section>
 
+      {/* Editorial Structure */}
+      <section
+        className="space-y-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-[var(--surface-card)] p-5 sm:p-6"
+        aria-label="সম্পাদকীয় কাঠামো"
+      >
+        <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100">
+          সম্পাদকীয় কাঠামো ও প্রকাশনা নীতি
+        </h2>
+        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          তথ্যবক্সের কনটেন্ট ব্যবস্থাপনা তিনটি ধাপে পরিচালিত হয়: (১) কমিউনিটি অবদানকারী ও নিবন্ধিত সদস্যদের জমা দেওয়া তথ্য, (২) সম্পাদকীয় দলের প্রাথমিক যাচাই ও বিন্যাস, এবং (৩) পাঠকের মতামত ও সংশোধন অনুরোধের ভিত্তিতে নিয়মিত হালনাগাদ।
+        </p>
+        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          কোনো তথ্য পেজে যদি নির্দিষ্ট লেখক বা অবদানকারীর তথ্য ডেটাবেসে সংরক্ষিত থাকে, তবে সেই পেজেই তার নাম ও প্রোফাইল লিংক দেখানো হয়। ডেটা না থাকলে কোনো কাল্পনিক লেখকের নাম বা খালি কার্ড প্রদর্শন করা হয় না; কেবল &quot;Totthobox সম্পাদকীয় দল&quot; উল্লেখ থাকে।
+        </p>
+        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          ধর্মীয় বিধান, কর-আইন বা চিকিৎসা সংক্রান্ত বিষয়ে তথ্যবক্সের তথ্য কেবল প্রাথমিক পরিচিতি ও শিক্ষামূলক উদ্দেশ্যে প্রকাশিত হয়। প্রতিটি পাতার নিচে ভুল জানানোর ও নীতিমালা দেখার সরাসরি লিংক যুক্ত থাকে, যাতে যেকোনো পাঠক স্বচ্ছভাবে তথ্যের মান উন্নয়নে ভূমিকা রাখতে পারেন।
+        </p>
+      </section>
+
       {/* Call to action & Policies */}
       <section className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-400/10 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">

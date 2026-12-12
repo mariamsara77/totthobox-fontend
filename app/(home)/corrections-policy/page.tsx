@@ -116,11 +116,16 @@ export default function CorrectionsPolicyPage() {
             <div className="flex size-8 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
               <Icon name="Clock" size="xs" />
             </div>
-            <h2>৪. নিষ্পত্তির সময়সীমা</h2>
+            <h2>৪. পর্যালোচনা ও হালনাগাদ প্রক্রিয়া</h2>
           </div>
           <p>
-            আমাদের ফ্যাক্ট-চেকিং ও সম্পাদকীয় দল পাঠকের প্রতিটি সংশোধনী প্রস্তাব সর্বোচ্চ <strong>২৪ থেকে ৪৮ ঘণ্টার</strong> মধ্যে পুঙ্খানুপুঙ্খ যাচাই করে সিদ্ধান্ত গ্রহণ করে। তথ্য সঠিক প্রমাণিত হলে তা অবিলম্বে হালনাগাদ করা হয়।
+            পাঠকের সংশোধনী আবেদন বা{" "}
+            <Link href="/contact-us" className="font-semibold text-indigo-600 dark:text-indigo-400 underline">
+              যোগাযোগ ফর্মের
+            </Link>{" "}
+            মাধ্যমে প্রাপ্ত প্রতিবেদন আমাদের সম্পাদকীয় দল সরকারি গেজেট, প্রাথমিক সূত্র ও কোডের যুক্তির সাথে মিলিয়ে যাচাই করে। তথ্য সঠিক প্রমাণিত হলে মূল পাতায় সংশোধন প্রকাশ করা হয় এবং যেখানে প্রযোজ্য সেখানে হালনাগাদ তারিখ পরিবর্তন করা হয়।
           </p>
+          {/* TODO (OWNER MUST SUPPLY): Formal review turnaround SLA if the owner commits to a specific timeframe. */}
         </Card>
       </div>
     </div>
