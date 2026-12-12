@@ -7,11 +7,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/speed" },
-  title: "অনলাইন গতিবেগ কনভার্টার - m/s, km/h, mph, Knots | Totthobox",
+  title: "অনলাইন গতিবেগ কনভার্টার - m/s, km/h, mph, Knots",
   description:
     "সহজেই m/s, km/h, mph এবং Knots কনভার্ট করুন। Totthobox-এর নিখুঁত Velocity Converter ও সড়ক গতিসীমা এবং ঘূর্ণিঝড় বাতাসের বেগ গাইড।",
   openGraph: {
-    title: "অনলাইন গতিবেগ কনভার্টার - m/s, km/h, mph, Knots | Totthobox",
+    title: "অনলাইন গতিবেগ কনভার্টার - m/s, km/h, mph, Knots",
     description:
       "সহজেই m/s, km/h, mph এবং Knots কনভার্ট করুন। Totthobox-এর নিখুঁত Velocity Converter ও সড়ক গতিসীমা এবং ঘূর্ণিঝড় বাতাসের বেগ গাইড।",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন গতিবেগ কনভার্টার - m/s, km/h, mph, Knots | Totthobox",
+    title: "অনলাইন গতিবেগ কনভার্টার - m/s, km/h, mph, Knots",
     description: "সহজেই m/s, km/h, mph এবং Knots কনভার্ট করুন। Totthobox-এর নিখুঁত Velocity Converter।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },

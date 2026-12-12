@@ -7,11 +7,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/energy" },
-  title: "অনলাইন এনার্জি কনভার্টার - Joule, Calorie, kWh | Totthobox",
+  title: "অনলাইন এনার্জি কনভার্টার - Joule, Calorie, kWh",
   description:
     "সহজেই Joule, Calorie, Kilocalorie এবং kWh কনভার্ট করুন। Totthobox-এর নিখুঁত Energy Converter ও বিদ্যুৎ বিল এবং খাদ্য ক্যালোরি নির্দেশিকা।",
   openGraph: {
-    title: "অনলাইন এনার্জি কনভার্টার - Joule, Calorie, kWh | Totthobox",
+    title: "অনলাইন এনার্জি কনভার্টার - Joule, Calorie, kWh",
     description:
       "সহজেই Joule, Calorie, Kilocalorie এবং kWh কনভার্ট করুন। Totthobox-এর নিখুঁত Energy Converter ও বিদ্যুৎ বিল এবং খাদ্য ক্যালোরি নির্দেশিকা।",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন এনার্জি কনভার্টার - Joule, Calorie, kWh | Totthobox",
+    title: "অনলাইন এনার্জি কনভার্টার - Joule, Calorie, kWh",
     description: "সহজেই Joule, Calorie, Kilocalorie এবং kWh কনভার্ট করুন। Totthobox-এর নিখুঁত Energy Converter।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },

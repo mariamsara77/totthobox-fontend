@@ -8,11 +8,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/document" },
-  title: "অনলাইন ডকুমেন্ট কনভার্টার ও ফ্রি পিডিএফ টুলস | Totthobox",
+  title: "অনলাইন ডকুমেন্ট কনভার্টার ও ফ্রি পিডিএফ টুলস",
   description:
     "ব্রাউজারে নিরাপদে পিডিএফ মার্জ, স্প্লিট, ইমেজ থেকে পিডিএফ ও ডকুমেন্ট রূপান্তর করুন। ১০০% প্রাইভেট, নো আপলোড ও ফ্রি অফিশিয়াল টুল।",
   openGraph: {
-    title: "অনলাইন ডকুমেন্ট কনভার্টার ও ফ্রি পিডিএফ টুলস | Totthobox",
+    title: "অনলাইন ডকুমেন্ট কনভার্টার ও ফ্রি পিডিএফ টুলস",
     description: "পিডিএফ মার্জ, স্প্লিট ও ডকুমেন্ট রূপান্তরের নিরাপদ ও ফ্রি ব্রাউজার টুল।",
     type: "website",
     url: "https://totthobox.com/converter/document",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন ডকুমেন্ট কনভার্টার ও ফ্রি পিডিএফ টুলস | Totthobox",
+    title: "অনলাইন ডকুমেন্ট কনভার্টার ও ফ্রি পিডিএফ টুলস",
     description: "পিডিএফ মার্জ, স্প্লিট ও ডকুমেন্ট রূপান্তরের নিরাপদ ও ফ্রি ব্রাউজার টুল।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },

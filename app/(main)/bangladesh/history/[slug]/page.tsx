@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!item) {
     return {
-      title: "স্থান পাওয়া যায়নি | তথ্যবক্স",
+      title: "স্থান পাওয়া যায়নি",
       robots: { index: false, follow: false },
     };
   }

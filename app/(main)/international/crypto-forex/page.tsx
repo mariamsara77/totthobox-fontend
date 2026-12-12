@@ -8,12 +8,12 @@ import { internationalCryptoForexArticle } from "@/lib/content/sections/internat
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "লাইভ ক্রিপ্টো ও ফরেক্স রেট কনভার্টার | Totthobox",
+  title: "লাইভ ক্রিপ্টো ও ফরেক্স রেট কনভার্টার",
   description:
     "বিটকয়েন, ইথেরিয়াম, ইউএসডিটিসহ শীর্ষ ক্রিপ্টোকারেন্সির লাইভ দাম এবং ডলার, ইউরো, টাকার রিয়েল-টাইম এক্সচেঞ্জ রেট রূপান্তর করুন সহজে।",
   alternates: { canonical: "https://totthobox.com/international/crypto-forex" },
   openGraph: {
-    title: "লাইভ ক্রিপ্টো ও ফরেক্স রেট কনভার্টার | Totthobox",
+    title: "লাইভ ক্রিপ্টো ও ফরেক্স রেট কনভার্টার",
     description: "বিটকয়েন, ইথেরিয়াম ও আন্তর্জাতিক মুদ্রার রিয়েল-টাইম লাইভ রূপান্তর এবং এক্সচেঞ্জ রেট।",
     type: "website",
     url: "https://totthobox.com/international/crypto-forex",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "লাইভ ক্রিপ্টো ও ফরেক্স রেট কনভার্টার | Totthobox",
+    title: "লাইভ ক্রিপ্টো ও ফরেক্স রেট কনভার্টার",
     description: "রিয়েল-টাইম ক্রিপ্টো ও ফরেক্স এক্সচেঞ্জ রেট ক্যালকুলেটর।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },

@@ -99,7 +99,7 @@ export async function generateMetadata({
 
   if (search) {
     return {
-      title: `"${search.slice(0, 40)}" — দেশের তথ্য | ${SITE_NAME}`,
+      title: `"${search.slice(0, 40)}" — দেশের তথ্য`,
 
       description: `"${search}" সম্পর্কিত দেশের রাজধানী, জনসংখ্যা, আয়তন ও আন্তর্জাতিক তথ্য — ${SITE_NAME}।`,
 
@@ -117,8 +117,8 @@ export async function generateMetadata({
   if (region || sort !== "name") {
     return {
       title: region
-        ? `${region} অঞ্চলের দেশসমূহ — রাজধানী ও তথ্য | ${SITE_NAME}`
-        : `বাছাই করা দেশের তালিকা — ${SITE_NAME}`,
+        ? `${region} অঞ্চলের দেশসমূহ — রাজধানী ও তথ্য`
+        : "বাছাই করা দেশের তালিকা",
 
       description: region
         ? `${region} অঞ্চলের দেশের রাজধানী, জনসংখ্যা, আয়তন ও আন্তর্জাতিক তথ্য — ${SITE_NAME}।`
@@ -137,8 +137,8 @@ export async function generateMetadata({
 
   const title =
     page > 1
-      ? `বিশ্বের সব দেশের তালিকা — পৃষ্ঠা ${page} | ${SITE_NAME}`
-      : `বিশ্বের সব দেশের তালিকা, রাজধানী ও সাধারণ জ্ঞান | ${SITE_NAME}`;
+      ? `বিশ্বের সব দেশের তালিকা — পৃষ্ঠা ${page}`
+      : "বিশ্বের সব দেশের তালিকা, রাজধানী ও সাধারণ জ্ঞান";
 
   return {
     title,

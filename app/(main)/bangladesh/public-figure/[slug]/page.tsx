@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!person) {
     return {
-      title: "প্রোফাইল পাওয়া যায়নি | তথ্যবক্স",
+      title: "প্রোফাইল পাওয়া যায়নি",
       robots: { index: false, follow: false },
     };
   }

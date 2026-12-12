@@ -3,7 +3,7 @@ import ErrorPage from "@/components/ErrorPage";
 import Track404 from "@/components/analytics/Track404";
 
 export const metadata: Metadata = {
-  title: "পৃষ্ঠা পাওয়া যায়নি | Totthobox",
+  title: "পৃষ্ঠা পাওয়া যায়নি",
   robots: { index: false, follow: false },
 };
 

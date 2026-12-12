@@ -8,7 +8,7 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/media" },
-  title: "অনলাইন মিডিয়া কনভার্টার - MP4, MP3, WAV, WebM, AAC | Totthobox",
+  title: "অনলাইন মিডিয়া কনভার্টার - MP4, MP3, WAV, WebM, AAC",
   description:
     "ব্রাউজারে নিরাপদে অডিও ও ভিডিও কনভার্ট করুন। MP4, WebM, MP3, WAV ও AAC ফরম্যাট সমর্থন। ১০০% প্রাইভেট ভিডিও থেকে অডিও এক্সট্র্যাক্ট গাইড।",
   openGraph: {

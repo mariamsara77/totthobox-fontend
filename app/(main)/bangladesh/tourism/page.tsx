@@ -6,14 +6,14 @@ import { bangladeshTourismArticle } from "@/lib/content/sections/bangladesh-tour
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "বাংলাদেশের সকল পর্যটন কেন্দ্র ও ভ্রমণ গাইড | তথ্যবক্স",
+  title: "বাংলাদেশের সকল পর্যটন কেন্দ্র ও ভ্রমণ গাইড",
   description:
     "বাংলাদেশের ৬৪ জেলার সেরা পর্যটন কেন্দ্র, ঐতিহাসিক স্থান, প্রাকৃতিক সৌন্দর্য ও ভ্রমণ গাইড। জেলা ও ধরন অনুসারে খুঁজুন।",
   alternates: {
     canonical: "https://totthobox.com/bangladesh/tourism",
   },
   openGraph: {
-    title: "বাংলাদেশের সকল পর্যটন কেন্দ্র ও ভ্রমণ গাইড | তথ্যবক্স",
+    title: "বাংলাদেশের সকল পর্যটন কেন্দ্র ও ভ্রমণ গাইড",
     description:
       "বাংলাদেশের ৬৪ জেলার সেরা পর্যটন কেন্দ্র, ঐতিহাসিক স্থান ও প্রাকৃতিক সৌন্দর্যের বিস্তারিত ভ্রমণ গাইড।",
     url: "https://totthobox.com/bangladesh/tourism",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "বাংলাদেশের সকল পর্যটন কেন্দ্র ও ভ্রমণ গাইড | তথ্যবক্স",
+    title: "বাংলাদেশের সকল পর্যটন কেন্দ্র ও ভ্রমণ গাইড",
     description:
       "বাংলাদেশের ৬৪ জেলার সেরা পর্যটন কেন্দ্র, ঐতিহাসিক স্থান ও প্রাকৃতিক সৌন্দর্যের বিস্তারিত ভ্রমণ গাইড।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],

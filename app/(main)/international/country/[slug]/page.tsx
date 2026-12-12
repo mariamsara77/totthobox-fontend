@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!country) {
     return {
-      title: "দেশ পাওয়া যায়নি | বিশ্বকোষ - সকল দেশের তথ্য | Totthobox",
+      title: "দেশ পাওয়া যায়নি | বিশ্বকোষ - সকল দেশের তথ্য",
       description:
         "অনুরোধকৃত দেশটির তথ্য আমাদের ডেটাবেসে পাওয়া যায়নি। বিশ্বের সকল দেশের সম্পূর্ণ তালিকা, জনসংখ্যা, রাজধানী ও মানচিত্র দেখতে ভিজিট করুন।",
       robots: { index: false, follow: true },

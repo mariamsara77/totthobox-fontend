@@ -8,7 +8,7 @@ import { taxVatCalculatorContent } from "@/lib/content/tools/tax-vat-calculator"
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "বাংলাদেশ আয়কর ও ভ্যাট ক্যালকুলেটর (NBR Tax & VAT) | তথ্যবক্স",
+  title: "বাংলাদেশ আয়কর ও ভ্যাট ক্যালকুলেটর (NBR Tax & VAT)",
   description:
     "সর্বশেষ এনবিআর আয়কর স্ল্যাব ও নিয়ম অনুযায়ী ব্যক্তিগত আয়কর, বিনিয়োগ কর রেয়াত এবং পণ্য বা সেবার ভ্যাট (VAT) সহজে ও নির্ভুলভাবে হিসাব করুন।",
   alternates: { canonical: "https://totthobox.com/tools/tax-vat-calculator" },

@@ -41,7 +41,7 @@ export async function generateMetadata({
 
   if (!data) {
     return {
-      title: "পৃষ্ঠা পাওয়া যায়নি | তথ্যবক্স",
+      title: "পৃষ্ঠা পাওয়া যায়নি",
       robots: { index: false, follow: false },
     };
   }

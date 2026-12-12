@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import SearchPageClient from "./SearchPageClient";
 
 export const metadata: Metadata = {
-  title: "অনুসন্ধান | Totthobox",
+  title: "অনুসন্ধান",
   description:
     "Totthobox প্ল্যাটফর্মের সকল তথ্য, অনলাইন টুলস, কনভার্টার ও সেবা সহজে অনুসন্ধান করুন।",
   robots: {

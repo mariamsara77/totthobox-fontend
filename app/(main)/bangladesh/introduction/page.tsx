@@ -21,14 +21,14 @@ async function getInitialData() {
 }
 
 export const metadata: Metadata = {
-  title: "বাংলাদেশের পরিচিতি | বিভাগ, জেলা ও সাধারণ তথ্য | তথ্যবক্স",
+  title: "বাংলাদেশের পরিচিতি | বিভাগ, জেলা ও সাধারণ তথ্য",
   description:
     "বাংলাদেশের সকল বিভাগ, জেলা, ভৌগোলিক অবস্থান, ইতিহাস, সংস্কৃতি ও গুরুত্বপূর্ণ তথ্যসহ সম্পূর্ণ পরিচিতি। সহজে সার্চ ও ক্যাটাগরি অনুসারে খুঁজুন।",
   alternates: {
     canonical: "https://totthobox.com/bangladesh/introduction",
   },
   openGraph: {
-    title: "বাংলাদেশের পরিচিতি | বিভাগ, জেলা ও সাধারণ তথ্য | তথ্যবক্স",
+    title: "বাংলাদেশের পরিচিতি | বিভাগ, জেলা ও সাধারণ তথ্য",
     description:
       "বাংলাদেশের সকল বিভাগ, জেলা ও সাধারণ তথ্যসহ সম্পূর্ণ পরিচিতি পড়ুন।",
     url: "https://totthobox.com/bangladesh/introduction",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "বাংলাদেশের পরিচিতি | বিভাগ, জেলা ও সাধারণ তথ্য | তথ্যবক্স",
+    title: "বাংলাদেশের পরিচিতি | বিভাগ, জেলা ও সাধারণ তথ্য",
     description:
       "বাংলাদেশের সকল বিভাগ, জেলা ও সাধারণ তথ্যসহ সম্পূর্ণ পরিচিতি পড়ুন।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],

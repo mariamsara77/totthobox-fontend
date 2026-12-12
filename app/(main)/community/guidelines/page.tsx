@@ -4,7 +4,7 @@ import Link from "next/link";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "কমিউনিটি নীতিমালা (Community Guidelines) | তথ্যবক্স",
+  title: "কমিউনিটি নীতিমালা (Community Guidelines)",
   description:
     "Totthobox কমিউনিটিতে প্রশ্ন, উত্তর ও নিবন্ধ প্রকাশের নিয়মাবলি, স্প্যাম প্রতিরোধ ও রিপোর্টিং নীতিমালা।",
   alternates: { canonical: "https://totthobox.com/community/guidelines" },

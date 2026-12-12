@@ -8,11 +8,11 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/converter/currency" },
-  title: "লাইভ কারেন্সি কনভার্টার - টাকার সর্বশেষ রেট জানুন | Totthobox",
+  title: "লাইভ কারেন্সি কনভার্টার - টাকার সর্বশেষ রেট জানুন",
   description:
     "ডলার, ইউরো, রিয়ালসহ বিশ্বের যেকোনো দেশের মুদ্রাকে বাংলাদেশি টাকায় কনভার্ট করুন। Totthobox-এ পান রিয়েল-টাইম এক্সচেঞ্জ রেট এবং পূর্ণাঙ্গ কারেন্সি গাইড।",
   openGraph: {
-    title: "লাইভ কারেন্সি কনভার্টার - টাকার সর্বশেষ রেট জানুন | Totthobox",
+    title: "লাইভ কারেন্সি কনভার্টার - টাকার সর্বশেষ রেট জানুন",
     description:
       "ডলার, ইউরো, রিয়ালসহ বিশ্বের যেকোনো দেশের মুদ্রাকে বাংলাদেশি টাকায় কনভার্ট করুন। Totthobox-এ পান রিয়েল-টাইম এক্সচেঞ্জ রেট এবং পূর্ণাঙ্গ কারেন্সি গাইড।",
     type: "website",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "লাইভ কারেন্সি কনভার্টার - টাকার সর্বশেষ রেট জানুন | Totthobox",
+    title: "লাইভ কারেন্সি কনভার্টার - টাকার সর্বশেষ রেট জানুন",
     description:
       "ডলার, ইউরো, রিয়ালসহ বিশ্বের যেকোনো দেশের মুদ্রাকে বাংলাদেশি টাকায় কনভার্ট করুন। Totthobox-এ পান রিয়েল-টাইম এক্সচেঞ্জ রেট এবং পূর্ণাঙ্গ কারেন্সি গাইড।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
