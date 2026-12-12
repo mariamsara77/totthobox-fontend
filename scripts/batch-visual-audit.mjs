@@ -47,7 +47,6 @@ const PAGES_TO_AUDIT = [
   { name: "Signs Category", route: "/signs/emergency" },
   { name: "News Home", route: "/news" },
   { name: "News Headlines", route: "/news/headlines" },
-  { name: "Live TV", route: "/live-tv" },
   { name: "About Us", route: "/about-us" },
   { name: "Authors", route: "/authors" },
   { name: "Privacy Policy", route: "/privacy-policy" },

@@ -16,6 +16,17 @@ export function proxy(request: NextRequest) {
   const token = request.cookies.get("auth_token")?.value;
   const pathname = request.nextUrl.pathname;
 
+  if (pathname === "/live-tv" || pathname.startsWith("/live-tv/")) {
+    return new NextResponse("Gone", {
+      status: 410,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      },
+    });
+  }
+
   if (pathname === "/community" && request.nextUrl.searchParams.has("type")) {
     const rawType = request.nextUrl.searchParams.get("type")?.trim();
     const targetUrl = request.nextUrl.clone();

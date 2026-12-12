@@ -5,7 +5,6 @@ const KEY_PAGES = [
   { name: "News Portal", route: "/news/headlines" },
   { name: "Country / Encyclopedia", route: "/bangladesh/history" },
   { name: "Tool (Age Calculator)", route: "/tools/age-calculator" },
-  { name: "Live TV", route: "/live-tv" },
 ];
 
 async function run() {
