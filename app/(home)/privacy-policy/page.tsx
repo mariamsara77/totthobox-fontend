@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = "১১ নভেম্বর, ২০২৬";
+  const lastUpdated = "১২ ডিসেম্বর, ২০২৬";
 
   return (
     <section>
@@ -191,7 +191,7 @@ export default function PrivacyPolicyPage() {
             </li>
           </ul>
           <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 mt-2">
-            বর্তমান Totthobox কুকি সেটিংস প্যানেল ঐচ্ছিক analytics ও marketing script চালু করার আগে আপনার পছন্দ সংরক্ষণ করে। তবে এই প্যানেল নিজে Google-certified CMP বা IAB TCF integration নয়। EEA, UK ও সুইজারল্যান্ডের জন্য প্রয়োজনীয় Google-certified CMP/TCF integration আলাদাভাবে স্থাপন ও যাচাই না হওয়া পর্যন্ত AdSense production flag বন্ধ রাখতে হবে। কুকি সম্পর্কে বিস্তারিত জানতে আমাদের কুকি নীতি পড়ুন।
+            বর্তমান Totthobox কুকি সেটিংস প্যানেল ঐচ্ছিক analytics পছন্দ সংরক্ষণ করে। তবে এই প্যানেল নিজে Google-certified CMP বা IAB TCF integration নয়। সক্রিয় Google-certified CMP থেকে স্পষ্ট সম্মতি না পাওয়া পর্যন্ত বিজ্ঞাপন স্ক্রিপ্ট ও বিজ্ঞাপন-সংক্রান্ত কুকি লোড হয় না। কুকি সম্পর্কে বিস্তারিত জানতে আমাদের কুকি নীতি পড়ুন।
           </p>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             <Link href="/cookie-policy" className="font-medium text-indigo-600 underline dark:text-indigo-400">
