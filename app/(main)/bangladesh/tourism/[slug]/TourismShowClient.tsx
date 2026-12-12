@@ -194,63 +194,26 @@ export default function TourismShowClient({ tourism }: Props) {
         পর্যটন কেন্দ্র তালিকায় ফিরে যান
       </Link>
 
-      {/* About */}
-      <section className="rounded-2xl bg-zinc-400/10 p-5 space-y-3">
-        <h2 className="text-lg font-bold">{tourism.title} সম্পর্কে</h2>
-        <div className="text-sm leading-relaxed space-y-2 opacity-90">
-          <p>
-            <strong>{tourism.title}</strong> বাংলাদেশের একটি দর্শনীয় স্থান।
-            {tourism.type_label && (
-              <>
-                {" "}
-                এটি <strong>{tourism.type_label}</strong> ধরনের পর্যটন কেন্দ্র।
-              </>
-            )}
-            {location && (
-              <>
-                {" "}
-                এটি <strong>{location}</strong> এলাকায় অবস্থিত।
-              </>
-            )}
-          </p>
-          {descriptionExcerpt && <p>{descriptionExcerpt}</p>}
-          {!descriptionExcerpt && (
-            <p>
-              এই স্থানের বিস্তারিত তথ্য এখনো যোগ করা হয়নি।
-            </p>
-          )}
+      {/* Related Bangladesh Links */}
+      <section
+        aria-label="সংশ্লিষ্ট বাংলাদেশ তথ্য"
+        className="rounded-2xl bg-zinc-400/10 p-5 space-y-3"
+      >
+        <h2 className="text-base font-bold">সংশ্লিষ্ট পর্যটন ও বাংলাদেশ তথ্য</h2>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link href="/bangladesh/tourism" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            সকল পর্যটন কেন্দ্র
+          </Link>
+          <Link href="/bangladesh/history" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            বাংলাদেশের ইতিহাস
+          </Link>
+          <Link href="/bangladesh/establishment" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            জাতীয় স্থাপনা
+          </Link>
+          <Link href="/bangla/holiday" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            সরকারি ছুটির তালিকা
+          </Link>
         </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">প্রায়শই জিজ্ঞাসিত প্রশ্ন</h2>
-
-        <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none hover:bg-zinc-400/15 transition">
-            <span className="text-sm font-medium">{tourism.title} কী?</span>
-            <ChevronDown className="w-4 h-4 group-open:rotate-180 transition shrink-0" />
-          </summary>
-          <div className="px-4 pb-4 text-sm leading-relaxed border-t border-zinc-400/20 pt-3 opacity-90">
-            {descriptionExcerpt ||
-              "এই স্থানের বিস্তারিত তথ্য এখনো যোগ করা হয়নি।"}
-          </div>
-        </details>
-
-        <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none hover:bg-zinc-400/15 transition">
-            <span className="text-sm font-medium">
-              অন্যান্য পর্যটন কেন্দ্র কোথায় দেখব?
-            </span>
-            <ChevronDown className="w-4 h-4 group-open:rotate-180 transition shrink-0" />
-          </summary>
-          <div className="px-4 pb-4 text-sm leading-relaxed border-t border-zinc-400/20 pt-3 opacity-90">
-            <Link href="/bangladesh/tourism" className="underline">
-              পর্যটন কেন্দ্র
-            </Link>{" "}
-            তালিকায় ফিরে গিয়ে অন্যান্য স্থান দেখতে পারবেন।
-          </div>
-        </details>
       </section>
 
       <CommentSection type={COMMENTABLE_TYPES.TOURISM_BD} id={tourism.id} />

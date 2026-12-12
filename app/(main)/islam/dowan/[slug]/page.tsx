@@ -9,6 +9,11 @@ import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
+import {
+  formatPageTitle,
+  buildMetaDescription,
+  buildOgImageUrl,
+} from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -59,20 +64,14 @@ export async function generateMetadata({
     .replace(/\s+/g, " ")
     .trim();
   const isThin = isThinContent(extractRecordText(item, ["bangla_name", "arabic_text", "bangla_text", "bangla_meaning", "bangla_fojilot"]), 300);
-  const title =
-    (item.bangla_name || "").length > 40
-      ? item.bangla_name
-      : `${item.bangla_name} - অর্থ ও আমল | দোয়া`;
-  const sourceDescription = cleanMeaning || cleanText || cleanFojilot;
-  const descriptionText =
-    sourceDescription ||
-    `${item.bangla_name || slug} দোয়ার আরবি পাঠ, বাংলা উচ্চারণ, অর্থ ও আমলের তথ্য।`;
-  const description =
-    descriptionText.length > 160
-      ? `${descriptionText.slice(0, 157).trimEnd()}...`
-      : descriptionText;
+  const title = formatPageTitle(`${item.bangla_name} — দোয়া ও অর্থ`);
+  const description = buildMetaDescription(
+    cleanMeaning || cleanText || cleanFojilot,
+    `${item.bangla_name || slug} দোয়ার আরবি পাঠ, বাংলা উচ্চারণ, অর্থ ও আমলের বিস্তারিত তথ্য।`,
+  );
   const canonical = `https://totthobox.com/islam/dowan/${encodeURIComponent(item.slug || slug)}`;
-  const ogImage = item.first_media_url || "https://totthobox.com/og-image.png";
+  const ogImage =
+    item.first_media_url || buildOgImageUrl(item.bangla_name || slug, "দোয়া সংগ্রহ");
 
   return {
     title,

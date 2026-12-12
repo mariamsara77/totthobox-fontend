@@ -12,12 +12,18 @@ import ContributorsSection, {
   formatBanglaDate,
 } from "@/components/creators/ContributorsSection";
 import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 import { getItemCreatorsServer } from "@/lib/api/creators";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { getRobotsForContent, extractRecordText } from "@/lib/seo/word-count";
+import {
+  formatPageTitle,
+  buildMetaDescription,
+  buildOgImageUrl,
+} from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -63,32 +69,21 @@ export async function generateMetadata({
     ? yearStr.replace(/\d/g, (d: string) => "০১২৩৪৫৬৭৮৯"[parseInt(d, 10)])
     : "";
 
-  let title =
+  const title = formatPageTitle(
     seo.title ||
-    `${holiday.title}${yearBn ? ` ${yearBn}` : ""} কত তারিখ ছুটি | ছুটির ক্যালেন্ডার`;
-  if (title.length > 60) {
-    title = `${holiday.title}${yearBn ? ` ${yearBn}` : ""} ছুটির তারিখ`;
-  }
-  if (title.length > 60) {
-    title = title.slice(0, 60);
-  }
+      `${holiday.title}${yearBn ? ` ${yearBn}` : ""} ছুটির তারিখ`,
+  );
 
   const isOptional = holiday.type ? holiday.type.includes("ঐচ্ছিক") : false;
   const holidayTypeLabel = isOptional ? "ঐচ্ছিক ছুটি" : "সরকারি ছুটি";
 
-  let description =
-    seo.description ||
-    `${holiday.title}${yearBn ? ` ${yearBn}` : ""} সালের ${holiday.date_formatted || ""} (${holiday.day_name_bn || ""}) তারিখে। এটি ${holidayTypeLabel} কি না এবং বিস্তারিত বিবরণ জানুন তথ্যবক্সে।`;
+  const description = buildMetaDescription(
+    seo.description || holiday.details,
+    `${holiday.title}${yearBn ? ` ${yearBn}` : ""} সালের ${holiday.date_formatted || ""} (${holiday.day_name_bn || ""}) তারিখে। এটি ${holidayTypeLabel} কি না এবং বিস্তারিত বিবরণ জানুন তথ্যবক্সে।`,
+  );
 
-  if (description.length > 160) {
-    description = description.slice(0, 157) + "...";
-  }
-  while (description.length < 120) {
-    description += " ছুটির পূর্ণ বিবরণ।";
-  }
-  if (description.length > 160) {
-    description = description.slice(0, 160);
-  }
+  const ogImage =
+    holiday.image_url || buildOgImageUrl(holiday.title, "ছুটির ক্যালেন্ডার");
 
   return {
     title,
@@ -98,8 +93,8 @@ export async function generateMetadata({
       canonical: `https://totthobox.com/bangla/holiday/${encodeURIComponent(slug)}`,
     },
     openGraph: {
-      title: seo.title || `${holiday.title} | ছুটির ক্যালেন্ডার`,
-      description: seo.description || holiday.title,
+      title,
+      description,
       url: `https://totthobox.com/bangla/holiday/${encodeURIComponent(slug)}`,
       siteName: "Totthobox",
       type: "article",
@@ -108,16 +103,18 @@ export async function generateMetadata({
       locale: "bn_BD",
       images: [
         {
-          url: holiday.image_url || "https://totthobox.com/og-image.png",
+          url: ogImage,
+          width: 1200,
+          height: 630,
           alt: holiday.title,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: seo.title || `${holiday.title} | ছুটির ক্যালেন্ডার`,
-      description: seo.description || holiday.title,
-      images: [holiday.image_url || "https://totthobox.com/og-image.png"],
+      title,
+      description,
+      images: [ogImage],
     },
   };
 }
@@ -140,6 +137,36 @@ export default async function HolidayShowPage({
 
   return (
     <div className="max-w-2xl mx-auto space-y-4 p-4 sm:p-6">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "ছুটির ক্যালেন্ডার", item: "https://totthobox.com/bangla/holiday" },
+          {
+            name: holiday.title,
+            item: `https://totthobox.com/bangla/holiday/${encodeURIComponent(slug)}`,
+          },
+        ]}
+      />
+      {holiday.date && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Event",
+              name: holiday.title,
+              startDate: holiday.date,
+              endDate: holiday.date,
+              eventStatus: "https://schema.org/EventScheduled",
+              location: {
+                "@type": "Country",
+                name: "Bangladesh",
+              },
+              url: `https://totthobox.com/bangla/holiday/${encodeURIComponent(slug)}`,
+            }),
+          }}
+        />
+      )}
       <ArticleStructuredData
         title={holiday.title}
         description={`${holiday.title} — ${holiday.date_formatted || ""} (${holiday.day_name_bn || ""}) ছুটির বিবরণ।`}
@@ -295,49 +322,22 @@ export default async function HolidayShowPage({
         </Link>
       </div>
 
-      {/* About Section */}
-      <section className="rounded-2xl bg-zinc-400/10/40 p-4 space-y-4">
-        <h2 className="text-lg font-bold">{holiday.title} সম্পর্কে</h2>
-        <div className="text-sm leading-relaxed  space-y-4">
-          <p>
-            <strong>{holiday.title}</strong> হলো বাংলাদেশের {holiday.type || ""}{" "}
-            ছুটি। তারিখ: <strong>{holiday.date_formatted}</strong> (
-            {holiday.day_name_bn})।
-          </p>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="space-y-4 pt-2">
-        <h2 className="text-lg font-bold">প্রায়শই জিজ্ঞাসিত প্রশ্ন</h2>
-
-        <div className="space-y-2">
-          <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-            <summary className="flex items-center justify-between cursor-pointer p-4 hover:bg-zinc-400/25 transition list-none">
-              <span>{holiday.title} কী?</span>
-              <ChevronDown className="size-4 group-open:rotate-180 transition shrink-0" />
-            </summary>
-            <div className="px-4 pb-4 text-sm  leading-relaxed border-t border-zinc-400/25 pt-3">
-              উপরের “বিস্তারিত বিবরণ” সেকশনে এই ছুটির পূর্ণাঙ্গ ব্যাখ্যা লেখা
-              আছে।
-            </div>
-          </details>
-
-          <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-            <summary className="flex items-center justify-between cursor-pointer p-4 hover:bg-zinc-400/25 transition list-none">
-              <span>অন্যান্য ছুটি কোথায় পাব?</span>
-              <ChevronDown className="w-4 h-4 text-zinc-400 group-open:rotate-180 transition shrink-0" />
-            </summary>
-            <div className="px-4 pb-4 text-sm  leading-relaxed border-t border-zinc-400/25 pt-3">
-              <Link
-                href="/bangla/holiday"
-                className="text-amber-600 hover:underline "
-              >
-                ছুটির ক্যালেন্ডার
-              </Link>{" "}
-              তালিকায় ফিরে গিয়ে অন্যান্য ছুটি দেখতে পারবেন।
-            </div>
-          </details>
+      {/* Related Calendar & Holiday Links */}
+      <section
+        aria-label="সংশ্লিষ্ট ক্যালেন্ডার পাতা"
+        className="rounded-2xl bg-zinc-400/10 p-4 space-y-3"
+      >
+        <h2 className="text-base font-bold">সংশ্লিষ্ট ক্যালেন্ডার ও ছুটি</h2>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link href="/bangla/holiday" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            সকল ছুটির তালিকা
+          </Link>
+          <Link href="/bangla/calendar" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            বাংলা ক্যালেন্ডার
+          </Link>
+          <Link href="/tools/age-calculator" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            তারিখ ও বয়স ক্যালকুলেটর
+          </Link>
         </div>
       </section>
 

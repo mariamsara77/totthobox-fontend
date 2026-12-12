@@ -12,7 +12,6 @@ import TrackingRouteTracker from "@/components/tracking/RouteTracker";
 import InstallPWA from "@/components/InstallPWA";
 import NetworkStatus from "@/components/NetworkStatus";
 import PWAUpdateToast from "@/components/pwa/PWAUpdateToast";
-import SiteStructuredData from "@/components/seo/SiteStructuredData";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
 
 const geistSans = localFont({
@@ -73,8 +72,8 @@ const VALID_ADSENSE_CLIENT = /^ca-pub-\d{16}$/.test(ADSENSE_CLIENT ?? "")
 export const metadata: Metadata = {
   metadataBase: new URL("https://totthobox.com"),
   title: {
-    default: "Totthobox - প্রয়োজনীয় সকল তথ্য ও সেবা এক জায়গায়",
-    template: "%s | Totthobox",
+    default: "তথ্যবক্স — প্রয়োজনীয় সকল তথ্য ও সেবা এক জায়গায়",
+    template: "%s | তথ্যবক্স",
   },
   description:
     "Totthobox হলো একটি আধুনিক ডিজিটাল ইনফরমেশন ও ইউটিলিটি সার্ভিস প্ল্যাটফর্ম। প্রয়োজনীয় সকল তথ্য ও সেবা সহজে পেতে ভিজিট করুন।",
@@ -260,7 +259,6 @@ export default function RootLayout({
           />
         </noscript>
         <RouteTracker />
-        <SiteStructuredData />
         <TagManager />
         <NetworkStatus />
         <AppProviders>

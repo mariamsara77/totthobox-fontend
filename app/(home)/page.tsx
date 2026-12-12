@@ -8,11 +8,14 @@ import CommunitySpotlight from "@/components/home/CommunitySpotlight";
 import EmergencyContacts from "@/components/home/EmergencyContacts";
 import { getNavCategory, type NavItem } from "@/config/navigation";
 import AdSlot from "@/components/AdSlot";
+import SiteStructuredData from "@/components/seo/SiteStructuredData";
 
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "তথ্যবক্স — দরকারি টুল, তথ্য ও সেবা এক জায়গায়",
+  title: {
+    absolute: "তথ্যবক্স — দরকারি টুল, তথ্য ও সেবা এক জায়গায়",
+  },
   description:
     "বাংলা ভাষায় দরকারি অনলাইন টুল, জমির মাপ ও মুদ্রা কনভার্টার, বাংলা ক্যালেন্ডার, জরুরি ফোন নম্বর এবং তথ্যভান্ডার এক জায়গায়।",
   alternates: { canonical: "https://totthobox.com" },
@@ -98,6 +101,7 @@ const TOTTHO_ITEMS: NavItem[] = [
 export default function HomePage() {
   return (
     <div className="min-h-screen pb-20 md:pb-12">
+      <SiteStructuredData />
       <header className="pwa-safe-top md:pt-0">
         <div className="mx-auto max-w-2xl space-y-5 px-3 py-8 text-center sm:space-y-6 sm:px-4 sm:py-12">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">

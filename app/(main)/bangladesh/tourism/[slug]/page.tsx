@@ -10,7 +10,11 @@ import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
 import { TOURISM_CANONICAL_OVERRIDES } from "@/config/duplicate-landmarks";
-import { buildMetaDescription } from "@/lib/seo/meta-description";
+import {
+  formatPageTitle,
+  buildMetaDescription,
+  buildOgImageUrl,
+} from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -75,16 +79,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const isThin = isThinContent(extractRecordText(item), 300);
-  const title = `${item.title} — ভ্রমণ ও পর্যটন তথ্য | তথ্যবক্স`;
+  const title = formatPageTitle(`${item.title} — ভ্রমণ ও পর্যটন তথ্য`);
   const description = buildMetaDescription(
     item.description || extractRecordText(item),
-    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য।`,
+    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য জানুন তথ্যবক্সে।`,
   );
   const canonicalPath =
     TOURISM_CANONICAL_OVERRIDES[item.slug] ||
     `/bangladesh/tourism/${encodeURIComponent(item.slug)}`;
   const canonical = `https://totthobox.com${canonicalPath}`;
-  const ogImage = item.image_url || "https://totthobox.com/og-image.png";
+  const ogImage =
+    item.image_url || buildOgImageUrl(item.title, "বাংলাদেশের পর্যটন");
 
   return {
     title,

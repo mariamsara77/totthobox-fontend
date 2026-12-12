@@ -7,7 +7,7 @@ import Icon from "@/components/ui/Icon";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "ভুল সংশোধন ও পরিমার্জন নীতিমালা (Corrections Policy) | তথ্যবক্স",
+  title: "ভুল সংশোধন ও পরিমার্জন নীতিমালা",
   description:
     "তথ্যবক্সে প্রকাশিত যেকোনো তথ্য, হিসাব বা কনটেন্টে ত্রুটি চিহ্নিত হলে তা সংশোধন ও পরিমার্জনের স্বচ্ছ নীতিমালা এবং পাঠক প্রতিক্রিয়া প্রক্রিয়া।",
   alternates: {

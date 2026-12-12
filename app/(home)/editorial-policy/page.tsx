@@ -14,7 +14,7 @@ import {
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "কনটেন্ট ও সম্পাদকীয় নীতিমালা (Editorial Policy) | তথ্যবক্স",
+  title: "কনটেন্ট ও সম্পাদকীয় নীতিমালা (Editorial Policy)",
   description:
     "তথ্যবক্সের তথ্য সংগ্রহ, যাচাইকরণ, সম্পাদকীয় স্বাধীনতা, সংশোধনী নীতিমালা এবং তথ্যের নির্ভুলতা বজায় রাখার অঙ্গীকার সম্পর্কে বিস্তারিত জানুন।",
   alternates: {

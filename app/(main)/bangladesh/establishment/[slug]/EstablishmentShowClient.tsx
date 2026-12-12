@@ -176,63 +176,26 @@ export default function EstablishmentShowClient({ establishment }: Props) {
         স্থাপনা তালিকায় ফিরে যান
       </Link>
 
-      {/* About */}
-      <section className="rounded-2xl bg-zinc-400/10 p-5 space-y-3">
-        <h2 className="text-lg font-bold">{establishment.title} সম্পর্কে</h2>
-
-        <div className="text-sm leading-relaxed space-y-2 opacity-90">
-          <p>
-            <strong>{establishment.title}</strong> হলো বাংলাদেশের একটি
-            গুরুত্বপূর্ণ স্থাপনা/প্রতিষ্ঠান।
-            {establishment.type_label && (
-              <>
-                {" "}
-                এটি <strong>{establishment.type_label}</strong> ধরনের।
-              </>
-            )}
-          </p>
-
-          <p>
-            উপরের বিবরণ থেকে বিস্তারিত জানুন। তথ্যবক্স থেকে নির্ভরযোগ্য তথ্য
-            সহজেই পেয়ে যান।
-          </p>
+      {/* Related Bangladesh Links */}
+      <section
+        aria-label="সংশ্লিষ্ট বাংলাদেশ তথ্য"
+        className="rounded-2xl bg-zinc-400/10 p-5 space-y-3"
+      >
+        <h2 className="text-base font-bold">সংশ্লিষ্ট স্থাপনা ও বাংলাদেশ তথ্য</h2>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link href="/bangladesh/establishment" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            সকল জাতীয় স্থাপনা
+          </Link>
+          <Link href="/bangladesh/tourism" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            পর্যটন কেন্দ্র
+          </Link>
+          <Link href="/bangladesh/history" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            বাংলাদেশের ইতিহাস
+          </Link>
+          <Link href="/bangladesh/public-figure" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            বিশিষ্ট ব্যক্তিত্ব
+          </Link>
         </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">প্রায়শই জিজ্ঞাসিত প্রশ্ন</h2>
-
-        <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none hover:bg-zinc-400/15 transition">
-            <span className="text-sm font-medium">
-              {establishment.title} কী?
-            </span>
-
-            <ChevronDown className="w-4 h-4 group-open:rotate-180 transition shrink-0" />
-          </summary>
-
-          <div className="px-4 pb-4 text-sm leading-relaxed border-t border-zinc-400/20 pt-3 opacity-90">
-            উপরের “বিস্তারিত বিবরণ” সেকশনে এই স্থাপনার পূর্ণাঙ্গ তথ্য লেখা আছে।
-          </div>
-        </details>
-
-        <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none hover:bg-zinc-400/15 transition">
-            <span className="text-sm font-medium">
-              অন্যান্য স্থাপনা কোথায় দেখব?
-            </span>
-
-            <ChevronDown className="w-4 h-4 group-open:rotate-180 transition shrink-0" />
-          </summary>
-
-          <div className="px-4 pb-4 text-sm leading-relaxed border-t border-zinc-400/20 pt-3 opacity-90">
-            <Link href="/bangladesh/establishment" className="underline">
-              স্থাপনাসমূহ
-            </Link>{" "}
-            তালিকায় ফিরে গিয়ে অন্যান্য প্রতিষ্ঠান দেখতে পারবেন।
-          </div>
-        </details>
       </section>
 
       <CommentSection

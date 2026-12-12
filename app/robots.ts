@@ -6,10 +6,17 @@ export const revalidate = 86400;
 export default function robots(): MetadataRoute.Robots {
   const disallowedPrivate = [
     "/api/",
+    "/admin/",
     "/auth/",
     "/settings/",
     "/ai/",
     "/messages/",
+    "/search",
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/community/create",
     "/offline",
   ];
 

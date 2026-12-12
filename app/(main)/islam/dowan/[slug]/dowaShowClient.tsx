@@ -328,65 +328,31 @@ export default function DowaShowClient({ initialData, slug }: Props) {
         দোয়া সংগ্রহ তালিকায় ফিরে যান
       </Link>
 
-      {/* About */}
-      <section className="rounded-2xl bg-zinc-400/10 p-5 space-y-3">
-        <h2 className="text-lg font-bold">{item.bangla_name} সম্পর্কে</h2>
-        <div className="text-sm leading-relaxed space-y-2 opacity-90">
-          <p>
-            <strong>{item.bangla_name}</strong>
-            {item.arabic_name && (
-              <>
-                {" "}
-                (<span className="font-serif">{item.arabic_name}</span>)
-              </>
-            )}{" "}
-            দোয়া ও আমলের তথ্য।
-          </p>
-          {descriptionExcerpt && <p>{descriptionExcerpt}</p>}
-          {!descriptionExcerpt && (
-            <p>এই দোয়ার বিস্তারিত অর্থ ও ফজিলতের তথ্য এখনো যোগ করা হয়নি।</p>
-          )}
-          <p>
-            আরও দোয়া দেখতে{" "}
-            <Link href="/islam/dowan" className="underline">
-              দোয়া সংগ্রহ
-            </Link>{" "}
-            তালিকায় যান।
-          </p>
+      {/* Related Islamic Links & Educational Note */}
+      <section
+        aria-label="সংশ্লিষ্ট ইসলামিক পাতা ও সতর্কতা"
+        className="rounded-2xl border border-zinc-200/80 bg-[var(--surface-card)] p-4 sm:p-5 space-y-3"
+      >
+        <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+          সংশ্লিষ্ট ইসলামিক পাতাসমূহ
+        </h2>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link href="/islam/dowan" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            সকল দোয়া সংগ্রহ
+          </Link>
+          <Link href="/islam/basic" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            ইসলামের মৌলিক জ্ঞান
+          </Link>
+          <Link href="/islam/basic/namajer-niyom" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            নামাজের নিয়ম
+          </Link>
+          <Link href="/islam/basic/ojhu-korar-sothik-niyom" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            অযু করার সঠিক নিয়ম
+          </Link>
         </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">প্রায়শই জিজ্ঞাসিত প্রশ্ন</h2>
-
-        <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none hover:bg-zinc-400/15 transition">
-            <span className="text-sm font-medium">
-              {item.bangla_name} কখন পড়বেন?
-            </span>
-            <ChevronDown className="w-4 h-4 group-open:rotate-180 transition shrink-0" />
-          </summary>
-          <div className="px-4 pb-4 text-sm leading-relaxed border-t border-zinc-400/20 pt-3 opacity-90">
-            উপরের “ফজিলত ও আমল” সেকশনে এই দোয়ার উপযুক্ত সময় ও নিয়ম লেখা আছে।
-            নিয়মিত পাঠ করলে বেশি উপকার পাওয়া যায়।
-          </div>
-        </details>
-
-        <details className="group rounded-xl bg-zinc-400/10 overflow-hidden">
-          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 list-none hover:bg-zinc-400/15 transition">
-            <span className="text-sm font-medium">
-              অন্যান্য দোয়া কোথায় পাব?
-            </span>
-            <ChevronDown className="w-4 h-4 group-open:rotate-180 transition shrink-0" />
-          </summary>
-          <div className="px-4 pb-4 text-sm leading-relaxed border-t border-zinc-400/20 pt-3 opacity-90">
-            <Link href="/islam/dowan" className="underline">
-              দোয়া সংগ্রহ
-            </Link>{" "}
-            তালিকায় ফিরে গিয়ে আরও অনেক প্রয়োজনীয় দোয়া ও আমল দেখতে পারবেন।
-          </div>
-        </details>
+        <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">
+          এই পাতার তথ্য কেবল শিক্ষামূলক ও সাধারণ পাঠের উদ্দেশ্যে প্রকাশিত। যেকোনো ধর্মীয় মাসয়ালা বা বিধানের জন্য অনুগ্রহ করে যোগ্য আলেম বা মুফতির পরামর্শ নিন।
+        </p>
       </section>
 
       {item?.id ? (
