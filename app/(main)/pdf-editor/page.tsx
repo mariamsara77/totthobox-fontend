@@ -48,23 +48,91 @@ export default function PdfEditorPage() {
       </ToolSafetyNotice>
       <section
         aria-labelledby="pdf-editor-guide-title"
-        className="mx-auto w-full max-w-2xl space-y-4 border-t border-zinc-200 pt-8 dark:border-zinc-800"
+        className="mx-auto w-full max-w-2xl space-y-6 border-t border-zinc-200 pt-8 dark:border-zinc-800"
       >
-        <h2
-          id="pdf-editor-guide-title"
-          className="text-lg font-semibold text-zinc-900 dark:text-zinc-100"
-        >
-          PDF এডিটরের মূল সুবিধাসমূহ ও ব্যবহার নির্দেশিকা
-        </h2>
-        <p className="text-sm sm:text-base leading-[1.8] text-zinc-600 dark:text-zinc-400">
-          এই টুলটি সরাসরি আপনার ব্রাউজারে কাজ করে, ফলে নির্বাচিত PDF ফাইলটি
-          সার্ভারে আপলোড না করেই প্রাইভেসি বজায় রেখে সম্পাদনা করা যায়।
-        </p>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
-          <li>PDF ফাইলের যেকোনো পৃষ্ঠায় নতুন লেখা (Text) ও স্বাক্ষর (Signature) যোগ করা।</li>
-          <li>গুরুত্বপূর্ণ অংশ হাইলাইট (Highlight) করা এবং ফ্রি-হ্যান্ড আঁকা (Draw)।</li>
-          <li>পৃষ্ঠা ঘোরানো (Rotate) এবং সম্পাদিত PDF সরাসরি ডিভাইসে ডাউনলোড করা।</li>
-        </ul>
+        <div className="space-y-3">
+          <h2
+            id="pdf-editor-guide-title"
+            className="text-lg font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            PDF এডিটর কীভাবে কাজ করে এবং কী কী সুবিধা রয়েছে
+          </h2>
+          <p className="text-sm sm:text-base leading-[1.8] text-zinc-600 dark:text-zinc-400">
+            তথ্যবক্সের অনলাইন PDF এডিটরটি সরাসরি আপনার ওয়েব ব্রাউজারে চলে। কোড পর্যায়ে এটি ব্রাউজার-ভিত্তিক{" "}
+            <code className="text-xs">pdfjs-dist</code> ও <code className="text-xs">pdf-lib</code> লাইব্রেরি ব্যবহার করে PDF পৃষ্ঠা প্রদর্শন এবং সম্পাদিত ফাইল রপ্তানি করে। ফলে ফাইল প্রক্রিয়াকরণের জন্য আলাদা কোনো সার্ভারে PDF আপলোড করার প্রয়োজন হয় না।
+          </p>
+          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+            <li>PDF ফাইলের যেকোনো পৃষ্ঠায় নতুন লেখা (Text) ও ইলেকট্রনিক স্বাক্ষর (Signature) যোগ করা।</li>
+            <li>গুরুত্বপূর্ণ অংশ হাইলাইট (Highlight) করা এবং ফ্রি-হ্যান্ড অঙ্কন (Draw) যুক্ত করা।</li>
+            <li>নির্বাচিত পৃষ্ঠা ঘোরানো (Rotate) এবং পৃষ্ঠার ক্রম যাচাই করা।</li>
+            <li>সম্পাদনা শেষে পরিবর্তিত PDF সরাসরি আপনার ডিভাইসে ডাউনলোড করা।</li>
+          </ul>
+        </div>
+
+        <div className="space-y-2.5">
+          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            ধাপে ধাপে ব্যবহারের নিয়ম
+          </h3>
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+            <li>উপরের নির্ধারিত অংশ থেকে আপনার ডিভাইসে থাকা PDF ফাইলটি নির্বাচন করুন বা ড্র্যাগ করে ছাড়ুন।</li>
+            <li>বাম পাশের থাম্বনেইল তালিকা থেকে যে পৃষ্ঠায় কাজ করতে চান সেটি বেছে নিন।</li>
+            <li>টুলবার থেকে লেখা, হাইলাইট, ড্র বা স্বাক্ষর টুল নির্বাচন করে প্রয়োজনীয় পরিবর্তন করুন।</li>
+            <li>কাজ শেষ হলে ডাউনলোড বাটনে ক্লিক করে নতুন PDF ফাইলটি সংরক্ষণ করুন।</li>
+          </ol>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            সীমাবদ্ধতা ও প্রাইভেসি তথ্য
+          </h3>
+          <p className="text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+            সব প্রক্রিয়াকরণ আপনার ব্রাউজারের মেমোরিতে সম্পন্ন হওয়ায় খুব বড় বা শত শত পৃষ্ঠার ভারী PDF ফাইল লোড হতে ডিভাইসভেদে বেশি সময় লাগতে পারে। পাসওয়ার্ড-সুরক্ষিত বা ডিজিটাল-সাইনড নথি সরাসরি সম্পাদনা করা সম্ভব নাও হতে পারে।
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            সাধারণ জিজ্ঞাসা (FAQ)
+          </h3>
+          <div className="space-y-3 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+            <div>
+              <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                ১. আমার PDF ফাইল কি তথ্যবক্সের সার্ভারে সংরক্ষণ করা হয়?
+              </p>
+              <p className="text-zinc-600 dark:text-zinc-400">
+                না। এই এডিটরে ফাইল পড়া ও সংরক্ষণের কাজ ব্রাউজারের ভেতরেই সম্পন্ন হয়; সার্ভারে ফাইল আপলোড বা সংরক্ষণ করা হয় না।
+              </p>
+            </div>
+            <div>
+              <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                ২. এটি ব্যবহার করতে কি লগইন বা ফি দিতে হয়?
+              </p>
+              <p className="text-zinc-600 dark:text-zinc-400">
+                না, এটি সম্পূর্ণ বিনামূল্যে এবং কোনো অ্যাকাউন্ট ছাড়াই ব্যবহার করা যায়।
+              </p>
+            </div>
+            <div>
+              <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                ৩. সরকারি সনদ বা আইডি কার্ডের PDF পরিবর্তন করা কি উচিত?
+              </p>
+              <p className="text-zinc-600 dark:text-zinc-400">
+                একেবারেই না। সরকারি নথি, সনদ, জাতীয় পরিচয়পত্র বা আর্থিক দলিল বিকৃত বা জাল করা আইনত দণ্ডনীয় এবং এই টুলে তা সম্পূর্ণ নিষিদ্ধ।
+              </p>
+            </div>
+            <div>
+              <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                ৪. মোবাইল ব্রাউজারে কি PDF এডিট করা যাবে?
+              </p>
+              <p className="text-zinc-600 dark:text-zinc-400">
+                হ্যাঁ, আধুনিক মোবাইল ও ডেস্কটপ উভয় ব্রাউজারেই ব্যবহার করা যায়, তবে সূক্ষ্ম কাজের জন্য বড় স্ক্রিন সুবিধাজনক।
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs leading-6 text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-100">
+          <strong>নিরাপত্তা সতর্কতা:</strong> অনুগ্রহ করে কোনো সরকারি নথি, সার্টিফিকেট, জাতীয় পরিচয়পত্র, পাসপোর্ট বা আর্থিক দলিল জাল বা বিকৃত করার জন্য এই টুল ব্যবহার করবেন না।
+        </div>
       </section>
     </div>
   );

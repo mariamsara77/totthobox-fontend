@@ -156,6 +156,17 @@ export default function DowaShowClient({ initialData, slug }: Props) {
         </div>
       </header>
 
+      {/* Optional API-sourced occasion/context (no fabricated text when absent) */}
+      {(item.when_to_read || item.occasion) && (
+        <section
+          aria-label="পাঠের সময় ও প্রেক্ষাপট"
+          className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 text-sm leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-300"
+        >
+          <p>{item.when_to_read || item.occasion}</p>
+        </section>
+      )}
+      {/* TODO (OWNER MUST SUPPLY): Add `when_to_read` and `source` / `reference` fields in backend `/api/islam/dowan/[slug]` for each of the 10 duas. */}
+
       {/* Media Gallery */}
       {media.length > 0 && (
         <div className="rounded-2xl overflow-hidden">
@@ -246,6 +257,67 @@ export default function DowaShowClient({ initialData, slug }: Props) {
         shareableText={shareable_text}
         shareTitle={item.bangla_name}
       />
+
+      {/* Source / Reference (only when supplied by backend data) */}
+      {(item.source || item.reference || item.source_name) && (
+        <section
+          aria-label="সূত্র ও তথ্যসূত্র"
+          className="rounded-2xl border border-zinc-200/80 bg-zinc-400/10 p-4 text-xs sm:text-sm text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
+        >
+          <span className="font-semibold">সূত্র: </span>
+          {item.source_url ? (
+            <a
+              href={item.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline text-indigo-600 dark:text-indigo-400"
+            >
+              {item.source || item.reference || item.source_name}
+            </a>
+          ) : (
+            <span>{item.source || item.reference || item.source_name}</span>
+          )}
+        </section>
+      )}
+
+      {/* Related Islamic Links & Educational Note */}
+      <section
+        aria-label="সংশ্লিষ্ট ইসলামিক পাতা ও সতর্কতা"
+        className="rounded-2xl border border-zinc-200/80 bg-[var(--surface-card)] p-4 sm:p-5 space-y-3"
+      >
+        <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+          সংশ্লিষ্ট ইসলামিক পাতাসমূহ
+        </h2>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link
+            href="/islam/dowan"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            সকল দোয়া সংগ্রহ
+          </Link>
+          <Link
+            href="/islam/basic"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            ইসলামের মৌলিক জ্ঞান
+          </Link>
+          <Link
+            href="/islam/basic/namajer-niyom"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            নামাজের নিয়ম
+          </Link>
+          <Link
+            href="/islam/basic/ojhu-korar-sothik-niyom"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            অযু করার সঠিক নিয়ম
+          </Link>
+        </div>
+        <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">
+          এই পাতার তথ্য কেবল শিক্ষামূলক ও সাধারণ পাঠের উদ্দেশ্যে প্রকাশিত। যেকোনো ধর্মীয় মাসয়ালা বা বিধানের জন্য অনুগ্রহ করে যোগ্য আলেম বা মুফতির পরামর্শ নিন।
+        </p>
+      </section>
 
       {/* Back */}
       <Link

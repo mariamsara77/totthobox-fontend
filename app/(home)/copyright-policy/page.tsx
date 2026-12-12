@@ -96,13 +96,18 @@ export default function CopyrightPolicyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">৫. ভুল বা অসৎ অভিযোগ</h2>
+        <h2 className="text-xl font-semibold">৫. ভুল বা অসৎ অভিযোগ ও আইনি নোট</h2>
         <p className="text-sm leading-7 text-zinc-700 dark:text-zinc-300">
           মিথ্যা, বিভ্রান্তিকর বা অন্যের অধিকার ক্ষুণ্ণ করার উদ্দেশ্যে অভিযোগ
           জমা দেবেন না। অভিযোগকারীর পরিচয় ও যোগাযোগের তথ্য অভিযোগ যাচাই এবং
           প্রয়োজনীয় follow-up-এর জন্য ব্যবহার হতে পারে; তা আমাদের
           <Link href="/privacy-policy" className="font-semibold text-indigo-700 underline dark:text-indigo-400"> গোপনীয়তা নীতি</Link>
-          অনুযায়ী পরিচালিত হবে।
+          অনুায়ী পরিচালিত হবে।
+        </p>
+        <p className="text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+          কমিউনিটি পোস্ট বা ব্যবহারকারীর আপলোড করা কোনো উপাদানে কপিরাইট সমস্যা
+          থাকলে সংশ্লিষ্ট পোস্টের <strong>রিপোর্ট</strong> বাটনের মাধ্যমেও
+          প্রাথমিক তথ্য পাঠানো যাবে; চূড়ান্ত যাচাইয়ের পর প্রয়োজনীয় ব্যবস্থা নেওয়া হয়।
         </p>
       </section>
     </div>
