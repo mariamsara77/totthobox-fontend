@@ -26,6 +26,12 @@ export async function GET(request: NextRequest) {
   const section = (searchParams.get("section") || "Totthobox").slice(0, 40);
 
   const fontData = getBanglaFont();
+  const hasBanglaText = /[\u0980-\u09FF]/.test(`${title} ${section}`);
+
+  // Avoid rendering broken tofu squares when a Bangla .ttf font file is unavailable.
+  if (!fontData && hasBanglaText) {
+    return Response.redirect(new URL("/og-image.png", request.url), 302);
+  }
 
   try {
     return new ImageResponse(

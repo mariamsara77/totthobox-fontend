@@ -93,9 +93,9 @@
       ]
     },
     {
-      "name": "জরুরি সেবা (৯৯৯)",
-      "short_name": "জরুরি সেবা",
-      "url": "/contact/emergency",
+      "name": "জরুরি যোগাযোগ",
+      "short_name": "যোগাযোগ",
+      "url": "/contact",
       "icons": [
         {
           "src": "/web-app-manifest-192x192.png",

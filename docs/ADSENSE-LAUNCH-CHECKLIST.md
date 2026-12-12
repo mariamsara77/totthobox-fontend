@@ -15,13 +15,22 @@ Before enabling Google AdSense in production, complete **every** step below.
 - Confirm `/privacy-policy` and `/cookie-policy` reflect the active CMP and consent flow.
 
 ## 3. Enable Environment Variables
-In your production environment (e.g. Vercel Project Settings → Environment Variables):
+Production builds and deployments must **never** rely on a local `.env.local` file (which is gitignored and may enable ads locally). Set the host environment variables explicitly on your deployment platform (e.g. Vercel Project Settings → Environment Variables, server env, or CI/CD):
+
+**Default (before CMP is live):**
+```env
+ADSENSE_ENABLED=false
+ADSENSE_CMP_READY=false
+NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-9522604367420521
+```
+
+**Only after the Google-certified CMP is live and verified:**
 ```env
 ADSENSE_ENABLED=true
 ADSENSE_CMP_READY=true
 NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-9522604367420521
 ```
-Keep `ADSENSE_ENABLED=false` and `ADSENSE_CMP_READY=false` in `.env.example` and local development unless testing CMP consent.
+Keep `ADSENSE_ENABLED=false` and `ADSENSE_CMP_READY=false` in `.env.example` and default production environments. If deploying via Docker/VPS, confirm `.env.local` is excluded by `.dockerignore` and not copied into the production runtime directory.
 
 ## 4. Post-Launch Verification
 1. Visit an eligible article/guide page **without** granting consent → verify **zero** requests to `pagead2.googlesyndication.com` and **zero** ad placeholders rendered.

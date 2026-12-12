@@ -62,8 +62,8 @@ export const banglaHolidayArticle: EditorialArticle = {
     },
     {
       title: "জরুরি যোগাযোগ নম্বরসমূহ",
-      href: "/contact/emergency",
-      description: "জাতীয় জরুরি হেল্পলাইন ৯৯৯, ফায়ার সার্ভিস ও হাসপাতালের জরুরি নম্বর।"
+      href: "/contact",
+      description: "জাতীয় জরুরি হেল্পলাইন, ফায়ার সার্ভিস ও পুলিশ স্টেশনের যোগাযোগ নম্বর।"
     }
   ]
 };

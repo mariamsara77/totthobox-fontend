@@ -56,8 +56,8 @@ export const signsArticle: EditorialArticle = {
   relatedLinks: [
     {
       title: "জরুরি যোগাযোগ ও হেল্পলাইন",
-      href: "/contact/emergency",
-      description: "জাতীয় জরুরি হেল্পলাইন ৯৯৯, ফায়ার সার্ভিস ও ট্রাফিক পুলিশের সহায়তা।"
+      href: "/contact",
+      description: "জাতীয় জরুরি হেল্পলাইন, ফায়ার সার্ভিস ও পুলিশ স্টেশনের যোগাযোগ তালিকা।"
     },
     {
       title: "বাংলাদেশ পরিচিতি ও জাতীয় পরিকাঠামো",

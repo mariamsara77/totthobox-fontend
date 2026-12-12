@@ -297,9 +297,9 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   {
     id: "service-emergency",
     title: "জাতীয় জরুরি সেবা ও হটলাইন",
-    subtitle: "৯৯৯, ৩৩৩, ১০৯, ফায়ার সার্ভিস, পুলিশ ও অ্যাম্বুলেন্স জরুরি নম্বর",
+    subtitle: "পুলিশ, ফায়ার সার্ভিস ও জরুরি যোগাযোগ ডিরেক্টরি",
     label: "জরুরি সেবা",
-    url: "/contact/emergency",
+    url: "/contact",
     type: "contact",
     icon: "phone",
     color: "red",
