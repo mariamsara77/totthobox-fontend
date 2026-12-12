@@ -55,6 +55,7 @@ const hindSiliguri = localFont({
   ],
   variable: "--font-hind-siliguri",
   display: "swap",
+  preload: false,
 });
 
 const notoSansBengali = Noto_Sans_Bengali({
