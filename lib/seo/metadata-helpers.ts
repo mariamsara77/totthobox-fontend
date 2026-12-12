@@ -33,12 +33,14 @@ export function truncateAtWordBoundary(text: string, maxLen: number): string {
  */
 export function formatPageTitle(rawTitle: string, maxTotalLen = 60): string {
   const stripped = rawTitle
-    .replace(/\s*\|\s*(?:তথ্যবক্স|Totthobox)\s*$/gi, "")
+    .replace(/\s*\|\s*(?:তথ্যবক্স|Totthobox|ছুটির ক্যালেন্ডার)\s*$/gi, "")
     .replace(/\s*\|\s*(?:তথ্যবক্স|Totthobox)\s*/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
   const maxInner = Math.max(20, maxTotalLen - BRAND_SUFFIX.length);
-  return truncateAtWordBoundary(stripped, maxInner);
+  return truncateAtWordBoundary(stripped, maxInner)
+    .replace(/\s*[|\-–—:]\s*$/g, "")
+    .trim();
 }
 
 /**

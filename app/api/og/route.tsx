@@ -10,12 +10,9 @@ let cachedFont: Buffer | null = null;
 function getBanglaFont(): Buffer | null {
   if (cachedFont) return cachedFont;
   try {
-    const fontPath = path.join(
-      process.cwd(),
-      "app",
-      "fonts",
-      "hind-siliguri-bengali-700.woff2",
-    );
+    // Satori (ImageResponse) supports .ttf / .otf / .woff (not .woff2).
+    const fontPath = path.join(process.cwd(), "app", "fonts", "hind-siliguri-bengali-700.ttf");
+    if (!fs.existsSync(fontPath)) return null;
     cachedFont = fs.readFileSync(fontPath);
     return cachedFont;
   } catch {

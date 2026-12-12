@@ -68,10 +68,18 @@ function stripHtml(value: string = ""): string {
 function createDescription(
   description: string | null | undefined,
   title: string,
+  slug?: string,
 ): string {
   const cleanDescription = stripHtml(description || "");
 
-  const fallback = `${title} সম্পর্কে বিস্তারিত তথ্য, ইতিহাস, অবস্থান ও গুরুত্বপূর্ণ তথ্য জানুন।`;
+  const fallback = `${title} সম্পর্কে বিস্তারিত তথ্য, ইতিহাস, স্থাপত্য, অবস্থান ও গুরুত্বপূর্ণ তথ্য জানুন।`;
+
+  if (
+    slug === "central-shaheed-minar" &&
+    cleanDescription.startsWith("বাংলাদেশের সুপ্রিম কোর্ট")
+  ) {
+    return fallback;
+  }
 
   const result = cleanDescription || fallback;
 
@@ -79,7 +87,9 @@ function createDescription(
     return result;
   }
 
-  return `${result.slice(0, 157).trim()}...`;
+  const slice = result.slice(0, 160);
+  const lastSpace = slice.lastIndexOf(" ");
+  return lastSpace > 80 ? slice.slice(0, lastSpace).trimEnd() : slice.trimEnd();
 }
 
 /**
@@ -166,7 +176,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? item.title
       : `${item.title} | বাংলাদেশের স্থাপনা`;
 
-  const description = createDescription(item.description, item.title);
+  const description = createDescription(item.description, item.title, item.slug);
 
   const canonicalUrl = `${SITE_URL}/bangladesh/establishment/${encodeURIComponent(
     item.slug,
@@ -322,7 +332,7 @@ export default async function EstablishmentShowPage({ params }: Props) {
 
   const imageUrl = getAbsoluteImageUrl(item.image_url);
 
-  const description = createDescription(item.description, item.title);
+  const description = createDescription(item.description, item.title, item.slug);
 
   /*
   |--------------------------------------------------------------------------

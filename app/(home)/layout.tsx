@@ -5,8 +5,8 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   metadataBase: new URL("https://totthobox.com"),
   title: {
-    default: "Totthobox - প্রয়োজনীয় সকল তথ্য ও সেবা এক জায়গায়",
-    template: "%s | Totthobox",
+    default: "তথ্যবক্স — প্রয়োজনীয় সকল তথ্য ও সেবা এক জায়গায়",
+    template: "%s | তথ্যবক্স",
   },
   description:
     "Totthobox হলো একটি আধুনিক ডিজিটাল ইনফরমেশন ও ইউটিলিটি সার্ভিস প্ল্যাটফর্ম। প্রয়োজনীয় সকল তথ্য ও সেবা সহজে পেতে ভিজিট করুন।",
