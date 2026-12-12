@@ -18,7 +18,7 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/disclaimer" },
-  title: "দায়মুক্তি ও তথ্য নীতিমালা (Disclaimer) | তথ্যবক্স",
+  title: "দায়মুক্তি ও তথ্য নীতিমালা (Disclaimer)",
   description:
     "Totthobox-এর সম্পূর্ণ দায়মুক্তি ও নীতিমালা। আমাদের তথ্য, ক্যালকুলেটর, কনভার্টার ও জরুরি সেবার সঠিকতা, সীমাবদ্ধতা ও ব্যবহারের নিয়ম জানুন।",
   openGraph: {

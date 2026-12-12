@@ -22,7 +22,7 @@ import { PageContainer } from "@/components/layout";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "আমাদের সম্পর্কে (About Us) | তথ্যবক্স",
+  title: "আমাদের সম্পর্কে (About Us)",
   description:
     "Totthobox (তথ্যবক্স)-এর মিশন, ভিশন, সম্পাদকীয় মানদণ্ড ও সেবাসমূহ। জানুন কীভাবে আমরা যাচাইকৃত তথ্য ও দরকারি ডিজিটাল টুলস বিনামূল্যে সবার কাছে পৌঁছে দিই।",
   alternates: {

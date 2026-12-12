@@ -4,12 +4,12 @@ import Link from "next/link";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "কপিরাইট ও DMCA নীতি | Totthobox",
+  title: "কপিরাইট ও DMCA নীতি",
   description:
     "Totthobox-এ কপিরাইট, ট্রেডমার্ক, মেধাস্বত্ব সুরক্ষা, অনুমতিবিহীন ব্যবহার এবং DMCA takedown request জমা দেওয়ার সম্পূর্ণ পদ্ধতি জানুন।",
   alternates: { canonical: "https://totthobox.com/copyright-policy" },
   openGraph: {
-    title: "কপিরাইট ও DMCA নীতি | Totthobox",
+    title: "কপিরাইট ও DMCA নীতি",
     description: "কপিরাইট অভিযোগ ও takedown request জমা দেওয়ার নির্দেশনা।",
     url: "https://totthobox.com/copyright-policy",
     siteName: "Totthobox",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "কপিরাইট ও DMCA নীতি | Totthobox",
+    title: "কপিরাইট ও DMCA নীতি",
     description: "কপিরাইট অভিযোগ ও takedown request জমা দেওয়ার নির্দেশনা।",
   },
 };

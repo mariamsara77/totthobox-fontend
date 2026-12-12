@@ -5,7 +5,7 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "https://totthobox.com/privacy-policy" },
-  title: "গোপনীয়তা নীতি (Privacy Policy) | তথ্যবক্স",
+  title: "গোপনীয়তা নীতি (Privacy Policy)",
   description:
     "Totthobox-এর সম্পূর্ণ গোপনীয়তা নীতি। আমরা কীভাবে আপনার তথ্য, কুকিজ ও Google AdSense ডেটা সংগ্রহ, ব্যবহার ও সুরক্ষা করি তা জানুন।",
   openGraph: {

@@ -10,12 +10,12 @@ import TrendingServices from "@/components/home/TrendingServices";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি | তথ্যবক্স",
+  title: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি",
   description:
     "Totthobox-এর সম্পূর্ণ সেবা তালিকা: বাংলা ক্যালেন্ডার, স্মার্ট কনভার্টার, এনবিআর আয়কর, জরুরি নম্বর, ইসলামিক জ্ঞান ও বাংলাদেশ তথ্য এক জায়গায়।",
   alternates: { canonical: "https://totthobox.com/services" },
   openGraph: {
-    title: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি | তথ্যবক্স",
+    title: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি",
     description:
       "Totthobox-এর তথ্যভিত্তিক সেবা, ক্যালেন্ডার, কনভার্টার, ডিজিটাল টুলস, বাংলাদেশ ও আন্তর্জাতিক তথ্য এক জায়গায়।",
     url: "https://totthobox.com/services",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি | তথ্যবক্স",
+    title: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি",
     description:
       "Totthobox-এর তথ্যভিত্তিক সেবা, ক্যালেন্ডার, কনভার্টার, ডিজিটাল টুলস, বাংলাদেশ ও আন্তর্জাতিক তথ্য এক জায়গায়।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],

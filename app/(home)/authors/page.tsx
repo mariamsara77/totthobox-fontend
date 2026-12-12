@@ -7,12 +7,12 @@ import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData"
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "কমিউনিটি অবদান ও সম্পাদকীয় প্রক্রিয়া | তথ্যবক্স",
+  title: "কমিউনিটি অবদান ও সম্পাদকীয় প্রক্রিয়া",
   description:
     "তথ্যবক্স একটি কমিউনিটি-চালিত তথ্য প্ল্যাটফর্ম। কীভাবে আমাদের কনটেন্ট তৈরি হয়, কীভাবে অবদানকারীর নাম দেখানো হয় এবং কীভাবে তথ্যে অবদান রাখবেন তা জানুন।",
   alternates: { canonical: "https://totthobox.com/authors" },
   openGraph: {
-    title: "কমিউনিটি অবদান ও সম্পাদকীয় প্রক্রিয়া | তথ্যবক্স",
+    title: "কমিউনিটি অবদান ও সম্পাদকীয় প্রক্রিয়া",
     description:
       "তথ্যবক্স একটি কমিউনিটি-চালিত তথ্য প্ল্যাটফর্ম। কনটেন্ট সাধারণ ব্যবহারকারীদের অবদানে তৈরি হয় এবং প্রতিটি পেজে অবদানকারীদের নাম প্রদর্শিত হয়।",
     url: "https://totthobox.com/authors",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "কমিউনিটি অবদান ও সম্পাদকীয় প্রক্রিয়া | তথ্যবক্স",
+    title: "কমিউনিটি অবদান ও সম্পাদকীয় প্রক্রিয়া",
     description:
       "তথ্যবক্স একটি কমিউনিটি-চালিত তথ্য প্ল্যাটফর্ম। প্রতিটি পেজে প্রকৃত অবদানকারীদের প্রোফাইল দেখানো হয়।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],

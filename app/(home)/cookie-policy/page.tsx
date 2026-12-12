@@ -4,7 +4,7 @@ import Link from "next/link";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "কুকি নীতি (Cookie Policy) | তথ্যবক্স",
+  title: "কুকি নীতি (Cookie Policy)",
   description:
     "Totthobox কীভাবে প্রয়োজনীয় স্টোরেজ, অ্যানালিটিক্স ও বিজ্ঞাপন কুকি ব্যবহার করে এবং পছন্দ পরিবর্তন করবেন তা জানুন।",
   alternates: { canonical: "https://totthobox.com/cookie-policy" },
