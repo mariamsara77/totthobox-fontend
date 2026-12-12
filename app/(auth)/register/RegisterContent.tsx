@@ -15,6 +15,7 @@ import clsx from "clsx";
 import GoogleLoginButton from "@/components/auth/GoogleLoginButton";
 import GithubLoginButton from "@/components/auth/GithubLoginButton";
 import { getMailProviderUrl } from "@/lib/email-provider";
+import { checkClientAntiSpam, recordClientSubmit } from "@/lib/anti-spam";
 
 type FieldErrors = Record<string, string>;
 
@@ -55,6 +56,7 @@ export default function RegisterContent() {
   const [otp, setOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const isNameValid = name.length >= 3 && name.length <= 50;
@@ -95,6 +97,17 @@ export default function RegisterContent() {
       setErrors(nextErrors);
       return;
     }
+
+    const spamError = checkClientAntiSpam({
+      honeypotValue: honeypot,
+      actionKey: "auth_register",
+      cooldownMs: 15_000,
+    });
+    if (spamError) {
+      toast.error(spamError);
+      return;
+    }
+    recordClientSubmit("auth_register");
 
     setLoading(true);
 
@@ -203,6 +216,16 @@ export default function RegisterContent() {
 
       {step === "form" ? (
         <form onSubmit={handleSendOtp} className="space-y-5" noValidate>
+          <input
+            type="text"
+            name="website_url"
+            value={honeypot}
+            onChange={(event) => setHoneypot(event.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
           <div className="relative">
             <input
               type="text"

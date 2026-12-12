@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ImageConverter from "@/components/tools/AdvancedImageConverter";
 import ToolGuide from "@/components/ToolGuide";
+import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { imageConverterGuide } from "@/lib/content/converters/image";
 
 export const revalidate = 86400;
@@ -40,6 +41,13 @@ export default function ImageConverterPage() {
       <div className="max-w-2xl mx-auto">
         <ImageConverter />
       </div>
+      <ToolSafetyNotice title="কপিরাইট ও ব্যবহার নির্দেশিকা">
+        <p>
+          শুধুমাত্র আপনার নিজের বা ব্যবহারের অনুমতি রয়েছে এমন ছবি রূপান্তর করুন।
+          অন্যের স্বত্বাধীন ছবি বা অফিসিয়াল নথির ছবি অনুমোদন ছাড়া পরিবর্তন করবেন
+          না।
+        </p>
+      </ToolSafetyNotice>
       <ToolGuide guide={imageConverterGuide} />
     </div>
   );

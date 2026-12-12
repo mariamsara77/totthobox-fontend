@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import AiTextChecker from "@/components/ai-check/AiTextChecker";
 import ToolStructuredData from "@/components/seo/ToolStructuredData";
 import ToolGuide from "@/components/ToolGuide";
+import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { aiContentCheckerContent } from "@/lib/content/tools/ai-content-checker";
 
 export const revalidate = 86400;
@@ -65,6 +66,13 @@ export default function AiContentCheckerPage() {
         </header>
 
         <AiTextChecker />
+        <ToolSafetyNotice title="গুরুত্বপূর্ণ ডিসক্লেইমার">
+          <p>
+            AI কনটেন্ট শনাক্তকরণ একটি সম্ভাব্যতামূলক (probabilistic) ও
+            প্যাটার্ন-ভিত্তিক বিশ্লেষণ; এটি কোনো লেখার লেখকত্বের চূড়ান্ত বা
+            আইনি প্রমাণ নয়। মানব-লিখিত লেখাতেও কখনো AI-সুলভ স্কোর আসতে পারে।
+          </p>
+        </ToolSafetyNotice>
         <ToolGuide content={aiContentCheckerContent} />
       </div>
     </>

@@ -34,6 +34,9 @@ export default function CookiePolicyPage() {
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           এই নীতিতে Totthobox-এ কুকি ও অনুরূপ browser storage কীভাবে ব্যবহৃত হয় তা ব্যাখ্যা করা হয়েছে।
         </p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          সর্বশেষ আপডেট: ১২ ডিসেম্বর, ২০২৬
+        </p>
       </header>
 
       <section className="space-y-3">
@@ -128,9 +131,7 @@ export default function CookiePolicyPage() {
           EEA, UK ও Switzerland-এর ভিজিটরদের জন্য এই সাইটের নিজস্ব কুকি
           সেটিংস প্যানেলটি একটি সাধারণ প্রাইভেসি পছন্দ নিয়ন্ত্রণ ব্যবস্থা
           মাত্র—এটি কোনো Google-certified CMP বা IAB TCF ফ্রেমওয়ার্ক নয়।
-          প্রযোজ্য আঞ্চলিক সম্মতি ও বিজ্ঞাপন-সংক্রান্ত সেটিংস Google-এর
-          নির্ধারিত কনসেন্ট নীতিমালা এবং ব্যবহারকারীর কুকি পছন্দের ভিত্তিতে
-          পরিচালিত হয়।
+          সক্রিয় Google-certified CMP চালু হয়ে ব্যবহারকারীর সম্মতি পাওয়া না যাওয়া পর্যন্ত বিজ্ঞাপন ও বিজ্ঞাপন-সংক্রান্ত কুকি লোড হয় না।
         </p>
       </section>
 

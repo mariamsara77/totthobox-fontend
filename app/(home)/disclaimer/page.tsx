@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 export default function DisclaimerPage() {
-  const lastUpdated = "১০ নভেম্বর, ২০২৬";
+  const lastUpdated = "১২ ডিসেম্বর, ২০২৬";
 
   return (
     <div className="mx-auto max-w-2xl px-3 sm:px-4 py-8 sm:py-12">

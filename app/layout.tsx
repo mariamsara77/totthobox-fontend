@@ -65,10 +65,9 @@ const notoSansBengali = Noto_Sans_Bengali({
 });
 
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
-const ADSENSE_ENABLED =
-  process.env.ADSENSE_ENABLED === "true" &&
-  process.env.ADSENSE_CMP_READY === "true" &&
-  /^ca-pub-\d{16}$/.test(ADSENSE_CLIENT ?? "");
+const VALID_ADSENSE_CLIENT = /^ca-pub-\d{16}$/.test(ADSENSE_CLIENT ?? "")
+  ? ADSENSE_CLIENT
+  : undefined;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://totthobox.com"),
@@ -129,8 +128,8 @@ export const metadata: Metadata = {
     title: "Totthobox",
   },
   formatDetection: { telephone: false },
-  ...(ADSENSE_ENABLED && ADSENSE_CLIENT
-    ? { other: { "google-adsense-account": ADSENSE_CLIENT } }
+  ...(VALID_ADSENSE_CLIENT
+    ? { other: { "google-adsense-account": VALID_ADSENSE_CLIENT } }
     : {}),
   verification: {
     google: "1-VsthqfGvXga4zKLbfjBjP6L0UFc-xBQ_aOzn1g9Ps",
@@ -251,14 +250,7 @@ export default function RootLayout({
             __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(GTM_ID)});`,
           }}
         />
-        {ADSENSE_ENABLED && ADSENSE_CLIENT && (
-          <Script
-            id="google-adsense"
-            strategy="afterInteractive"
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-            crossOrigin="anonymous"
-          />
-        )}
+        {/* AdSense script is loaded on demand inside AdUnit only after env + certified CMP consent */}
       </head>
       <body
         suppressHydrationWarning

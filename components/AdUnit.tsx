@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadAdSense } from "@/components/DeferredAdSense";
+import { subscribeToAdConsent } from "@/lib/consent";
 
 type AdFormat = "auto" | "fluid" | "rectangle" | "horizontal" | "vertical";
 
@@ -41,9 +42,17 @@ export default function AdUnit({
   const adRef = useRef<HTMLModElement | null>(null);
   const pushedRef = useRef(false);
   const [adBlocked, setAdBlocked] = useState(false);
+  const [consentGranted, setConsentGranted] = useState(false);
 
   const validClient = /^ca-pub-\d{16}$/.test(clientId ?? "");
-  const canRender = enabled && eligible && !!slotId && validClient;
+  const canRender =
+    enabled && eligible && consentGranted && !!slotId && validClient;
+
+  useEffect(() => {
+    return subscribeToAdConsent((granted) => {
+      setConsentGranted(granted);
+    });
+  }, []);
 
   useEffect(() => {
     if (!canRender) return;

@@ -32,6 +32,7 @@ import {
   FileAttachmentSection,
   ImageUploadSection,
 } from "@/components/community/MediaAttachmentUploader";
+import { checkClientAntiSpam, recordClientSubmit } from "@/lib/anti-spam";
 import type { CommunityPostStatus, CommunityPostType } from "@/types/community";
 
 const DRAFT_STORAGE_KEY = "totthobox_community_composer_draft_v1";
@@ -103,6 +104,7 @@ export default function PostComposerClient() {
   const [editId, setEditId] = useState<number | null>(null);
   const [loadingEdit, setLoadingEdit] = useState(Boolean(editSlug));
   const [submitting, setSubmitting] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const [draftRestored, setDraftRestored] = useState(Boolean(initialDraft));
 
   // Auto-save local draft for new posts
@@ -208,6 +210,22 @@ export default function PostComposerClient() {
     if (!title.trim() || !plainBody) {
       toast.error("শিরোনাম এবং মূল বিবরণ অবশ্যই লিখতে হবে।");
       return;
+    }
+
+    if (targetStatus === "published") {
+      const spamError = checkClientAntiSpam({
+        honeypotValue: honeypot,
+        actionKey: "community_post",
+        cooldownMs: 20_000,
+        text: plainBody,
+        minLength: 20,
+        maxExternalLinks: 2,
+      });
+      if (spamError) {
+        toast.error(spamError);
+        return;
+      }
+      recordClientSubmit("community_post");
     }
 
     setSubmitting(true);
@@ -553,7 +571,24 @@ export default function PostComposerClient() {
               বাতিল
             </Link>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <input
+                type="text"
+                name="website_url"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+              <Link
+                href="/community/guidelines"
+                className="text-xs text-zinc-500 underline hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+              >
+                কমিউনিটি নীতিমালা দেখুন
+              </Link>
+              <div className="flex flex-wrap items-center gap-2.5">
               {!editId && status === "published" && (
                 <button
                   type="button"
@@ -580,6 +615,7 @@ export default function PostComposerClient() {
                       ? "খসড়া সংরক্ষণ করুন"
                       : "প্রকাশ করুন"}
               </button>
+              </div>
             </div>
           </div>
         </form>
