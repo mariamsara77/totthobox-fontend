@@ -10,6 +10,7 @@ import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
+import { buildMetaDescription, stripHtmlToText } from "@/lib/seo/meta-description";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -68,18 +69,20 @@ function stripHtml(value: string = ""): string {
 function createDescription(
   description: string | null | undefined,
   title: string,
+  slug: string,
 ): string {
-  const cleanDescription = stripHtml(description || "");
+  const cleanDescription = stripHtmlToText(description || "");
+  const fallback = `${title} সম্পর্কে বিস্তারিত তথ্য, ইতিহাস, স্থাপত্য, অবস্থান ও গুরুত্বপূর্ণ তথ্য জানুন তথ্যবক্সে।`;
 
-  const fallback = `${title} সম্পর্কে বিস্তারিত তথ্য, ইতিহাস, অবস্থান ও গুরুত্বপূর্ণ তথ্য জানুন।`;
-
-  const result = cleanDescription || fallback;
-
-  if (result.length <= 160) {
-    return result;
+  // Guard against mismatched CMS description on central-shaheed-minar
+  if (
+    slug === "central-shaheed-minar" &&
+    cleanDescription.startsWith("বাংলাদেশের সুপ্রিম কোর্ট")
+  ) {
+    return buildMetaDescription("", fallback);
   }
 
-  return `${result.slice(0, 157).trim()}...`;
+  return buildMetaDescription(cleanDescription, fallback);
 }
 
 /**
@@ -166,7 +169,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? item.title
       : `${item.title} | বাংলাদেশের স্থাপনা`;
 
-  const description = createDescription(item.description, item.title);
+  const description = createDescription(item.description, item.title, item.slug);
 
   const canonicalUrl = `${SITE_URL}/bangladesh/establishment/${encodeURIComponent(
     item.slug,
@@ -322,7 +325,7 @@ export default async function EstablishmentShowPage({ params }: Props) {
 
   const imageUrl = getAbsoluteImageUrl(item.image_url);
 
-  const description = createDescription(item.description, item.title);
+  const description = createDescription(item.description, item.title, item.slug);
 
   /*
   |--------------------------------------------------------------------------

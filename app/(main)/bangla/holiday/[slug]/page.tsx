@@ -254,7 +254,13 @@ export default async function HolidayShowPage({
         </h2>
 
         {holiday.details ? (
-          <div dangerouslySetInnerHTML={{ __html: holiday.details }} />
+          <div
+            dangerouslySetInnerHTML={{
+              __html: holiday.details
+                .replace(/<h1(\b[^>]*)>/gi, "<h2$1>")
+                .replace(/<\/h1>/gi, "</h2>"),
+            }}
+          />
         ) : (
           <p>এই ছুটির দিন সম্পর্কে অতিরিক্ত কোনো তথ্য পাওয়া যায়নি।</p>
         )}

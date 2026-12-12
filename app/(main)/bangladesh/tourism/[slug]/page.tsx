@@ -9,6 +9,8 @@ import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
 import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
 import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
+import { TOURISM_CANONICAL_OVERRIDES } from "@/config/duplicate-landmarks";
+import { buildMetaDescription } from "@/lib/seo/meta-description";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -72,22 +74,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const cleanDescription = getPlainText(item.description);
   const isThin = isThinContent(extractRecordText(item), 300);
-  const title = `${item.title} | বাংলাদেশের পর্যটন কেন্দ্র | তথ্যবক্স`;
-  const contentDescription = extractRecordText(item)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\\s+/g, " ")
-    .trim();
-  const descriptionSource =
-    (cleanDescription ? getMetaDescription(item.title, item.description) : "") ||
-    contentDescription ||
-    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য।`;
-  const description =
-    descriptionSource.length > 160
-      ? `${descriptionSource.slice(0, 157).trimEnd()}...`
-      : descriptionSource;
-  const canonical = `https://totthobox.com/bangladesh/tourism/${encodeURIComponent(item.slug)}`;
+  const title = `${item.title} — ভ্রমণ ও পর্যটন তথ্য | তথ্যবক্স`;
+  const description = buildMetaDescription(
+    item.description || extractRecordText(item),
+    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য।`,
+  );
+  const canonicalPath =
+    TOURISM_CANONICAL_OVERRIDES[item.slug] ||
+    `/bangladesh/tourism/${encodeURIComponent(item.slug)}`;
+  const canonical = `https://totthobox.com${canonicalPath}`;
   const ogImage = item.image_url || "https://totthobox.com/og-image.png";
 
   return {
