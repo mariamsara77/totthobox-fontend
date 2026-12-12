@@ -10,6 +10,7 @@ import {
 } from "@/lib/countries";
 import { FlagImage } from "@/components/international/FlagImage";
 import { CoatOfArms } from "@/components/international/CoatOfArms";
+import { isIndexableCountrySlug } from "@/config/indexable-countries";
 import { FaHome } from "react-icons/fa";
 import { notFound } from "next/navigation";
 import { AiFillDollarCircle } from "react-icons/ai";
@@ -95,10 +96,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const description = buildCountryDescription(country, bnName);
+  const indexable = isIndexableCountrySlug(country.slug);
 
   return {
     title,
     description,
+    robots: {
+      index: indexable,
+      follow: true,
+    },
     openGraph: {
       title,
       description,
