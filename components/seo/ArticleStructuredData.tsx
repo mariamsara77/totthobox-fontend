@@ -16,6 +16,7 @@ export interface ArticleStructuredDataProps {
   modifiedTime?: string | null;
   imageUrl?: string | null;
   section?: string;
+  author?: { name: string; slug?: string | null } | null;
   contributors?: ArticleStructuredDataContributor[] | null;
 }
 
@@ -27,6 +28,7 @@ export default function ArticleStructuredData({
   modifiedTime,
   imageUrl,
   section,
+  author,
   contributors,
 }: ArticleStructuredDataProps) {
   const validContributors = Array.isArray(contributors)
@@ -43,11 +45,19 @@ export default function ArticleStructuredData({
     headline: title,
     description,
     inLanguage: "bn-BD",
-    author: {
-      "@type": "Organization",
-      name: "Totthobox",
-      url: SITE_URL,
-    },
+    author: author?.name
+      ? {
+          "@type": "Person",
+          name: author.name,
+          ...(author.slug
+            ? { url: `${SITE_URL}/users/${encodeURIComponent(author.slug)}` }
+            : {}),
+        }
+      : {
+          "@type": "Organization",
+          name: "Totthobox",
+          url: SITE_URL,
+        },
     publisher: {
       "@type": "Organization",
       name: "Totthobox",
