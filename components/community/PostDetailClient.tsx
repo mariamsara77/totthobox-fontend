@@ -672,7 +672,10 @@ export default function PostDetailClient({
                   <img
                     src={imgSrc}
                     alt={alt || post.title}
+                    width={800}
+                    height={450}
                     loading="lazy"
+                    decoding="async"
                     className="h-auto max-h-96 w-full object-contain"
                   />
                 </button>

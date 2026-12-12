@@ -1,21 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import Lightbox from 'yet-another-react-lightbox';
-import Zoom from 'yet-another-react-lightbox/plugins/zoom';
-import Download from 'yet-another-react-lightbox/plugins/download';
-import Counter from 'yet-another-react-lightbox/plugins/counter';
+import dynamic from 'next/dynamic';
 
-import 'yet-another-react-lightbox/styles.css';
-import 'yet-another-react-lightbox/plugins/counter.css';
+const MediaGalleryLightbox = dynamic(() => import('./MediaGalleryLightbox'), {
+  ssr: false,
+});
 
 type MediaProps = string | { url: string; caption?: string };
 
 interface MediaGalleryProps {
   media: MediaProps | MediaProps[];
+  width?: number;
+  height?: number;
+  priority?: boolean;
 }
 
-export default function MediaGallery({ media }: MediaGalleryProps) {
+export default function MediaGallery({
+  media,
+  width = 800,
+  height = 600,
+  priority = false,
+}: MediaGalleryProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
 
@@ -79,8 +85,12 @@ export default function MediaGallery({ media }: MediaGalleryProps) {
             >
               <img
                 src={item.src}
-                alt={item.alt}
-                loading="lazy"
+                alt={item.alt || "ছবি"}
+                width={width}
+                height={height}
+                loading={priority && index === 0 ? "eager" : "lazy"}
+                decoding={priority && index === 0 ? "sync" : "async"}
+                fetchPriority={priority && index === 0 ? "high" : undefined}
                 className={`w-full h-full object-cover transition-transform duration-200 group-hover:scale-105 ${
                   isFirstLarge ? 'aspect-auto' : 'aspect-4/3'
                 }`}
@@ -97,36 +107,15 @@ export default function MediaGallery({ media }: MediaGalleryProps) {
       </div>
 
       {/* লাইটবক্স */}
-      <Lightbox
-        open={isOpen}
-        close={() => setIsOpen(false)}
-        index={photoIndex}
-        slides={items}
-        plugins={[Zoom, Download, Counter]}
-        zoom={{
-          scrollToZoom: true,
-          maxZoomPixelRatio: 3,
-        }}
-        counter={{ style: { top: 0, left: 0 } }}
-        carousel={{ finite: items.length === 1 }}
-        
-        // 🔹 ডাউনলোড ইভেন্ট ওভাররাইড করা হলো
-     // 🔹 ডাউনলোড ইভেন্ট ওভাররাইড করা হলো
-        on={{
-          download: ({ index }) => {
-            // index ব্যবহার করে items অ্যারে থেকে সোর্স বের করছি
-            const currentSlide = items[index];
-            if (currentSlide && currentSlide.src) {
-              handleForceDownload(currentSlide.src);
-            }
-          }
-        }}
-        
-        render={{
-          buttonPrev: items.length <= 1 ? () => null : undefined,
-          buttonNext: items.length <= 1 ? () => null : undefined,
-        }}
-      />
+      {isOpen && (
+        <MediaGalleryLightbox
+          open={isOpen}
+          close={() => setIsOpen(false)}
+          index={photoIndex}
+          slides={items}
+          onForceDownload={handleForceDownload}
+        />
+      )}
     </div>
   );
 }

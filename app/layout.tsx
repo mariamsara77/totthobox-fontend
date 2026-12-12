@@ -7,6 +7,7 @@ import { AppProviders } from "./providers";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/appearance";
 import TagManager from "@/components/partials/TagManager";
 import RouteTracker from "@/components/analytics/RouteTracker";
+import DeferredGtm from "@/components/analytics/DeferredGtm";
 import TrackingRouteTracker from "@/components/tracking/RouteTracker";
 import InstallPWA from "@/components/InstallPWA";
 import NetworkStatus from "@/components/NetworkStatus";
@@ -242,14 +243,8 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* ONE GTM Container loaded once in root layout via official bootstrap snippet */}
-        <Script
-          id="google-tag-manager"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(GTM_ID)});`,
-          }}
-        />
+        {/* GTM container deferred until user interaction or idle */}
+        <DeferredGtm gtmId={GTM_ID} />
         {/* AdSense script is loaded on demand inside AdUnit only after env + certified CMP consent */}
       </head>
       <body

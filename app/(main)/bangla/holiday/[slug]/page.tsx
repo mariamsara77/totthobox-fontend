@@ -230,6 +230,9 @@ export default async function HolidayShowPage({
       {(holiday.images?.length > 0 || holiday.image_url) && (
         <div className="rounded-xl overflow-hidden mb-6">
           <MediaGallery
+            priority
+            width={800}
+            height={450}
             media={
               holiday.images && holiday.images.length > 0
                 ? holiday.images.map((img: any) => ({
