@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllCountries } from "@/lib/countries";
+import { isIndexableCountrySlug } from "@/config/indexable-countries";
+import { isNonCanonicalTourismSlug } from "@/config/duplicate-landmarks";
 import {
   isCommunityPostIndexable,
   isCommunityPostPublished,
@@ -78,6 +80,7 @@ const publicRoutes = [
   "/signs/trafik-sain",
   "/signs/agun",
   "/contact/police",
+  "/contact/fire-service",
 ];
 
 function hasIndexableContent(item: unknown): boolean {
@@ -343,6 +346,82 @@ async function fetchIndexableCommunityPosts(
   return entries;
 }
 
+/**
+ * People list endpoint omits full `bio` / `histories`,
+ * so verify each person against their detail record before emitting.
+ */
+async function fetchIndexablePeople(
+  revalidateSeconds = 86400,
+  maxPages = 20,
+  timeoutMs = 8000,
+): Promise<SitemapSlugEntry[]> {
+  const candidates: Array<{ item: Record<string, unknown>; slug: string }> = [];
+  const seen = new Set<string>();
+  const perPage = 50;
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const json = await fetchJsonWithTimeout(
+      `${API_BASE}/api/people?per_page=${perPage}&page=${page}`,
+      revalidateSeconds,
+      timeoutMs,
+    );
+    if (!json) break;
+
+    const source = extractItems(json);
+    for (const item of source) {
+      if (!isRecord(item)) continue;
+      const slug = typeof item.slug === "string" ? item.slug.trim() : "";
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      candidates.push({ item, slug });
+    }
+
+    if (source.length === 0 || !hasMorePages(json)) break;
+  }
+
+  const entries: SitemapSlugEntry[] = [];
+  const BATCH_SIZE = 5;
+
+  for (let i = 0; i < candidates.length; i += BATCH_SIZE) {
+    const batch = candidates.slice(i, i + BATCH_SIZE);
+    const resolved = await Promise.all(
+      batch.map(async ({ item, slug }) => {
+        const detailJson = await fetchJsonWithTimeout(
+          `${API_BASE}/api/people/${encodeURIComponent(slug)}`,
+          revalidateSeconds,
+          5000,
+        );
+        const person =
+          isRecord(detailJson) && isRecord(detailJson.data)
+            ? detailJson.data
+            : null;
+        if (!person) return null;
+
+        const historiesText = Array.isArray(person.histories)
+          ? person.histories
+              .map((h) => (isRecord(h) && typeof h.title === "string" ? h.title : ""))
+              .join(" ")
+          : "";
+        const personText =
+          extractRecordText(person, ["name", "bio"]) + " " + historiesText;
+
+        if (isThinContent(personText, 300)) return null;
+
+        return {
+          slug: typeof person.slug === "string" && person.slug.trim() ? person.slug.trim() : slug,
+          updatedAt: parseRecordDate(person) ?? parseRecordDate(item),
+        };
+      }),
+    );
+
+    for (const entry of resolved) {
+      if (entry) entries.push(entry);
+    }
+  }
+
+  return entries;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries = publicRoutes.map((path) => ({
     url: `${SITE_URL}${path}`,
@@ -371,13 +450,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchSlugs("/api/establishment-bd", { includeItem: hasIndexableContent }),
     fetchSlugs("/api/islam/basic", { includeItem: hasIndexableContent }),
     fetchSlugs("/api/islam/dowan", { includeItem: hasIndexableDowaContent }),
-    fetchSlugs("/api/people", { includeItem: hasIndexableContent }),
+    fetchIndexablePeople(),
     fetchIndexableSigns(),
     fetchIndexableCommunityPosts(),
   ]);
 
+  const indexableCountries = countries.filter((country) =>
+    isIndexableCountrySlug(country.slug),
+  );
+  const canonicalTourism = tourism.filter(
+    (item) => !isNonCanonicalTourismSlug(item.slug),
+  );
+
   const dynamicEntries: MetadataRoute.Sitemap = [
-    ...countries.map((country) => ({
+    ...indexableCountries.map((country) => ({
       url: `${SITE_URL}/international/country/${encodeURIComponent(country.slug)}`,
       changeFrequency: "monthly" as const,
       priority: 0.6,
@@ -400,7 +486,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...tourism.map((item) => ({
+    ...canonicalTourism.map((item) => ({
       url: `${SITE_URL}/bangladesh/tourism/${encodeURIComponent(item.slug)}`,
       lastModified: item.updatedAt,
       changeFrequency: "monthly" as const,
