@@ -70,6 +70,18 @@ export default function NavbarHeader() {
             >
               কমিউনিটি
             </Link>
+            <Link
+              href="/tools/age-calculator"
+              className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              টুলস
+            </Link>
+            <Link
+              href="/converter/number-to-word"
+              className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              কনভার্টার
+            </Link>
           </nav>
         </div>
 
