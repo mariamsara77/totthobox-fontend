@@ -59,7 +59,9 @@ function readLocalDraft(editSlug: string | null): LocalDraft | null {
       body: typeof parsed.body === "string" ? parsed.body : "",
       excerpt: typeof parsed.excerpt === "string" ? parsed.excerpt : "",
       categorySlug:
-        typeof parsed.categorySlug === "string" ? parsed.categorySlug : "general",
+        typeof parsed.categorySlug === "string"
+          ? parsed.categorySlug
+          : "general",
       tags: Array.isArray(parsed.tags) ? parsed.tags.slice(0, 5) : [],
     };
   } catch {
@@ -219,7 +221,7 @@ export default function PostComposerClient() {
         cooldownMs: 20_000,
         text: plainBody,
         minLength: 20,
-        maxExternalLinks: 2,
+        maxExternalLinks: 12,
       });
       if (spamError) {
         toast.error(spamError);
@@ -258,7 +260,9 @@ export default function PostComposerClient() {
             : "পোস্ট সফলভাবে প্রকাশিত হয়েছে!",
       );
       router.push(
-        saved?.slug ? `/community/${encodeURIComponent(saved.slug)}` : "/community",
+        saved?.slug
+          ? `/community/${encodeURIComponent(saved.slug)}`
+          : "/community",
       );
     } catch (err) {
       toast.error(
@@ -382,7 +386,9 @@ export default function PostComposerClient() {
               <BookOpen className="size-5 shrink-0" aria-hidden="true" />
               <div>
                 <p className="text-sm font-semibold">আর্টিকেল / ব্লগ লিখুন</p>
-                <p className="text-xs opacity-80">গাইড বা অভিজ্ঞতা শেয়ার করুন</p>
+                <p className="text-xs opacity-80">
+                  গাইড বা অভিজ্ঞতা শেয়ার করুন
+                </p>
               </div>
             </button>
           </div>
@@ -589,32 +595,32 @@ export default function PostComposerClient() {
                 কমিউনিটি নীতিমালা দেখুন
               </Link>
               <div className="flex flex-wrap items-center gap-2.5">
-              {!editId && status === "published" && (
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => savePost("draft")}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--surface-border)] px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-400/10 disabled:opacity-60 dark:text-zinc-300"
-                >
-                  <FileText className="size-4" aria-hidden="true" />
-                  খসড়া রাখুন
-                </button>
-              )}
+                {!editId && status === "published" && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => savePost("draft")}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--surface-border)] px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-400/10 disabled:opacity-60 dark:text-zinc-300"
+                  >
+                    <FileText className="size-4" aria-hidden="true" />
+                    খসড়া রাখুন
+                  </button>
+                )}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
-              >
-                <Send className="size-4" aria-hidden="true" />
-                {submitting
-                  ? "সংরক্ষণ হচ্ছে..."
-                  : editId
-                    ? "পরিবর্তন সংরক্ষণ করুন"
-                    : status === "draft"
-                      ? "খসড়া সংরক্ষণ করুন"
-                      : "প্রকাশ করুন"}
-              </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                >
+                  <Send className="size-4" aria-hidden="true" />
+                  {submitting
+                    ? "সংরক্ষণ হচ্ছে..."
+                    : editId
+                      ? "পরিবর্তন সংরক্ষণ করুন"
+                      : status === "draft"
+                        ? "খসড়া সংরক্ষণ করুন"
+                        : "প্রকাশ করুন"}
+                </button>
               </div>
             </div>
           </div>

@@ -200,8 +200,7 @@ function AnswerItem({
     answer.is_accepted || post.accepted_answer_id === answer.id,
   );
   const isQuestion = post.type === "question";
-  const answerSlug =
-    typeof answer.slug === "string" ? answer.slug.trim() : "";
+  const answerSlug = typeof answer.slug === "string" ? answer.slug.trim() : "";
   const liveAnswerViews = useTrackView({
     type: "community_answer",
     slug: answerSlug,
@@ -420,11 +419,7 @@ function AnswerItem({
             </button>
           </>
         )}
-        <ReportContentButton
-          targetType="answer"
-          targetId={answer.id}
-          compact
-        />
+        <ReportContentButton targetType="answer" targetId={answer.id} compact />
       </div>
 
       {/* Nested Reply Form */}
@@ -574,7 +569,7 @@ export default function PostDetailClient({
       cooldownMs: 15_000,
       text: newAnswer,
       minLength: 15,
-      maxExternalLinks: 2,
+      maxExternalLinks: 12,
     });
     if (spamError) {
       toast.error(spamError);
