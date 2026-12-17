@@ -170,8 +170,8 @@ export default function RegisterContent() {
     event.preventDefault();
     setErrors({});
 
-    if (otp.length !== 4) {
-      setErrors({ otp: "৪ ডিজিটের কোড দিন।" });
+    if (otp.length !== 6) {
+      setErrors({ otp: "৬ ডিজিটের কোড দিন।" });
       return;
     }
 
@@ -210,7 +210,7 @@ export default function RegisterContent() {
         <p className="text-sm opacity-50">
           {step === "form"
             ? "আপনার তথ্য দিয়ে রেজিস্ট্রেশন সম্পন্ন করুন"
-            : "আপনার ইমেইলে পাঠানো ৪ ডিজিটের কোডটি দিন"}
+            : "আপনার ইমেইলে পাঠানো ৬ ডিজিটের কোডটি দিন"}
         </p>
       </div>
 
@@ -386,13 +386,13 @@ export default function RegisterContent() {
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={4}
+              maxLength={6}
               value={otp}
               onChange={(event) => {
                 setOtp(event.target.value.replace(/\D/g, ""));
                 setErrors((prev) => ({ ...prev, otp: "" }));
               }}
-              placeholder="••••"
+              placeholder="••••••"
               className="w-full max-w-xs rounded-full border border-zinc-400/25 bg-zinc-400/10 px-4 py-3.5 text-center text-2xl font-bold tracking-[0.4em] outline-none transition focus:border-zinc-400/50 focus:ring-2 focus:ring-zinc-400/10"
             />
           </div>
@@ -402,7 +402,7 @@ export default function RegisterContent() {
 
           <button
             type="submit"
-            disabled={loading || otp.length !== 4}
+            disabled={loading || otp.length !== 6}
             className="w-full rounded-full bg-zinc-400/25 px-4 py-2.5 font-semibold text-zinc-950 transition hover:bg-zinc-400/50 disabled:opacity-60 dark:text-white"
           >
             {loading ? "যাচাই করা হচ্ছে..." : "যাচাই ও অ্যাকাউন্ট তৈরি"}
