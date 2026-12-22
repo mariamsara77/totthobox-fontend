@@ -67,7 +67,10 @@ const PARTS = parse(`
 // ে ও ৈ: start = shobder shurute, mid = shobder bhitore.
 // Glyph chart dekhe matra-wala code ta "mid" e boshan.
 // U+00AD (soft hyphen) diben na: browser e adrishyo.
-const E_KAR = { start: "®", mid: "®" };
+const E_KAR = {
+  start: "®",
+  mid: "\u00AD",
+};
 const OI_KAR = { start: "¯", mid: "¯" };
 const I_KAR = "¢";
 const REPH = "Ñ";
@@ -199,10 +202,9 @@ export const convertToAnsi = (text: string): string =>
 
 const PRE_MARK: Record<string, string> = {
   [I_KAR]: "\uE001",
-  "®": "\uE002", "\u00AD": "\uE002",
-  "¯": "\uE003", "°": "\uE003",
-  [E_KAR.mid]: "\uE002",
-  [OI_KAR.mid]: "\uE003",
+  "®": "\uE002",
+  "¯": "\uE003",
+  "°": "\uE003",
 };
 const MARK_KAR = ["", "ি", "ে", "ৈ"];
 const REPH_MARK = "\uE010";

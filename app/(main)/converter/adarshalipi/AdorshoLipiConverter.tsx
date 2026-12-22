@@ -22,8 +22,9 @@ const ANSI_FONT = "AdarshaLipiExp";
 const ENGLISH_FONT = "Times New Roman";
 
 // browser 00AD dekhay na, tai screen e E000
-const toScreen = (s: string) => s.replace(/\u00AD/g, "\uE000");
-const fromScreen = (s: string) => s.replace(/\uE000/g, "\u00AD");
+const toScreen = (s: string) => s.replace(/[\u00AD\uE000]/g, "®");
+
+const fromScreen = (s: string) => s.replace(/[\u00AD\uE000]/g, "®");
 
 const escapeHtml = (s: string) =>
   s
@@ -128,7 +129,7 @@ export default function AdorshoLipiConverter() {
     const html = segments
       .map(
         (s) =>
-          `<span style="font-family:'${s.english ? ENGLISH_FONT : ANSI_FONT}'">${escapeHtml(s.text)}</span>`,
+          `<span style="font-family:'${s.english ? ENGLISH_FONT : ANSI_FONT}'">${escapeHtml(toScreen(s.text))}</span>`,
       )
       .join("");
     try {
