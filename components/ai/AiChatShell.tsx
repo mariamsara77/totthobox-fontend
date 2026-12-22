@@ -33,7 +33,7 @@ export default function AiChatShell({
       {/* Sidebar Area */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-30 h-full bg-zinc-100 dark:bg-zinc-400/10 overflow-hidden transition-all duration-300 ease-in-out
+          fixed inset-y-0 left-0 z-30 h-full bg-zinc-400/10 overflow-hidden transition-all duration-300 ease-in-out
           md:static md:shrink-0
           ${
             isOpen

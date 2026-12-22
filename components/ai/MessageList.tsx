@@ -5,6 +5,7 @@ import { ArrowDown, AlertTriangle, Sparkles } from "lucide-react";
 import MessageBubble from "./MessageBubble";
 import type { ChatMessage } from "./ChatPanel";
 import { useAuth } from "@/context/AuthContext";
+import ThinkingIndicator from "./ThinkingIndicator";
 
 type Props = {
   messages: ChatMessage[];
@@ -76,7 +77,9 @@ export default function MessageList({
             <div className="rounded-2xl border border-sky-500/15 bg-sky-500/10 p-3 text-sky-600 dark:text-sky-300">
               <Sparkles aria-hidden="true" className="h-6 w-6" />
             </div>
-            <p className="text-sm font-medium">আমি আপনাকে কিভাবে সাহায্য করতে পারি?</p>
+            <p className="text-sm font-medium">
+              আমি আপনাকে কিভাবে সাহায্য করতে পারি?
+            </p>
             <p className="max-w-xs text-xs text-zinc-500">
               আপনার প্রশ্ন লিখুন, অথবা ছবি যুক্ত করুন।
             </p>
@@ -99,31 +102,7 @@ export default function MessageList({
           />
         ))}
 
-        {isTyping && (
-          <div
-            className="flex w-full justify-start py-2 sm:py-3"
-            role="status"
-            aria-live="polite"
-            aria-label="AI উত্তর তৈরি করছে"
-          >
-            <div className="flex max-w-[92%] items-center gap-3 rounded-2xl border border-zinc-200/70 bg-white/75 px-3.5 py-3 dark:border-zinc-800/70 dark:bg-zinc-900/50 sm:px-4">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-300">
-                <Sparkles aria-hidden="true" className="h-4 w-4 animate-pulse" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-sm text-zinc-700 dark:text-zinc-200">
-                  তথ্যবক্স এআই উত্তর তৈরি করছে…
-                </span>
-                <span className="mt-1 flex h-2 items-center gap-1" aria-hidden="true">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sky-500 [animation-delay:0ms]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sky-500 [animation-delay:120ms]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sky-500 [animation-delay:240ms]" />
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
+        {isTyping && <ThinkingIndicator />}
         {error && (
           <div className="flex justify-start pb-3">
             <div

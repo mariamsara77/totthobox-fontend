@@ -55,7 +55,7 @@ export default function MessageBubble({
       className={`ai-msg-pop group flex w-full min-w-0 items-start gap-2 ${isUser ? "justify-end" : "justify-start"}`}
     >
       {!isUser && (
-        <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-sky-500/15 bg-sky-500/10 text-sky-600 dark:text-sky-300">
+        <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-400/10 text-sky-600 dark:text-sky-300">
           <Sparkles aria-hidden="true" className="h-4 w-4" />
         </div>
       )}
@@ -85,8 +85,8 @@ export default function MessageBubble({
         <div
           className={
             isUser
-              ? "mb-4 min-w-0 overflow-hidden rounded-2xl rounded-tr-md border border-sky-500/15 bg-sky-500/10 px-3.5 py-3 text-zinc-900 dark:text-zinc-100 sm:px-4"
-              : "mb-4 min-w-0 overflow-hidden rounded-2xl border border-zinc-200/70 bg-white/70 px-3.5 py-3 dark:border-zinc-800/70 dark:bg-zinc-900/40 sm:px-4"
+              ? "mb-4 min-w-0 overflow-hidden rounded-2xl rounded-tr-md bg-zinc-400/10 p-2"
+              : "mb-4 min-w-0 overflow-hidden"
           }
         >
           {!editing ? (
@@ -115,7 +115,10 @@ export default function MessageBubble({
                         className="shrink-0 rounded-full p-1 transition hover:bg-sky-500/10"
                         aria-label="পুরো বার্তা দেখুন"
                       >
-                        <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5"
+                        />
                       </button>
                     </div>
                   ) : (
@@ -128,7 +131,10 @@ export default function MessageBubble({
                             className="rounded-full p-1 transition hover:bg-sky-500/10"
                             aria-label="বার্তা ছোট করুন"
                           >
-                            <ChevronUp aria-hidden="true" className="h-3.5 w-3.5" />
+                            <ChevronUp
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5"
+                            />
                           </button>
                         </div>
                       )}

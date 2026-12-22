@@ -120,16 +120,30 @@ export default function HistoryShowClient({ history }: Props) {
         }}
       />
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400"
+      >
+        <Link
+          href="/"
+          className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline"
+        >
           হোম
         </Link>
         <span aria-hidden="true">/</span>
-        <Link href="/bangladesh/history" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
-          ঐতিহাসিক স্থান
+        <Link
+          href="/bangladesh/history"
+          className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline"
+        >
+          বাংলাদেশের ইতিহাস
         </Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{history.title}</span>
+        <span
+          aria-current="page"
+          className="truncate font-medium text-zinc-900 dark:text-zinc-100"
+        >
+          {history.title}
+        </span>
       </nav>
 
       {/* Header */}
@@ -223,7 +237,9 @@ export default function HistoryShowClient({ history }: Props) {
         {history.description ? (
           <div
             className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
-            dangerouslySetInnerHTML={{ __html: normalizeArticleHtml(history.description) }}
+            dangerouslySetInnerHTML={{
+              __html: normalizeArticleHtml(history.description),
+            }}
           />
         ) : (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -258,19 +274,34 @@ export default function HistoryShowClient({ history }: Props) {
       >
         <h2 className="text-base font-bold">সংশ্লিষ্ট বাংলাদেশ তথ্য</h2>
         <div className="flex flex-wrap gap-2 text-xs">
-          <Link href="/bangladesh/history" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          <Link
+            href="/bangladesh/history"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
             বাংলাদেশের ইতিহাস
           </Link>
-          <Link href="/bangladesh/tourism" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          <Link
+            href="/bangladesh/tourism"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
             পর্যটন কেন্দ্র
           </Link>
-          <Link href="/bangladesh/establishment" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          <Link
+            href="/bangladesh/establishment"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
             জাতীয় স্থাপনা
           </Link>
-          <Link href="/bangladesh/public-figure" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          <Link
+            href="/bangladesh/public-figure"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
             বিশিষ্ট ব্যক্তিত্ব
           </Link>
-          <Link href="/bangladesh/introduction" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          <Link
+            href="/bangladesh/introduction"
+            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
             বাংলাদেশ পরিচিতি
           </Link>
         </div>

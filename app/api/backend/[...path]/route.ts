@@ -30,6 +30,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       extraHeaders["X-Visitor-Id"] = visitorId;
     }
 
+    const isAiSlowRoute =
+      path[0] === "ai" &&
+      ["ask", "regenerate", "edit-regenerate"].includes(path[1] ?? "");
+
     let laravelRes: Response;
     try {
       laravelRes = await laravelFetch(`/${path.join("/")}${request.nextUrl.search}`, {
@@ -37,11 +41,21 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
         token,
         headers: extraHeaders,
         body,
+        timeoutMs: isAiSlowRoute ? 60000 : 12000,
       });
-    } catch {
+    } catch (err) {
+      const isTimeout = err instanceof Error && err.name === "AbortError";
+      console.error("Backend proxy fetch error:", path.join("/"), err);
+
       return NextResponse.json(
-        { success: false, data: [], message: "Backend সার্ভারে সংযোগ করা যায়নি।" },
-        { status: 200, headers }
+        {
+          success: false,
+          data: [],
+          message: isTimeout
+            ? "AI উত্তর দিতে একটু বেশি সময় নিচ্ছে। আবার চেষ্টা করুন।"
+            : "Backend সার্ভারে সংযোগ করা যায়নি।",
+        },
+        { status: isTimeout ? 504 : 502, headers }
       );
     }
 

@@ -72,6 +72,11 @@ export default function ChatPanel({
   const [newMessageId, setNewMessageId] = useState<string | number | null>(
     null,
   );
+  const [lastFailedAsk, setLastFailedAsk] = useState<{
+    question: string;
+    imageBase64?: string | null;
+    imageMime?: string | null;
+  } | null>(null);
 
   // 🛠️ ফিক্স ১: সব API Request-এর জন্য Authorization Header তৈরি করার ফাংশন
   const getHeaders = useCallback(
@@ -106,8 +111,7 @@ export default function ChatPanel({
       if (isGuest && (status === 429 || remaining === 0)) {
         setGuestRemaining(0);
         openLoginModal({
-          reason:
-            "ফ্রি ব্যবহারের সীমা শেষ হয়েছে। আরও ব্যবহার করতে লগইন করুন।",
+          reason: "ফ্রি ব্যবহারের সীমা শেষ হয়েছে। আরও ব্যবহার করতে লগইন করুন।",
         });
       }
     },
@@ -228,20 +232,23 @@ export default function ChatPanel({
         }));
         const visitorId = getVisitorId();
 
-        const res = await fetch(withVisitorId("/api/backend/ai/ask", visitorId), {
-          method: "POST",
-          credentials: "include",
-          headers: getHeaders(true, visitorId),
-          cache: "no-store",
-          body: JSON.stringify({
-            question: content || null,
-            image: imageBase64 || null,
-            image_mime: imageMime || null,
-            uuid: uuid || null,
-            visitor_id: visitorId,
-            history: isGuest ? history : null,
-          }),
-        });
+        const res = await fetch(
+          withVisitorId("/api/backend/ai/ask", visitorId),
+          {
+            method: "POST",
+            credentials: "include",
+            headers: getHeaders(true, visitorId),
+            cache: "no-store",
+            body: JSON.stringify({
+              question: content || null,
+              image: imageBase64 || null,
+              image_mime: imageMime || null,
+              uuid: uuid || null,
+              visitor_id: visitorId,
+              history: isGuest ? history : null,
+            }),
+          },
+        );
 
         const json = (await res.json().catch(() => null)) as AskResponse | null;
         const data = json?.data;
@@ -259,6 +266,7 @@ export default function ChatPanel({
           !data?.ai_message
         ) {
           setMessages((prev) => prev.filter((m) => m.id !== tempUserId));
+          setLastFailedAsk({ question: content, imageBase64, imageMime });
           setError(
             typeof json?.message === "string"
               ? json.message
@@ -267,6 +275,8 @@ export default function ChatPanel({
 
           return;
         }
+
+        setLastFailedAsk(null);
 
         if (data.session?.is_new && data.session.uuid) {
           setUuid(data.session.uuid);
@@ -281,8 +291,9 @@ export default function ChatPanel({
           return [...withoutTmp, data.user_message!, data.ai_message!];
         });
         setNewMessageId(data.ai_message.id);
-      } catch (e) {
+      } catch {
         setMessages((prev) => prev.filter((m) => m.id !== tempUserId));
+        setLastFailedAsk({ question: content, imageBase64, imageMime });
         setError("উত্তর পেতে সমস্যা হচ্ছে — আবার চেষ্টা করুন।");
       } finally {
         setIsTyping(false);
@@ -321,13 +332,16 @@ export default function ChatPanel({
 
     try {
       const visitorId = getVisitorId();
-      const res = await fetch(withVisitorId("/api/backend/ai/regenerate", visitorId), {
-        method: "POST",
-        credentials: "include",
-        headers: getHeaders(true, visitorId),
-        cache: "no-store",
-        body: JSON.stringify({ uuid, visitor_id: visitorId }),
-      });
+      const res = await fetch(
+        withVisitorId("/api/backend/ai/regenerate", visitorId),
+        {
+          method: "POST",
+          credentials: "include",
+          headers: getHeaders(true, visitorId),
+          cache: "no-store",
+          body: JSON.stringify({ uuid, visitor_id: visitorId }),
+        },
+      );
       const json = (await res.json().catch(() => null)) as AskResponse | null;
       const data = json?.data;
       const guestUsage = data?.guest_usage ?? json?.guest_usage;
@@ -386,18 +400,21 @@ export default function ChatPanel({
 
       try {
         const visitorId = getVisitorId();
-        const res = await fetch(withVisitorId("/api/backend/ai/edit-regenerate", visitorId), {
-          method: "POST",
-          credentials: "include",
-          headers: getHeaders(true, visitorId),
-          cache: "no-store",
-          body: JSON.stringify({
-            uuid,
-            visitor_id: visitorId,
-            message_id: messageId,
-            content: newContent,
-          }),
-        });
+        const res = await fetch(
+          withVisitorId("/api/backend/ai/edit-regenerate", visitorId),
+          {
+            method: "POST",
+            credentials: "include",
+            headers: getHeaders(true, visitorId),
+            cache: "no-store",
+            body: JSON.stringify({
+              uuid,
+              visitor_id: visitorId,
+              message_id: messageId,
+              content: newContent,
+            }),
+          },
+        );
         const json = (await res.json().catch(() => null)) as AskResponse | null;
         const data = json?.data;
         const guestUsage = data?.guest_usage ?? json?.guest_usage;
@@ -459,7 +476,19 @@ export default function ChatPanel({
           newMessageId={newMessageId}
           onRegenerate={regenerateLast}
           onEditRegenerate={editAndRegenerate}
-          onRetry={regenerateLast}
+          onRetry={() => {
+            if (lastFailedAsk) {
+              const payload = lastFailedAsk;
+              setLastFailedAsk(null);
+              void ask(
+                payload.question,
+                payload.imageBase64,
+                payload.imageMime,
+              );
+            } else {
+              void regenerateLast();
+            }
+          }}
         />
 
         <ChatInput

@@ -16,7 +16,7 @@ interface LaravelFetchInit extends Omit<RequestInit, "headers"> {
 }
 
 export async function laravelFetch(path: string, init: LaravelFetchInit = {}): Promise<Response> {
-  const { token, headers, timeoutMs = 9000, ...rest } = init;
+  const { token, headers, timeoutMs = 15000, ...rest } = init;
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const isFormData = rest.body instanceof FormData;
 
@@ -43,8 +43,13 @@ export async function laravelFetch(path: string, init: LaravelFetchInit = {}): P
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
+  const onAbort = () => controller.abort();
   if (rest.signal) {
-    rest.signal.addEventListener("abort", () => controller.abort(), { once: true });
+    if (rest.signal.aborted) {
+      controller.abort();
+    } else {
+      rest.signal.addEventListener("abort", onAbort, { once: true });
+    }
   }
 
   try {
@@ -56,6 +61,7 @@ export async function laravelFetch(path: string, init: LaravelFetchInit = {}): P
     });
   } finally {
     clearTimeout(timeoutId);
+    rest.signal?.removeEventListener("abort", onAbort);
   }
 }
 
