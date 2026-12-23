@@ -423,14 +423,13 @@ img, svg, video, canvas, audio, iframe, embed, object {
 }
 
 @font-face {
-  font-family: 'Adorsholipi Exp';
-  src: url('/fonts/adorsholipi-exp.woff2') format('woff2');
-  font-weight: 400;
+  font-family: "AdarshaLipiExpFixed";
+  src: url("/fonts/ALIPI_EX_v2.ttf") format("truetype");
   font-display: swap;
 }
 
 .adorsholipi-exp {
-  font-family: 'Adorsholipi Exp', serif;
+  font-family: "AdarshaLipiExpFixed", sans-serif;
 }
 
 /* =========================================

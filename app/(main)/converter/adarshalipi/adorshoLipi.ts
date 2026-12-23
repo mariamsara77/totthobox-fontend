@@ -146,6 +146,8 @@ const normalizeBangla = (text: string) =>
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
 
+    .replace(/[\u2013\u2014]/g, "-")
+
     // ো এবং ৌ normalize
     .replace(/\u09C7\u09BE/g, "\u09CB")
     .replace(/\u09C7\u09D7/g, "\u09CC");
@@ -186,14 +188,13 @@ function banglaToAnsi(text: string): string {
 }
 
 export const convertToAnsiSegments = (text: string): Segment[] =>
-  split(text, ENGLISH).flatMap((s) =>
+  split(text.replace(/[\u2013\u2014]/g, "-"), ENGLISH).flatMap((s) =>
     s.english
       ? [s]
       : split(s.text, FOREIGN).map((p) =>
           p.english ? p : { text: banglaToAnsi(p.text), english: false },
         ),
   );
-
 // (function-er naam ager motoi)
 export const convertToAnsi = (text: string): string =>
   convertToAnsiSegments(text).map((s) => s.text).join("");
@@ -203,6 +204,8 @@ export const convertToAnsi = (text: string): string =>
 const PRE_MARK: Record<string, string> = {
   [I_KAR]: "\uE001",
   "®": "\uE002",
+  "\u00AD": "\uE002",
+  "\uE000": "\uE002",
   "¯": "\uE003",
   "°": "\uE003",
 };
@@ -233,6 +236,13 @@ function ansiToBangla(text: string): string {
     )
     .replace(/[\uE001-\uE003]/g, karOf)
     .replace(/\uE010/g, "র্")
+    // হসন্ত (্) বা চন্দ্রবিন্দু (ঁ)-এর আগে ভুল ফাঁকা/NBSP/ZWSP থাকলে সরানো
+    .replace(/[ \u00A0\u200B]+(?=[\u0981-\u0983\u09BC\u09BE-\u09CD\u09D7])/g, "")
+    // ডাবল হসন্ত (্্) রোধ করা
+    .replace(/\u09CD{2,}/g, "\u09CD")
+    // ঁ/ং/ঃ স্বরচিহ্নের আগে চলে এলে সেগুলোকে স্বরচিহ্নের পরে নেওয়া (যাতে ো/ৌ এবং কার না ভাঙে)
+        // ঁ/ং/ঃ স্বরচিহ্নের আগে চলে এলে সেগুলোকে স্বরচিহ্নের পরে নেওয়া (যাতে ো/ৌ এবং কার না ভাঙে)
+    .replace(/([\u0981-\u0983]+)([\u09BE-\u09CC\u09D7]+)/g, "$2$1")
     .replace(/\u09C7\u09BE/g, "\u09CB")
     .replace(/\u09C7\u09D7/g, "\u09CC")
     .replace(/অা/g, "আ")
