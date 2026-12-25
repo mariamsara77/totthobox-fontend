@@ -13,13 +13,17 @@ import {
   applyAppearanceToDocument,
   DEFAULT_APPEARANCE,
   DENSITY_STORAGE_KEY,
+  FONT_FAMILY_STORAGE_KEY,
   FONT_SIZE_STORAGE_KEY,
+  LINE_HEIGHT_STORAGE_KEY,
   RADIUS_STORAGE_KEY,
   REDUCE_MOTION_STORAGE_KEY,
   resolveEffectiveTheme,
   resolveStoredAccentId,
   resolveStoredDensity,
+  resolveStoredFontFamily,
   resolveStoredFontSize,
+  resolveStoredLineHeight,
   resolveStoredRadius,
   resolveStoredReduceMotion,
   resolveStoredShowBorders,
@@ -31,7 +35,9 @@ import {
   type AccentId,
   type AppearancePreferences,
   type DensityPreset,
+  type FontFamilyPreset,
   type FontSizePreset,
+  type LineHeightPreset,
   type RadiusPreset,
   type ResolvedThemeMode,
   type SidebarStyle,
@@ -45,7 +51,9 @@ interface AppearanceContextValue extends AppearancePreferences {
   setAccent: (accent: AccentId) => void;
   setRadius: (radius: RadiusPreset) => void;
   setDensity: (density: DensityPreset) => void;
+  setFontFamily: (fontFamily: FontFamilyPreset) => void;
   setFontSize: (fontSize: FontSizePreset) => void;
+  setLineHeight: (lineHeight: LineHeightPreset) => void;
   setReduceMotion: (reduceMotion: boolean) => void;
   setSidebarStyle: (sidebarStyle: SidebarStyle) => void;
   setShowBorders: (showBorders: boolean) => void;
@@ -89,8 +97,14 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       const density = resolveStoredDensity(
         window.localStorage.getItem(DENSITY_STORAGE_KEY),
       );
+      const fontFamily = resolveStoredFontFamily(
+        window.localStorage.getItem(FONT_FAMILY_STORAGE_KEY),
+      );
       const fontSize = resolveStoredFontSize(
         window.localStorage.getItem(FONT_SIZE_STORAGE_KEY),
+      );
+      const lineHeight = resolveStoredLineHeight(
+        window.localStorage.getItem(LINE_HEIGHT_STORAGE_KEY),
       );
       const rawReduce = window.localStorage.getItem(REDUCE_MOTION_STORAGE_KEY);
       const reduceMotion =
@@ -110,7 +124,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         accent,
         radius,
         density,
+        fontFamily,
         fontSize,
+        lineHeight,
         reduceMotion,
         sidebarStyle,
         showBorders,
@@ -134,8 +150,12 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
           next.radius = resolveStoredRadius(event.newValue);
         } else if (event.key === DENSITY_STORAGE_KEY) {
           next.density = resolveStoredDensity(event.newValue);
+        } else if (event.key === FONT_FAMILY_STORAGE_KEY) {
+          next.fontFamily = resolveStoredFontFamily(event.newValue);
         } else if (event.key === FONT_SIZE_STORAGE_KEY) {
           next.fontSize = resolveStoredFontSize(event.newValue);
+        } else if (event.key === LINE_HEIGHT_STORAGE_KEY) {
+          next.lineHeight = resolveStoredLineHeight(event.newValue);
         } else if (event.key === REDUCE_MOTION_STORAGE_KEY) {
           next.reduceMotion = resolveStoredReduceMotion(event.newValue);
         } else if (event.key === SIDEBAR_STYLE_STORAGE_KEY) {
@@ -205,9 +225,19 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       updatePref("density", DENSITY_STORAGE_KEY, density),
     [updatePref],
   );
+  const setFontFamily = useCallback(
+    (fontFamily: FontFamilyPreset) =>
+      updatePref("fontFamily", FONT_FAMILY_STORAGE_KEY, fontFamily),
+    [updatePref],
+  );
   const setFontSize = useCallback(
     (fontSize: FontSizePreset) =>
       updatePref("fontSize", FONT_SIZE_STORAGE_KEY, fontSize),
+    [updatePref],
+  );
+  const setLineHeight = useCallback(
+    (lineHeight: LineHeightPreset) =>
+      updatePref("lineHeight", LINE_HEIGHT_STORAGE_KEY, lineHeight),
     [updatePref],
   );
   const setReduceMotion = useCallback(
@@ -234,7 +264,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     safeSetStorage(ACCENT_STORAGE_KEY, DEFAULT_APPEARANCE.accent);
     safeSetStorage(RADIUS_STORAGE_KEY, DEFAULT_APPEARANCE.radius);
     safeSetStorage(DENSITY_STORAGE_KEY, DEFAULT_APPEARANCE.density);
+    safeSetStorage(FONT_FAMILY_STORAGE_KEY, DEFAULT_APPEARANCE.fontFamily);
     safeSetStorage(FONT_SIZE_STORAGE_KEY, DEFAULT_APPEARANCE.fontSize);
+    safeSetStorage(LINE_HEIGHT_STORAGE_KEY, DEFAULT_APPEARANCE.lineHeight);
     safeSetStorage(
       REDUCE_MOTION_STORAGE_KEY,
       String(DEFAULT_APPEARANCE.reduceMotion),
@@ -259,7 +291,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         setAccent,
         setRadius,
         setDensity,
+        setFontFamily,
         setFontSize,
+        setLineHeight,
         setReduceMotion,
         setSidebarStyle,
         setShowBorders,

@@ -82,6 +82,10 @@ export default function MyPostEditClient({ postId }: MyPostEditClientProps) {
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [resolvedPostId, setResolvedPostId] = useState<number | null>(() => {
+    const parsed = Number(postId);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  });
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -121,6 +125,9 @@ export default function MyPostEditClient({ postId }: MyPostEditClientProps) {
         setCategorySlug(resolvedCat);
         setTags(resolvedTags);
         setStatus(resolvedStatus);
+        if (typeof post.id === "number" && post.id > 0) {
+          setResolvedPostId(post.id);
+        }
         setExistingImages(getPostImagesWithMeta(post));
         setExistingAttachments(getPostAttachments(post));
 
@@ -572,6 +579,10 @@ export default function MyPostEditClient({ postId }: MyPostEditClientProps) {
             id="edit-body"
             value={body}
             onChange={setBody}
+            previewTitle={title}
+            ownerType="community_post"
+            ownerId={resolvedPostId}
+            postTitle={title}
             minHeightClass={type === "article" ? "min-h-80" : "min-h-60"}
           />
           {renderFieldError("body")}

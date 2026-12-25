@@ -21,11 +21,12 @@ import {
   createCommunityPost,
   fetchCommunityPostBySlug,
   getPostAttachments,
-  getPostImages,
+  getPostImagesWithMeta,
   getPostTags,
   stripPostFormatting,
   updateCommunityPost,
   type NormalizedCommunityAttachment,
+  type NormalizedCommunityImage,
 } from "@/lib/community";
 import { RichTextEditor } from "@/components/community/RichTextEditor";
 import {
@@ -98,10 +99,12 @@ export default function PostComposerClient() {
 
   const [images, setImages] = useState<File[]>([]);
   const [attachments, setAttachments] = useState<File[]>([]);
-  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [existingImages, setExistingImages] = useState<NormalizedCommunityImage[]>([]);
   const [existingAttachments, setExistingAttachments] = useState<
     NormalizedCommunityAttachment[]
   >([]);
+  const [removedImageIds, setRemovedImageIds] = useState<number[]>([]);
+  const [removedAttachmentIds, setRemovedAttachmentIds] = useState<number[]>([]);
 
   const [editId, setEditId] = useState<number | null>(null);
   const [loadingEdit, setLoadingEdit] = useState(Boolean(editSlug));
@@ -152,7 +155,7 @@ export default function PostComposerClient() {
         setCategorySlug(cat);
         setTags(getPostTags(post).slice(0, 5));
         setStatus(post.status || "published");
-        setExistingImages(getPostImages(post));
+        setExistingImages(getPostImagesWithMeta(post));
         setExistingAttachments(getPostAttachments(post));
       })
       .catch(() => {
@@ -202,6 +205,56 @@ export default function PostComposerClient() {
     }
   };
 
+  const ensureDraftRecordId = async (): Promise<number | null> => {
+    if (editId && editId > 0) {
+      return editId;
+    }
+    if (!isLoggedIn) {
+      openLoginModal({ reason: "ছবি আপলোড করতে অনুগ্রহ করে লগইন করুন।" });
+      return null;
+    }
+    if (!title.trim()) {
+      toast.error("ছবি আপলোড করার আগে অনুগ্রহ করে পোস্টের শিরোনাম লিখুন।");
+      return null;
+    }
+
+    try {
+      const saved = await createCommunityPost({
+        type,
+        title: title.trim(),
+        body: stripPostFormatting(body) ? body.trim() : "<p>খসড়া</p>",
+        excerpt: excerpt.trim() || undefined,
+        category_slug: categorySlug,
+        tags,
+        status: "draft",
+      });
+      if (saved?.id) {
+        setEditId(saved.id);
+        if (typeof window !== "undefined") {
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
+          if (saved.slug) {
+            window.history.replaceState(
+              null,
+              "",
+              `/community/create?edit=${encodeURIComponent(saved.slug)}`,
+            );
+          }
+        }
+        toast.success("পোস্টটি খসড়া হিসেবে সংরক্ষিত হয়েছে, এখন ছবি যোগ হচ্ছে...");
+        return saved.id;
+      }
+      toast.error("পোস্টের রেকর্ড আইডি পাওয়া যায়নি।");
+      return null;
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "ছবি আপলোডের জন্য খসড়া তৈরি করা যায়নি।",
+      );
+      return null;
+    }
+  };
+
   const savePost = async (targetStatus: CommunityPostStatus) => {
     if (!isLoggedIn) {
       openLoginModal({ reason: "পোস্ট প্রকাশ করতে অনুগ্রহ করে লগইন করুন।" });
@@ -242,6 +295,12 @@ export default function PostComposerClient() {
         status: targetStatus,
         images: images.length > 0 ? images : undefined,
         attachments: attachments.length > 0 ? attachments : undefined,
+        remove_image_ids:
+          editId && removedImageIds.length > 0 ? removedImageIds : undefined,
+        remove_attachment_ids:
+          editId && removedAttachmentIds.length > 0
+            ? removedAttachmentIds
+            : undefined,
       };
 
       const saved = editId
@@ -280,7 +339,7 @@ export default function PostComposerClient() {
 
   if (loadingEdit) {
     return (
-      <div className="mx-auto max-w-3xl space-y-5 overflow-x-hidden px-3 py-6 sm:px-4 sm:py-8">
+      <div className="mx-auto max-w-4xl space-y-5 overflow-x-hidden px-3 py-6 sm:px-4 sm:py-8">
         <div className="h-6 w-40 animate-pulse rounded-lg bg-zinc-400/15" />
         <div className="h-9 w-2/3 animate-pulse rounded-lg bg-zinc-400/15" />
         <div className="h-12 animate-pulse rounded-xl bg-zinc-400/15" />
@@ -290,7 +349,7 @@ export default function PostComposerClient() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 overflow-x-hidden px-3 py-5 sm:px-4 sm:py-8">
+    <div className="mx-auto max-w-4xl space-y-6 overflow-x-hidden px-3 py-5 sm:px-4 sm:py-8">
       {/* Top navigation bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -412,7 +471,7 @@ export default function PostComposerClient() {
                   ? "যেমন: জমির শতাংশ থেকে কাঠায় রূপান্তর করার সঠিক সূত্র কী?"
                   : "যেমন: অনলাইনে আয়কর রিটার্ন দাখিলের সম্পূর্ণ গাইড"
               }
-              className="min-h-12 w-full rounded-xl border border-[var(--surface-border)] bg-zinc-400/10 px-4 py-2.5 text-base font-medium text-zinc-900 placeholder:font-normal placeholder:text-zinc-500 focus:border-[var(--accent-primary)] focus:bg-transparent focus:outline-none sm:text-lg dark:text-zinc-100 dark:placeholder:text-zinc-400"
+              className="min-h-13 w-full rounded-xl border border-[var(--surface-border)] bg-zinc-400/10 px-4 py-3 text-lg font-bold text-zinc-900 placeholder:font-normal placeholder:text-zinc-500 focus:border-[var(--accent-primary)] focus:bg-transparent focus:outline-none sm:text-xl dark:text-zinc-100 dark:placeholder:text-zinc-400"
             />
           </div>
 
@@ -488,22 +547,32 @@ export default function PostComposerClient() {
 
           {/* WYSIWYG Body Editor */}
           <div className="space-y-1.5">
-            <label
-              htmlFor="post-body"
-              className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200"
-            >
-              বিস্তারিত বিবরণ *
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="post-body"
+                className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200"
+              >
+                বিস্তারিত বিবরণ *
+              </label>
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                টুলবার থেকে বা ছবি টেনে/পেস্ট করে সরাসরি লেখার মাঝে যোগ করুন
+              </span>
+            </div>
             <RichTextEditor
               id="post-body"
               value={body}
               onChange={setBody}
+              previewTitle={title}
+              ownerType="community_post"
+              ownerId={editId}
+              postTitle={title}
+              onEnsureOwnerId={ensureDraftRecordId}
               placeholder={
                 type === "question"
                   ? "আপনার প্রশ্ন, সমস্যার প্রেক্ষাপট ও প্রাসঙ্গিক তথ্য এখানে বিস্তারিত লিখুন..."
-                  : "আপনার আর্টিকেলের মূল বিষয়বস্তু, শিরোনাম, তালিকা বা কোড এখানে লিখুন..."
+                  : "আপনার আর্টিকেলের মূল বিষয়বস্তু, শিরোনাম, ছবি, তালিকা বা কোড এখানে লিখুন..."
               }
-              minHeightClass={type === "article" ? "min-h-80" : "min-h-60"}
+              minHeightClass={type === "article" ? "min-h-96" : "min-h-64"}
             />
           </div>
 
@@ -559,6 +628,15 @@ export default function PostComposerClient() {
             images={images}
             onChange={setImages}
             existingImages={existingImages}
+            onRemoveExistingImage={(idx, item) => {
+              setExistingImages((prev) => prev.filter((_, i) => i !== idx));
+              if (typeof item.id === "number") {
+                const mediaId = item.id;
+                setRemovedImageIds((prev) =>
+                  prev.includes(mediaId) ? prev : [...prev, mediaId],
+                );
+              }
+            }}
           />
 
           {/* Optional File Attachments */}
@@ -566,6 +644,15 @@ export default function PostComposerClient() {
             attachments={attachments}
             onChange={setAttachments}
             existingAttachments={existingAttachments}
+            onRemoveExistingAttachment={(idx, item) => {
+              setExistingAttachments((prev) => prev.filter((_, i) => i !== idx));
+              if (typeof item.id === "number") {
+                const mediaId = item.id;
+                setRemovedAttachmentIds((prev) =>
+                  prev.includes(mediaId) ? prev : [...prev, mediaId],
+                );
+              }
+            }}
           />
 
           {/* Submit Actions */}

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
-import { Noto_Sans_Bengali } from "next/font/google";
+import { Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "./providers";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/appearance";
@@ -63,6 +63,14 @@ const notoSansBengali = Noto_Sans_Bengali({
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-bengali",
   display: "swap",
+});
+
+const notoSerifBengali = Noto_Serif_Bengali({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-serif-bengali",
+  display: "swap",
+  preload: false,
 });
 
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
@@ -173,7 +181,9 @@ export default function RootLayout({
         " " +
         hindSiliguri.variable +
         " " +
-        notoSansBengali.variable
+        notoSansBengali.variable +
+        " " +
+        notoSerifBengali.variable
       }
     >
       <head>

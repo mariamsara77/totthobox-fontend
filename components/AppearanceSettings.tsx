@@ -18,7 +18,9 @@ import { useAppearance } from "@/context/AppearanceContext";
 import {
   ACCENT_OPTIONS,
   DENSITY_OPTIONS,
+  FONT_FAMILY_OPTIONS,
   FONT_SIZE_OPTIONS,
+  LINE_HEIGHT_OPTIONS,
   RADIUS_OPTIONS,
   SIDEBAR_STYLE_OPTIONS,
   THEME_MODE_OPTIONS,
@@ -72,7 +74,9 @@ export default function AppearanceSettings({
     accent,
     radius,
     density,
+    fontFamily,
     fontSize,
+    lineHeight,
     reduceMotion,
     sidebarStyle,
     showBorders,
@@ -81,7 +85,9 @@ export default function AppearanceSettings({
     setAccent,
     setRadius,
     setDensity,
+    setFontFamily,
     setFontSize,
+    setLineHeight,
     setReduceMotion,
     setSidebarStyle,
     setShowBorders,
@@ -327,23 +333,23 @@ export default function AppearanceSettings({
         </div>
       </div>
 
-      {/* 4. Font Size & Sidebar Style */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* 4. Font Settings (Font Family, Font Size & Line Height) */}
+      <div className="space-y-3">
         <div className="space-y-2">
           <div
-            id="appearance-fontsize-label"
+            id="appearance-fontfamily-label"
             className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400"
           >
             <Type className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>বাংলা ফন্ট সাইজ</span>
+            <span>ফন্ট স্টাইল</span>
           </div>
           <div
             role="radiogroup"
-            aria-labelledby="appearance-fontsize-label"
-            className="grid grid-cols-3 gap-1 rounded-[var(--radius-lg)] bg-[var(--surface-card)] p-1 shadow-[0_0_0_1px_var(--surface-hairline)]"
+            aria-labelledby="appearance-fontfamily-label"
+            className="grid grid-cols-2 gap-2"
           >
-            {FONT_SIZE_OPTIONS.map((option) => {
-              const isActive = fontSize === option.id;
+            {FONT_FAMILY_OPTIONS.map((option) => {
+              const isActive = fontFamily === option.id;
               return (
                 <button
                   key={option.id}
@@ -351,71 +357,169 @@ export default function AppearanceSettings({
                   role="radio"
                   aria-checked={isActive}
                   tabIndex={isActive ? 0 : -1}
-                  aria-label={option.label}
                   onKeyDown={(e) =>
                     handleRadioKeyDown(
                       e,
-                      FONT_SIZE_OPTIONS,
-                      fontSize,
-                      setFontSize,
+                      FONT_FAMILY_OPTIONS,
+                      fontFamily,
+                      setFontFamily,
                     )
                   }
-                  onClick={() => setFontSize(option.id)}
-                  className={`min-h-10 rounded-[var(--radius-md)] px-2 text-xs font-medium transition-colors ${
+                  onClick={() => setFontFamily(option.id)}
+                  style={{ fontFamily: option.previewFont }}
+                  className={`flex min-h-12 flex-col items-start justify-center gap-0.5 rounded-[var(--radius-md)] px-3 py-2 text-left transition-colors active:scale-[0.98] ${
                     isActive
-                      ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
-                      : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      ? "bg-[var(--accent-soft)] text-[var(--accent-ink)] shadow-[0_0_0_1px_var(--accent-soft-border)]"
+                      : "bg-[var(--surface-card)] text-zinc-700 shadow-[0_0_0_1px_var(--surface-hairline)] hover:bg-[var(--surface-raised)] dark:text-zinc-300"
                   }`}
                 >
-                  {option.short}
+                  <span className="flex w-full items-center justify-between gap-1 text-xs font-semibold">
+                    <span className="truncate">{option.label}</span>
+                    {isActive && (
+                      <Check className="size-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="truncate text-xs opacity-75">
+                    {option.description}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="space-y-2">
-          <div
-            id="appearance-sidebar-label"
-            className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400"
-          >
-            <PanelLeft className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>সাইডবার ধরন</span>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <span
+              id="appearance-fontsize-label"
+              className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+            >
+              ফন্ট সাইজ
+            </span>
+            <div
+              role="radiogroup"
+              aria-labelledby="appearance-fontsize-label"
+              className="grid grid-cols-4 gap-1 rounded-[var(--radius-lg)] bg-[var(--surface-card)] p-1 shadow-[0_0_0_1px_var(--surface-hairline)]"
+            >
+              {FONT_SIZE_OPTIONS.map((option) => {
+                const isActive = fontSize === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    aria-label={option.label}
+                    onKeyDown={(e) =>
+                      handleRadioKeyDown(
+                        e,
+                        FONT_SIZE_OPTIONS,
+                        fontSize,
+                        setFontSize,
+                      )
+                    }
+                    onClick={() => setFontSize(option.id)}
+                    className={`min-h-10 rounded-[var(--radius-md)] px-2 text-xs font-medium transition-colors ${
+                      isActive
+                        ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                        : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    {option.short}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div
-            role="radiogroup"
-            aria-labelledby="appearance-sidebar-label"
-            className="grid grid-cols-3 gap-1 rounded-[var(--radius-lg)] bg-[var(--surface-card)] p-1 shadow-[0_0_0_1px_var(--surface-hairline)]"
-          >
-            {SIDEBAR_STYLE_OPTIONS.map((option) => {
-              const isActive = sidebarStyle === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  tabIndex={isActive ? 0 : -1}
-                  onKeyDown={(e) =>
-                    handleRadioKeyDown(
-                      e,
-                      SIDEBAR_STYLE_OPTIONS,
-                      sidebarStyle,
-                      setSidebarStyle,
-                    )
-                  }
-                  onClick={() => setSidebarStyle(option.id)}
-                  className={`min-h-10 rounded-[var(--radius-md)] px-1.5 text-xs font-medium transition-colors ${
-                    isActive
-                      ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
-                      : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
+
+          <div className="space-y-2">
+            <span
+              id="appearance-lineheight-label"
+              className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+            >
+              লাইন স্পেসিং
+            </span>
+            <div
+              role="radiogroup"
+              aria-labelledby="appearance-lineheight-label"
+              className="grid grid-cols-3 gap-1 rounded-[var(--radius-lg)] bg-[var(--surface-card)] p-1 shadow-[0_0_0_1px_var(--surface-hairline)]"
+            >
+              {LINE_HEIGHT_OPTIONS.map((option) => {
+                const isActive = lineHeight === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    onKeyDown={(e) =>
+                      handleRadioKeyDown(
+                        e,
+                        LINE_HEIGHT_OPTIONS,
+                        lineHeight,
+                        setLineHeight,
+                      )
+                    }
+                    onClick={() => setLineHeight(option.id)}
+                    className={`min-h-10 rounded-[var(--radius-md)] px-2 text-xs font-medium transition-colors ${
+                      isActive
+                        ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                        : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+        </div>
+      </div>
+
+      {/* 5. Sidebar Style */}
+      <div className="space-y-2">
+        <div
+          id="appearance-sidebar-label"
+          className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          <PanelLeft className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+          <span>সাইডবার ধরন</span>
+        </div>
+        <div
+          role="radiogroup"
+          aria-labelledby="appearance-sidebar-label"
+          className="grid grid-cols-3 gap-1 rounded-[var(--radius-lg)] bg-[var(--surface-card)] p-1 shadow-[0_0_0_1px_var(--surface-hairline)]"
+        >
+          {SIDEBAR_STYLE_OPTIONS.map((option) => {
+            const isActive = sidebarStyle === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                tabIndex={isActive ? 0 : -1}
+                onKeyDown={(e) =>
+                  handleRadioKeyDown(
+                    e,
+                    SIDEBAR_STYLE_OPTIONS,
+                    sidebarStyle,
+                    setSidebarStyle,
+                  )
+                }
+                onClick={() => setSidebarStyle(option.id)}
+                className={`min-h-10 rounded-[var(--radius-md)] px-1.5 text-xs font-medium transition-colors ${
+                  isActive
+                    ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                    : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
