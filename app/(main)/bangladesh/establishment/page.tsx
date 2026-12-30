@@ -72,7 +72,7 @@ export default async function EstablishmentPage() {
       : fullData;
 
   return (
-    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
       <EstablishmentClient initialData={initialData} />
       <EditorialSection article={bangladeshEstablishmentArticle} />
       {remainingLinks.length > 0 && (

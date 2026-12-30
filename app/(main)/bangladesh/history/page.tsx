@@ -72,7 +72,7 @@ export default async function HistoryPage() {
       : fullData;
 
   return (
-    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
       <HistoryClient initialData={initialData} />
       <EditorialSection article={bangladeshHistoryArticle} />
       {remainingLinks.length > 0 && (

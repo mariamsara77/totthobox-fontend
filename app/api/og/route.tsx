@@ -26,11 +26,17 @@ export async function GET(request: NextRequest) {
   const section = (searchParams.get("section") || "Totthobox").slice(0, 40);
 
   const fontData = getBanglaFont();
-  const hasBanglaText = /[\u0980-\u09FF]/.test(`${title} ${section}`);
 
-  // Avoid rendering broken tofu squares when a Bangla .ttf font file is unavailable.
-  if (!fontData && hasBanglaText) {
-    return Response.redirect(new URL("/og-image.png", request.url), 302);
+  // Fall back to the static OG image whenever the Bangla .ttf font file is unavailable
+  // (footer also contains Bangla text, so skipping avoids tofu squares).
+  if (!fontData) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: new URL("/og-image.png", request.url).toString(),
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   try {
@@ -93,6 +99,10 @@ export async function GET(request: NextRequest) {
       {
         width: 1200,
         height: 630,
+        headers: {
+          "Cache-Control":
+            "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+        },
         ...(fontData
           ? {
               fonts: [
@@ -110,7 +120,10 @@ export async function GET(request: NextRequest) {
   } catch {
     return new Response(null, {
       status: 302,
-      headers: { Location: "https://totthobox.com/og-image.png" },
+      headers: {
+        Location: new URL("/og-image.png", request.url).toString(),
+        "Cache-Control": "no-store",
+      },
     });
   }
 }

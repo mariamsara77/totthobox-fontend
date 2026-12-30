@@ -324,6 +324,12 @@ const nextConfig: NextConfig = {
     // not wait on separate render-blocking stylesheet requests.
     inlineCss: true,
     optimizePackageImports: ["lucide-react", "react-icons"],
+    // Limit static generation workers to prevent OOM crashes on Windows/low-RAM hosts.
+    cpus: 2,
+  },
+
+  outputFileTracingIncludes: {
+    "/api/og": ["./app/fonts/hind-siliguri-bengali-700.ttf"],
   },
 };
 

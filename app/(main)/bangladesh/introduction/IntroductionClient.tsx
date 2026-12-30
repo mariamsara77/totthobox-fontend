@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import useSWR from "swr";
-import { Map, Search, X, ArrowRight, Loader2 } from "lucide-react";
+import { Map, Search, X } from "lucide-react";
 import CreatorList from "@/components/creators/CreatorList";
+import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobox.com";
@@ -32,7 +31,12 @@ export default function IntroductionClient({ initialData }: { initialData: any }
   const { data, error, isLoading } = useSWR(
     `${API_BASE}/api/intro-bd?search=${encodeURIComponent(debouncedSearch)}`,
     fetcher,
-    { fallbackData: initialData, revalidateOnFocus: false },
+    {
+      fallbackData: initialData,
+      revalidateOnFocus: false,
+      revalidateOnMount: !initialData,
+      keepPreviousData: true,
+    },
   );
 
   const grouped: Record<string, IntroItem[]> = data?.data || {};
@@ -40,7 +44,7 @@ export default function IntroductionClient({ initialData }: { initialData: any }
   const hasSearch = !!debouncedSearch;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8 px-4 py-6 sm:py-8">
+    <div className="max-w-5xl mx-auto space-y-8 px-4 py-6 sm:py-8">
       {/* Header */}
       <header className="flex items-start justify-between gap-4">
         <div className="space-y-1.5">
@@ -89,26 +93,23 @@ export default function IntroductionClient({ initialData }: { initialData: any }
       {/* Grouped List */}
       <section className="space-y-10">
         {isLoading ? (
-          <div className="space-y-4">
+          <div className={CONTENT_CARD_GRID_CLASS}>
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="rounded-2xl bg-zinc-400/10 p-4 animate-pulse"
+                className="overflow-hidden rounded-[var(--radius-lg)] bg-zinc-400/10 animate-pulse"
               >
-                <div className="flex gap-4">
-                  <div className="w-16 h-16 rounded-xl bg-zinc-400/15" />
-                  <div className="flex-1 space-y-2.5 pt-1">
-                    <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
-                    <div className="h-3 w-full rounded bg-zinc-400/15" />
-                    <div className="h-3 w-5/6 rounded bg-zinc-400/15" />
-                  </div>
+                <div className="aspect-video w-full bg-zinc-400/15" />
+                <div className="space-y-2.5 p-4">
+                  <div className="h-4 w-20 rounded bg-zinc-400/15" />
+                  <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
+                  <div className="h-3 w-full rounded bg-zinc-400/15" />
+                  <div className="h-3 w-5/6 rounded bg-zinc-400/15" />
                 </div>
-                <div className="border-t border-zinc-400/20 my-3" />
-                <div className="h-3 w-24 rounded bg-zinc-400/15" />
               </div>
             ))}
           </div>
-        ) : error ? (
+        ) : error && Object.keys(grouped).length === 0 ? (
           <div className="text-center py-16 rounded-2xl bg-zinc-400/5">
             <p className="text-base font-medium">ডেটা লোড করতে সমস্যা হয়েছে</p>
             <p className="text-sm opacity-60 mt-1">পরে আবার চেষ্টা করুন</p>
@@ -122,7 +123,7 @@ export default function IntroductionClient({ initialData }: { initialData: any }
             </p>
           </div>
         ) : (
-          Object.entries(grouped).map(([category, items]) => (
+          Object.entries(grouped).map(([category, items], groupIdx) => (
             <div key={category} className="space-y-4">
               <div className="flex justify-center">
                 <span className="px-4 py-1.5 rounded-full bg-zinc-400/10 text-xs font-bold uppercase tracking-widest">
@@ -130,41 +131,20 @@ export default function IntroductionClient({ initialData }: { initialData: any }
                 </span>
               </div>
 
-              {items.map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/bangladesh/introduction/${item.slug}`}
-                  className="block rounded-2xl bg-zinc-400/10 p-4 hover:bg-zinc-400/20 transition"
-                >
-                  <div className="flex gap-4 items-start">
-                    <div className="shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-zinc-400/15">
-                      {item.image_url ? (
-                        <Image src={item.image_url} alt={item.title} width={64} height={64} sizes="64px" className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center opacity-40">
-                          <Map className="w-7 h-7" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0 space-y-1.5">
-                      <h2 className="text-base font-semibold line-clamp-1">
-                        {item.title}
-                      </h2>
-                      {item.description && (
-                        <p className="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                          {item.description.replace(/<[^>]+>/g, "")}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="mt-3 pt-3 border-t border-zinc-400/20">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                      বিস্তারিত পড়ুন
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              ))}
+              <div className={CONTENT_CARD_GRID_CLASS}>
+                {items.map((item, idx) => (
+                  <ContentCard
+                    key={item.id}
+                    href={`/bangladesh/introduction/${encodeURIComponent(item.slug)}`}
+                    title={item.title}
+                    category={item.intro_category || category}
+                    html={item.description}
+                    imageUrl={item.image_url}
+                    section="বাংলাদেশের পরিচিতি"
+                    priority={groupIdx === 0 && idx < 3}
+                  />
+                ))}
+              </div>
             </div>
           ))
         )}

@@ -35,7 +35,7 @@ export async function getSlugsForPath(
     timeoutMs?: number;
   } = {},
 ): Promise<{ slug: string }[]> {
-  const { revalidateSeconds = 86400, maxPages = 5, timeoutMs = 5000 } = options;
+  const { maxPages = 5, timeoutMs = 8000 } = options;
   const slugs: { slug: string }[] = [];
   const seen = new Set<string>();
 
@@ -46,9 +46,10 @@ export async function getSlugsForPath(
       const timer = setTimeout(() => controller.abort(), timeoutMs);
 
       const response = await fetch(
-        `${API_BASE_URL}${endpoint}${separator}per_page=100&page=${page}`,
+        `${API_BASE_URL}${endpoint}${separator}per_page=50&page=${page}`,
         {
-          next: { revalidate: revalidateSeconds },
+          // Avoid Next.js 2MB data-cache errors on large list endpoints (e.g. tourism-bd).
+          cache: "no-store",
           signal: controller.signal,
           headers: { Accept: "application/json" },
         },

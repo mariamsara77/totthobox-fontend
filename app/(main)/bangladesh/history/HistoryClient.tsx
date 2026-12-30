@@ -3,18 +3,13 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import useSWRInfinite from "swr/infinite";
-import Image from "next/image";
 import {
   Landmark,
   Search,
   X,
-  ArrowRight,
-  Clock,
-  Calendar,
-  Loader2,
-  Star,
 } from "lucide-react";
 import InfiniteScrollTrigger from "@/components/InfiniteScrollTrigger";
+import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobox.com";
@@ -135,7 +130,7 @@ export default function HistoryClient({ initialData }: { initialData: any }) {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8 px-3 sm:px-4 py-6 sm:py-8">
+    <div className="max-w-5xl mx-auto space-y-8 px-3 sm:px-4 py-6 sm:py-8">
       {/* Header */}
       <header className="space-y-2">
         <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2.5 tracking-tight">
@@ -234,21 +229,20 @@ export default function HistoryClient({ initialData }: { initialData: any }) {
       )}
 
       {/* List */}
-      <section className="space-y-3">
+      <section aria-label="ঐতিহাসিক স্থানের তালিকা">
         {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3, 4, 5].map((i) => (
+          <div className={CONTENT_CARD_GRID_CLASS}>
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="rounded-2xl bg-zinc-400/10 p-4 animate-pulse"
+                className="overflow-hidden rounded-[var(--radius-lg)] bg-zinc-400/10 animate-pulse"
               >
-                <div className="flex gap-4">
-                  <div className="w-16 h-16 rounded-xl bg-zinc-400/15" />
-                  <div className="flex-1 space-y-2.5 pt-1">
-                    <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
-                    <div className="h-3 w-1/2 rounded bg-zinc-400/15" />
-                    <div className="h-3 w-full rounded bg-zinc-400/15" />
-                  </div>
+                <div className="aspect-video w-full bg-zinc-400/15" />
+                <div className="space-y-2.5 p-4">
+                  <div className="h-4 w-20 rounded bg-zinc-400/15" />
+                  <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
+                  <div className="h-3 w-full rounded bg-zinc-400/15" />
+                  <div className="h-3 w-5/6 rounded bg-zinc-400/15" />
                 </div>
               </div>
             ))}
@@ -264,67 +258,25 @@ export default function HistoryClient({ initialData }: { initialData: any }) {
             </p>
           </div>
         ) : (
-          items.map((item) => (
-            <Link
-              key={item.id}
-              href={`/bangladesh/history/${item.slug}`}
-              className="block rounded-2xl bg-zinc-400/10 p-4 transition hover:bg-zinc-400/20"
-            >
-              <div className="flex gap-4 items-start">
-                <div className="shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-zinc-400/15">
-                  {item.image_url ? (
-                    <Image src={item.image_url} alt={item.title} width={64} height={64} sizes="64px" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center opacity-40">
-                      <Landmark className="w-7 h-7" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold line-clamp-1">
-                      {item.title}
-                    </h2>
-                    {item.is_featured && (
-                      <span className="inline-flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-ink)]">
-                        <Star className="w-3 h-3" />
-                        Featured
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-3 text-xs text-zinc-500">
-                    {item.era && (
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {item.era}
-                      </span>
-                    )}
-                    {(item.start_year || item.end_year) && (
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {item.start_year ?? "?"} – {item.end_year ?? "?"}
-                      </span>
-                    )}
-                  </div>
-
-                  {item.description && (
-                    <p className="text-sm line-clamp-2 text-zinc-600 dark:text-zinc-400">
-                      {item.description.replace(/<[^>]+>/g, "")}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-3 pt-3 border-t border-zinc-400/20">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                  বিস্তারিত পড়ুন
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </Link>
-          ))
+          <div className={CONTENT_CARD_GRID_CLASS}>
+            {items.map((item, idx) => (
+              <ContentCard
+                key={item.id}
+                href={`/bangladesh/history/${encodeURIComponent(item.slug)}`}
+                title={item.title}
+                category={item.era || (item.is_featured ? "বিশেষ" : undefined)}
+                html={item.description}
+                imageUrl={item.image_url}
+                section="বাংলাদেশের ইতিহাস"
+                meta={
+                  item.start_year || item.end_year
+                    ? `${item.start_year ?? "?"} – ${item.end_year ?? "?"}`
+                    : null
+                }
+                priority={idx < 3}
+              />
+            ))}
+          </div>
         )}
       </section>
 
