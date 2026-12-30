@@ -13,6 +13,7 @@ import {
 import { FaUserPen } from "react-icons/fa6";
 import { TbRosetteDiscountCheckFilled } from "react-icons/tb";
 import InfiniteScrollTrigger from "@/components/InfiniteScrollTrigger";
+import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 
 interface MediaItem {
   id: number;
@@ -174,7 +175,7 @@ export default function BasicIslamClient({ initialData }: BasicIslamClientProps)
   }, [isLoadingMore, hasMore, page, debouncedSearch]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
+    <div className="max-w-5xl mx-auto space-y-6 p-4 sm:p-6">
       {/* Header */}
       <header className="flex items-start justify-between gap-4">
         <div className="space-y-1">
@@ -308,24 +309,21 @@ export default function BasicIslamClient({ initialData }: BasicIslamClientProps)
       )}
 
       {/* List */}
-      <section className="space-y-4">
+      <section aria-label="ইসলামের মৌলিক জ্ঞানের তালিকা">
         {loading ? (
-          <div className="space-y-4">
-            {[1, 2, 3, 4, 5].map((i) => (
+          <div className={CONTENT_CARD_GRID_CLASS}>
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="rounded-2xl bg-zinc-400/10 p-4 animate-pulse"
+                className="overflow-hidden rounded-[var(--radius-lg)] bg-zinc-400/10 animate-pulse"
               >
-                <div className="flex gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-zinc-400/15 shrink-0" />
-                  <div className="flex-1 space-y-2.5 pt-1">
-                    <div className="h-3 w-16 rounded bg-zinc-400/15" />
-                    <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
-                    <div className="h-3 w-full rounded bg-zinc-400/15" />
-                  </div>
+                <div className="aspect-video w-full bg-zinc-400/15" />
+                <div className="space-y-2.5 p-4">
+                  <div className="h-4 w-20 rounded bg-zinc-400/15" />
+                  <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
+                  <div className="h-3 w-full rounded bg-zinc-400/15" />
+                  <div className="h-3 w-5/6 rounded bg-zinc-400/15" />
                 </div>
-                <div className="border-t border-zinc-400/20 my-3" />
-                <div className="h-3 w-24 rounded bg-zinc-400/15" />
               </div>
             ))}
           </div>
@@ -346,58 +344,20 @@ export default function BasicIslamClient({ initialData }: BasicIslamClientProps)
             )}
           </div>
         ) : (
-          items.map((item) => (
-            <Link
-              key={item.id}
-              href={`/islam/basic/${item.slug}`}
-              className="block rounded-2xl bg-zinc-400/10 p-4 hover:bg-zinc-400/20 transition"
-            >
-              <div className="flex gap-4 items-start">
-                <div className="shrink-0">
-                  {item.media?.[0]?.thumb ? (
-                    <img
-                      src={item.media[0].thumb}
-                      alt={item.title}
-                      className="w-12 h-12 rounded-xl object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-xl bg-zinc-400/15 flex items-center justify-center">
-                      <BookOpen className="w-5 h-5 opacity-50" />
-                    </div>
-                  )}
-                  {item.media_count > 1 && (
-                    <span className="block text-center text-2xs opacity-50 mt-1">
-                      +{item.media_count - 1}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  {item.type_name && (
-                    <span className="inline-block text-xs px-2 py-0.5 rounded-md bg-zinc-400/15">
-                      {item.type_name}
-                    </span>
-                  )}
-                  <h2 className="text-base font-semibold line-clamp-1">
-                    {item.title}
-                  </h2>
-                  {item.description_plain && (
-                    <p className="text-sm opacity-80 line-clamp-2">
-                      {item.description_plain}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-3 pt-3 border-t border-zinc-400/20">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                  বিস্তারিত পড়ুন
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </Link>
-          ))
+          <div className={CONTENT_CARD_GRID_CLASS}>
+            {items.map((item, idx) => (
+              <ContentCard
+                key={item.id}
+                href={`/islam/basic/${encodeURIComponent(item.slug)}`}
+                title={item.title}
+                category={item.type_name}
+                excerpt={item.description_plain}
+                imageUrl={item.media?.[0]?.url || item.media?.[0]?.thumb}
+                section="ইসলামের মৌলিক জ্ঞান"
+                priority={idx < 3}
+              />
+            ))}
+          </div>
         )}
       </section>
 

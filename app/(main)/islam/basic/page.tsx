@@ -34,16 +34,20 @@ export const metadata: Metadata = {
 };
 
 async function getInitialData() {
-  return await fetchApi<any>("/api/islam/basic?page=1&per_page=50", {
-    revalidate: 86400,
-    tags: [CACHE_TAGS.ISLAM_BASIC],
-  });
+  try {
+    return await fetchApi<any>("/api/islam/basic?page=1&per_page=50", {
+      revalidate: 86400,
+      tags: [CACHE_TAGS.ISLAM_BASIC],
+    });
+  } catch {
+    return null;
+  }
 }
 
 export default async function BasicIslamPage() {
   const initialData = await getInitialData();
   return (
-    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
       <BasicIslamClient initialData={initialData} />
       <Disclaimer type="islamic" />
       <EditorialSection article={islamBasicArticle} />

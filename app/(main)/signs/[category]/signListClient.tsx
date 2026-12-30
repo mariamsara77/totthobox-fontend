@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { FaUserPen } from "react-icons/fa6";
 import { TbRosetteDiscountCheckFilled } from "react-icons/tb";
+import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 
 interface SignItem {
   id: number;
@@ -146,7 +147,7 @@ export default function SignListClient({
     : "এই ক্যাটাগরির অন্তর্ভুক্ত সকল চিহ্নের তালিকা";
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
+    <div className="max-w-5xl mx-auto space-y-6 p-4 sm:p-6">
       {/* Header */}
       <header className="flex items-start justify-between gap-4">
         <div className="space-y-1">
@@ -272,24 +273,20 @@ export default function SignListClient({
       )}
 
       {/* List */}
-      <section className="space-y-4">
+      <section aria-label="ট্রাফিক সাইনের তালিকা">
         {loading ? (
-          <div className="space-y-4">
-            {[1, 2, 3, 4, 5].map((i) => (
+          <div className={CONTENT_CARD_GRID_CLASS}>
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="rounded-2xl bg-zinc-400/10 p-4 animate-pulse"
+                className="overflow-hidden rounded-[var(--radius-lg)] bg-zinc-400/10 animate-pulse"
               >
-                <div className="flex gap-4">
-                  <div className="w-16 h-16 rounded-xl bg-zinc-400/15 shrink-0" />
-                  <div className="flex-1 space-y-2.5 pt-1">
-                    <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
-                    <div className="h-3 w-1/2 rounded bg-zinc-400/15" />
-                    <div className="h-3 w-full rounded bg-zinc-400/15" />
-                  </div>
+                <div className="aspect-video w-full bg-zinc-400/15" />
+                <div className="space-y-2.5 p-4">
+                  <div className="h-4 w-20 rounded bg-zinc-400/15" />
+                  <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
+                  <div className="h-3 w-full rounded bg-zinc-400/15" />
                 </div>
-                <div className="border-t border-zinc-400/20 my-3" />
-                <div className="h-3 w-24 rounded bg-zinc-400/15" />
               </div>
             ))}
           </div>
@@ -312,52 +309,24 @@ export default function SignListClient({
             )}
           </div>
         ) : (
-          items.map((sign) => {
-            const catSlug = isAll ? sign.category?.slug || "all" : categorySlug;
-            return (
-              <Link
-                key={sign.id}
-                href={`/signs/${catSlug}/${sign.slug}`}
-                className="block rounded-2xl bg-zinc-400/10 p-4 hover:bg-zinc-400/20 transition"
-              >
-                <div className="flex gap-4 items-start">
-                  <div className="shrink-0">
-                    {sign.thumb ? (
-                      <img
-                        src={sign.thumb}
-                        alt={sign.name}
-                        className="w-16 h-16 rounded-xl object-contain bg-zinc-400/10"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-xl bg-zinc-400/15 flex items-center justify-center">
-                        <Signpost className="w-6 h-6 opacity-50" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <h2 className="text-base font-semibold line-clamp-1">
-                      {sign.name}
-                    </h2>
-                    {isAll && sign.category && (
-                      <p className="text-xs opacity-60">{sign.category.name}</p>
-                    )}
-                    {sign.description_plain && (
-                      <p className="text-sm opacity-80 line-clamp-2">
-                        {sign.description_plain}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-zinc-400/20">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                    বিস্তারিত পড়ুন
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })
+          <div className={CONTENT_CARD_GRID_CLASS}>
+            {items.map((sign, idx) => {
+              const catSlug = isAll ? sign.category?.slug || "all" : categorySlug;
+              return (
+                <ContentCard
+                  key={sign.id}
+                  href={`/signs/${encodeURIComponent(catSlug)}/${encodeURIComponent(sign.slug)}`}
+                  title={sign.name}
+                  category={isAll ? sign.category?.name : undefined}
+                  excerpt={sign.description_plain}
+                  imageUrl={sign.thumb}
+                  section="ট্রাফিক সাইন"
+                  objectFit="contain"
+                  priority={idx < 3}
+                />
+              );
+            })}
+          </div>
         )}
       </section>
 

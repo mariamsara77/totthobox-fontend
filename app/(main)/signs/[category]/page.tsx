@@ -29,11 +29,15 @@ export async function generateStaticParams() {
 type Props = { params: Promise<{ category: string }> };
 
 async function getSignCategoryData(categorySlug: string) {
-  const json = await fetchApi<any>(`/api/signs/${categorySlug}`, {
-    revalidate: CACHE_TTL.STATIC_CONTENT,
-    tags: [CACHE_TAGS.SIGNS, `signs:${categorySlug}`],
-  });
-  return json?.success ? json.data : null;
+  try {
+    const json = await fetchApi<any>(`/api/signs/${categorySlug}`, {
+      revalidate: CACHE_TTL.STATIC_CONTENT,
+      tags: [CACHE_TAGS.SIGNS, `signs:${categorySlug}`],
+    });
+    return json?.success ? json.data : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -75,7 +79,7 @@ export default async function SignListPage({ params }: Props) {
   const initialData = await getSignCategoryData(category);
 
   return (
-    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
       <SignListClient categorySlug={category} initialData={initialData} />
       <EditorialSection article={signsArticle} />
     </div>
