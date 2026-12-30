@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 
 import type {
   Country,
@@ -354,7 +355,7 @@ export function CountryGrid({
       </div>
 
       {/* Cards */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-2">
+      <div className={CONTENT_CARD_GRID_CLASS}>
         {countries.length === 0 ? (
           <div className="col-span-full rounded-2xl border border-dashed border-zinc-300 py-16 text-center dark:border-zinc-700">
             <p className="text-lg font-medium">কোনো দেশের তথ্য পাওয়া যায়নি</p>
@@ -367,85 +368,19 @@ export function CountryGrid({
             </button>
           </div>
         ) : (
-          countries.map((country) => (
-            <article
+          countries.map((country, idx) => (
+            <ContentCard
               key={country.cca3 || country.code || country.slug}
-              className="group overflow-hidden rounded-2xl border border-zinc-200/70 bg-white/70 shadow-sm transition hover:border-zinc-300 hover:shadow-md dark:border-zinc-700/60 dark:bg-zinc-400/10 dark:hover:border-zinc-600"
-            >
-              <div className="flex items-center gap-4 border-b border-zinc-100 p-4 dark:border-zinc-800">
-                <img
-                  src={country.flag}
-                  alt={`${country.name_bengali} এর পতাকা`}
-                  loading="lazy"
-                  decoding="async"
-                  width={64}
-                  height={44}
-                  className="h-11 w-16 shrink-0 rounded-lg border border-zinc-200 object-cover dark:border-zinc-700"
-                  onError={(e) => {
-                    const img = e.currentTarget;
-                    if (!img.src.endsWith("/un.png")) {
-                      img.src = "https://flagcdn.com/w320/un.png";
-                    }
-                  }}
-                />
-                <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-lg font-bold leading-tight">
-                    {country.name_bengali}{" "}
-                    <span className="text-base">{country.flag_emoji}</span>
-                  </h2>
-                  <span className="mt-1 inline-block rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                    {country.continent}
-                  </span>
-                </div>
-              </div>
-
-              <div className="space-y-4 p-4">
-                <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-                  <strong>{country.name_bengali}</strong> ({country.name})
-                  দেশটির রাজধানী <strong>{country.capital}</strong>। এটি{" "}
-                  {country.continent} অঞ্চলের অন্তর্ভুক্ত।
-                </p>
-
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      জনসংখ্যা
-                    </p>
-                    <p className="font-semibold tabular-nums">
-                      {formatPopulation(country.population)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      আয়তন
-                    </p>
-                    <p className="font-semibold tabular-nums">
-                      {formatArea(country.area)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      অঞ্চল
-                    </p>
-                    <p className="font-semibold">{country.region}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      কোড
-                    </p>
-                    <p className="font-semibold">{country.cca3}</p>
-                  </div>
-                </div>
-
-                <Link
-                  href={`/international/country/${country.slug}`}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-zinc-800 transition group-hover:underline dark:text-zinc-200"
-                >
-                  বিস্তারিত দেখুন
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </article>
+              href={`/international/country/${encodeURIComponent(country.slug)}`}
+              title={`${country.name_bengali} (${country.name})`}
+              category={country.continent}
+              excerpt={`রাজধানী: ${country.capital} · জনসংখ্যা: ${formatPopulation(country.population)} · আয়তন: ${formatArea(country.area)}`}
+              imageUrl={country.flag}
+              section="বিশ্বকোষ"
+              meta={`${country.region} • ${country.cca3}`}
+              objectFit="contain"
+              priority={idx < 3}
+            />
           ))
         )}
       </div>

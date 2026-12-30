@@ -7,7 +7,6 @@ import CategorySection from "@/components/home/CategorySection";
 import CommunitySpotlight from "@/components/home/CommunitySpotlight";
 import EmergencyContacts from "@/components/home/EmergencyContacts";
 import { getNavCategory, type NavItem } from "@/config/navigation";
-import AdSlot from "@/components/AdSlot";
 import SiteStructuredData from "@/components/seo/SiteStructuredData";
 
 export const revalidate = 1800;
@@ -209,19 +208,7 @@ export default function HomePage() {
 
         <EmergencyContacts />
 
-        <div
-          className="mx-auto max-w-2xl"
-          aria-label="বিজ্ঞাপনের জন্য সংরক্ষিত জায়গা"
-        >
-          <AdSlot
-            slotId={process.env.NEXT_PUBLIC_ADSENSE_HOME_SLOT}
-            pageType="article"
-            contentWords={650}
-            placement="between-sections"
-            minHeight={280}
-            className="my-6"
-          />
-        </div>
+        {/* Home AdSlot removed: homepage is a service hub (~170 prose words), not a >=500-word article/guide. */}
 
         <CategorySection
           id="infobank"
