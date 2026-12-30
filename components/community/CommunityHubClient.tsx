@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useDebouncedCallback } from "use-debounce";
 import PostCard from "@/components/community/PostCard";
+import { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 import { fetchCommunityPosts } from "@/lib/community";
 import type {
   CommunityPaginationMeta,
@@ -206,7 +207,7 @@ export default function CommunityHubClient({
   };
 
   return (
-    <div className="mx-auto max-w-2xl overflow-x-hidden px-3 py-6 sm:px-4 sm:py-8">
+    <div className="mx-auto max-w-5xl overflow-x-hidden px-3 py-6 sm:px-4 sm:py-8">
       <section className="flex flex-col justify-between gap-4 rounded-2xl sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)]">
@@ -335,30 +336,18 @@ export default function CommunityHubClient({
         )}
 
         {loading ? (
-          <div className="space-y-4" aria-busy="true" aria-label="লোড হচ্ছে">
-            {Array.from({ length: 4 }).map((_, index) => (
+          <div className={CONTENT_CARD_GRID_CLASS} aria-busy="true" aria-label="লোড হচ্ছে">
+            {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="animate-pulse space-y-3 rounded-2xl border border-[var(--surface-border)] bg-zinc-400/10 p-5"
+                className="animate-pulse overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-zinc-400/10"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="h-5 w-20 rounded-full bg-zinc-400/15" />
-                    <div className="h-5 w-16 rounded-full bg-zinc-400/10" />
-                  </div>
-                  <div className="h-4 w-20 rounded-md bg-zinc-400/10" />
-                </div>
-                <div className="space-y-2">
+                <div className="aspect-video w-full bg-zinc-400/15" />
+                <div className="space-y-2.5 p-4">
+                  <div className="h-4 w-20 rounded-full bg-zinc-400/15" />
                   <div className="h-5 w-4/5 rounded-md bg-zinc-400/15" />
                   <div className="h-4 w-full rounded-md bg-zinc-400/10" />
                   <div className="h-4 w-2/3 rounded-md bg-zinc-400/10" />
-                </div>
-                <div className="flex items-center justify-between pt-2">
-                  <div className="flex items-center gap-2">
-                    <div className="size-6 rounded-full bg-zinc-400/15" />
-                    <div className="h-3 w-28 rounded-full bg-zinc-400/15" />
-                  </div>
-                  <div className="h-3 w-20 rounded-full bg-zinc-400/10" />
                 </div>
               </div>
             ))}
@@ -407,9 +396,13 @@ export default function CommunityHubClient({
           </div>
         ) : (
           <>
-            <div className="space-y-4">
-              {posts.map((post) => (
-                <PostCard key={post.id || post.slug} post={post} />
+            <div className={CONTENT_CARD_GRID_CLASS}>
+              {posts.map((post, idx) => (
+                <PostCard
+                  key={post.id || post.slug}
+                  post={post}
+                  priority={idx < 3}
+                />
               ))}
             </div>
             {meta.last_page > 1 && (

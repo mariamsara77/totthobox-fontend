@@ -107,7 +107,7 @@ export async function renderCommunityCategoryPage(
       {type === "question" && (
         <section
           aria-labelledby="qa-how-it-works"
-          className="mx-auto mt-8 max-w-2xl rounded-2xl border border-zinc-200/80 bg-[var(--surface-card)] p-5 sm:p-6 space-y-3 text-sm leading-7 text-zinc-700 dark:border-zinc-800/80 dark:text-zinc-300"
+          className="mx-auto mt-8 max-w-5xl rounded-2xl border border-zinc-200/80 bg-[var(--surface-card)] p-5 sm:p-6 space-y-3 text-sm leading-7 text-zinc-700 dark:border-zinc-800/80 dark:text-zinc-300"
         >
           <h2
             id="qa-how-it-works"

@@ -10,7 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { useGlobalSearch } from "@/hooks/useGlobalSearch";
 import { getSearchUrl } from "@/lib/searchRoutes";
-import SearchResultItem from "@/components/search/SearchResultItem";
+import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 import SearchEmpty from "@/components/search/SearchEmpty";
 import type { SearchItem } from "@/types/search";
 import { trackSearch, trackOutboundClick } from "@/lib/analytics";
@@ -89,7 +89,7 @@ export default function SearchPageClient() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-3 sm:px-6 py-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-5xl px-3 sm:px-6 py-6 sm:py-10 space-y-6">
       {/* Search Header Banner */}
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 p-4 sm:p-6 shadow-xs backdrop-blur-md">
         <div className="flex items-center gap-2 mb-2 text-primary-600 dark:text-primary-400">
@@ -138,7 +138,7 @@ export default function SearchPageClient() {
 
             <button
               type="submit"
-              className="rounded-lg bg-primary-600 hover:bg-primary-700 text-white px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors shadow-xs"
+              className="rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-foreground)] px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors shadow-xs"
             >
               অনুসন্ধান
             </button>
@@ -187,16 +187,18 @@ export default function SearchPageClient() {
         )}
 
         {showResults ? (
-          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-zinc-100 dark:divide-zinc-800 overflow-hidden shadow-xs">
+          <div className={CONTENT_CARD_GRID_CLASS}>
             {results.map((item, index) => (
-              <SearchResultItem
+              <ContentCard
                 key={`${item._search_type}-${item._search_slug}-${index}`}
-                item={item}
-                index={index}
-                selected={index === selectedIndex}
-                query={search}
-                onSelect={() => handleItemClick(item)}
-                onHover={() => setSelectedIndex(index)}
+                href={getSearchUrl(item)}
+                title={item._search_title}
+                category={item._search_label}
+                excerpt={item._search_subtitle}
+                imageUrl={item._search_image}
+                section={item._search_label || "Totthobox"}
+                objectFit={item._search_type === "sign" ? "contain" : "cover"}
+                priority={index < 3}
               />
             ))}
           </div>

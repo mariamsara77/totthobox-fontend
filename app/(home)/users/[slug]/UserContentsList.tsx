@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Loader2, RotateCcw } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
+import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 
 export interface UserContentItem {
   type_label: string;
@@ -155,76 +154,27 @@ export default function UserContentsList({
 
   return (
     <div className="space-y-4">
-      {items.map((item) => {
-        const description = item.description?.trim() || "";
-        const formattedDate = formatContentDate(item.created_at);
+      <div className={CONTENT_CARD_GRID_CLASS}>
+        {items.map((item, idx) => {
+          const description = item.description?.trim() || "";
+          const formattedDate = formatContentDate(item.created_at);
 
-        return (
-          <article
-            key={getItemKey(item)}
-            className="p-4 sm:p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:border-zinc-300 dark:hover:border-zinc-700 transition space-y-3"
-          >
-            <div className="flex gap-3.5 sm:gap-4 items-start">
-              {item.thumbnail && (
-                <div className="relative size-12 rounded-xl overflow-hidden shrink-0 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
-                  <Image
-                    src={item.thumbnail}
-                    alt={item.title}
-                    fill
-                    sizes="48px"
-                    className="object-cover"
-                  />
-                </div>
-              )}
-
-              <div className="flex-1 min-w-0">
-                <div className="flex justify-between items-center gap-3">
-                  {item.type_label && (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
-                      {item.type_label}
-                    </span>
-                  )}
-                  {formattedDate && (
-                    <time
-                      dateTime={item.created_at}
-                      className="text-xs text-zinc-500 dark:text-zinc-400 font-medium shrink-0"
-                    >
-                      {formattedDate}
-                    </time>
-                  )}
-                </div>
-
-                <div className="space-y-1.5 mt-2">
-                  <h3 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2">
-                    <Link
-                      href={item.url}
-                      className="hover:text-teal-600 dark:hover:text-teal-400 transition focus-visible:outline-none focus-visible:underline"
-                    >
-                      {item.title}
-                    </Link>
-                  </h3>
-                  {description && (
-                    <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
-                      {description}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2.5 flex items-center justify-end border-t border-zinc-200/70 dark:border-zinc-800">
-              <Link
-                href={item.url}
-                aria-label={`${item.title} বিস্তারিত দেখুন`}
-                className="text-xs sm:text-sm font-medium text-teal-600 dark:text-teal-400 hover:underline inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-md px-1 py-0.5"
-              >
-                <span>বিস্তারিত দেখুন</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          </article>
-        );
-      })}
+          return (
+            <ContentCard
+              key={getItemKey(item)}
+              href={item.url}
+              title={item.title}
+              category={item.type_label || undefined}
+              excerpt={description || undefined}
+              imageUrl={item.thumbnail}
+              section={item.type_label || "Totthobox"}
+              date={formattedDate}
+              headingLevel="h3"
+              priority={idx < 3}
+            />
+          );
+        })}
+      </div>
 
       {loading && (
         <div
