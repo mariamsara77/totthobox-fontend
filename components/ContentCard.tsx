@@ -40,6 +40,8 @@ export interface ContentCardProps {
   priority?: boolean;
   /** Use `contain` for signs or flags so nothing gets cropped. */
   objectFit?: "cover" | "contain";
+  /** Use `top` for portrait cards (e.g. public figures) to avoid cropping faces. */
+  objectPosition?: "center" | "top";
 }
 
 export default function ContentCard({
@@ -57,6 +59,7 @@ export default function ContentCard({
   headingLevel = "h2",
   priority = false,
   objectFit = "cover",
+  objectPosition = "center",
 }: ContentCardProps) {
   const cleanExcerpt = excerpt
     ? stripExcerptHtml(excerpt)
@@ -80,6 +83,7 @@ export default function ContentCard({
           section={section}
           priority={priority}
           objectFit={objectFit}
+          objectPosition={objectPosition}
           className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       </div>

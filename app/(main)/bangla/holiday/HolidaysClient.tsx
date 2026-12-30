@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
 import useSWRInfinite from "swr/infinite";
-import { Calendar, Search, X, ArrowRight, ChevronDown } from "lucide-react";
+import { Calendar, Search, X } from "lucide-react";
 import InfiniteScrollTrigger from "@/components/InfiniteScrollTrigger";
+import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 import { FaCalendarMinus } from "react-icons/fa";
 
 const API_BASE =
@@ -115,7 +115,7 @@ export default function HolidaysClient({ initialData }: { initialData: any }) {
   const hasActiveFilters = !!(search || selectedType || fromDate || toDate);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4 p-4 sm:p-6">
+    <div className="max-w-5xl mx-auto space-y-6 p-4 sm:p-6">
       {/* Header */}
       <header className="border-b border-zinc-400/25 pb-4">
         <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -228,26 +228,24 @@ export default function HolidaysClient({ initialData }: { initialData: any }) {
       )}
 
       {/* List */}
-      <section className="space-y-4" aria-label="ছুটির তালিকা">
+      <section aria-label="ছুটির তালিকা">
         {isLoading || isFiltering ? (
-          Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="rounded-2xl bg-zinc-400/10 p-4 animate-pulse space-y-4"
-            >
-              <div className="flex gap-4">
-                <div className="size-15 border border-zinc-400/10 rounded-lg bg-zinc-400/10 shrink-0" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-16 bg-zinc-400/10 rounded" />
-                  <div className="h-5 w-full bg-zinc-400/10 rounded" />
-                  <div className="h-4 w-full bg-zinc-400/10 rounded" />
-                  <div className="h-4 w-full bg-zinc-400/10 rounded" />
+          <div className={CONTENT_CARD_GRID_CLASS}>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="overflow-hidden rounded-[var(--radius-lg)] bg-zinc-400/10 animate-pulse"
+              >
+                <div className="aspect-video w-full bg-zinc-400/15" />
+                <div className="space-y-2.5 p-4">
+                  <div className="h-4 w-20 rounded bg-zinc-400/15" />
+                  <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
+                  <div className="h-3 w-full rounded bg-zinc-400/15" />
+                  <div className="h-3 w-5/6 rounded bg-zinc-400/15" />
                 </div>
               </div>
-              <hr className="border border-zinc-400/25" />
-              <div className="h-4 w-2/8 bg-zinc-400/10 rounded" />
-            </div>
-          ))
+            ))}
+          </div>
         ) : holidays.length === 0 ? (
           <div className="text-center py-16 ">
             <p className="text-lg ">কোনো ছুটি পাওয়া যায়নি</p>
@@ -256,47 +254,25 @@ export default function HolidaysClient({ initialData }: { initialData: any }) {
             </p>
           </div>
         ) : (
-          holidays.map((holiday) => (
-            <Link
-              key={holiday.id}
-              href={`/bangla/holiday/${holiday.slug}`}
-              className="block rounded-2xl bg-zinc-400/10 p-4"
-            >
-              <div className="flex gap-4 items-start">
-                {/* Date Box */}
-                <div className="shrink-0 flex flex-col items-center justify-center size-15 rounded-xl bg-zinc-400/10 border border-zinc-400/25">
-                  <span className="text-2xs uppercase font-bold ">
-                    {holiday.month_short}
-                  </span>
-                  <span className="text-xl font-bold leading-none ">
-                    {holiday.day_numeric}
-                  </span>
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <h2 className="text-lg   line-clamp-1">{holiday.title}</h2>
-
-                  <p className="flex items-center gap-2 text-xs ">
-                    <span>{holiday.day_name_bn}</span>
-                    <span className="w-1 h-1 rounded-full bg-zinc-700 dark:bg-zinc-600" />
-                    <span className="capitalize">{holiday.type}</span>
-                  </p>
-
-                  {holiday.details && (
-                    <p className="text-sm  line-clamp-2">{holiday.details}</p>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-3 pt-3 border-t border-zinc-400/25">
-                <span className="inline-flex items-center gap-1 text-sm opacity-50 hover:opacity-100">
-                  বিস্তারিত পড়ুন
-                  <ArrowRight className="w-4 h-4" />
-                </span>
-              </div>
-            </Link>
-          ))
+          <div className={CONTENT_CARD_GRID_CLASS}>
+            {holidays.map((holiday, idx) => (
+              <ContentCard
+                key={holiday.id}
+                href={`/bangla/holiday/${encodeURIComponent(holiday.slug)}`}
+                title={holiday.title}
+                category={holiday.type}
+                html={holiday.details}
+                imageUrl={holiday.image_url}
+                section="ছুটির ক্যালেন্ডার"
+                date={
+                  [holiday.date_formatted, holiday.day_name_bn]
+                    .filter(Boolean)
+                    .join(" • ") || null
+                }
+                priority={idx < 3}
+              />
+            ))}
+          </div>
         )}
       </section>
 

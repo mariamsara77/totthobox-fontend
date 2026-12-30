@@ -19,6 +19,7 @@ interface CardThumbProps {
   section?: string;
   priority?: boolean;
   objectFit?: "cover" | "contain";
+  objectPosition?: "center" | "top";
   className?: string;
 }
 
@@ -30,6 +31,7 @@ export default function CardThumb({
   section,
   priority = false,
   objectFit = "cover",
+  objectPosition = "center",
   className = "",
 }: CardThumbProps) {
   const resolved = resolvePrimaryImage({
@@ -61,7 +63,9 @@ export default function CardThumb({
         }
       }}
       className={`h-full w-full ${
-        objectFit === "contain" ? "object-contain p-2" : "object-cover"
+        objectFit === "contain"
+          ? "object-contain p-2"
+          : `object-cover ${objectPosition === "top" ? "object-top" : "object-center"}`
       } ${className}`}
     />
   );
