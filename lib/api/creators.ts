@@ -1,8 +1,7 @@
 import type { Creator, CreatorType } from "@/types/creator";
+import { API_BASE_URL } from "../config/api";
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobox.com"
-).replace(/\/+$/, "");
+const API_BASE = API_BASE_URL;
 
 interface CreatorsResponse {
   data?: Creator[];

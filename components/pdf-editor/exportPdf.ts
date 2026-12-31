@@ -1,10 +1,20 @@
-import { PDFDocument, rgb, StandardFonts, degrees } from "pdf-lib";
 import { Annotation, PageState } from "./types";
 
 export async function exportEditedPdf(
   originalFile: File,
   pages: Record<number, PageState>
 ): Promise<Blob> {
+  const { PDFDocument, rgb, StandardFonts, degrees } = await import("pdf-lib");
+  const hexToRgb = (hex: string) => {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    if (!result) return rgb(0, 0, 0);
+    return rgb(
+      parseInt(result[1], 16) / 255,
+      parseInt(result[2], 16) / 255,
+      parseInt(result[3], 16) / 255
+    );
+  };
+
   const existingPdfBytes = await originalFile.arrayBuffer();
   const pdfDoc = await PDFDocument.load(existingPdfBytes);
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -86,14 +96,4 @@ export async function exportEditedPdf(
 
   const pdfBytes = await pdfDoc.save();
   return new Blob([pdfBytes as unknown as BlobPart], { type: "application/pdf" });
-}
-
-function hexToRgb(hex: string) {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  if (!result) return rgb(0, 0, 0);
-  return rgb(
-    parseInt(result[1], 16) / 255,
-    parseInt(result[2], 16) / 255,
-    parseInt(result[3], 16) / 255
-  );
 }

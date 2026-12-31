@@ -4,14 +4,25 @@ import ToolStructuredData from "@/components/seo/ToolStructuredData";
 import ToolGuide from "@/components/ToolGuide";
 import Disclaimer from "@/components/Disclaimer";
 import { taxVatCalculatorContent } from "@/lib/content/tools/tax-vat-calculator";
+import { TAX_RATES_CONFIG } from "@/config/tax-rates";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "বাংলাদেশ আয়কর ও ভ্যাট ক্যালকুলেটর (NBR Tax & VAT)",
+  title: "বাংলাদেশ আয়কর ও ভ্যাট ক্যালকুলেটর (NBR)",
   description:
     "সর্বশেষ এনবিআর আয়কর স্ল্যাব ও নিয়ম অনুযায়ী ব্যক্তিগত আয়কর, বিনিয়োগ কর রেয়াত এবং পণ্য বা সেবার ভ্যাট (VAT) সহজে ও নির্ভুলভাবে হিসাব করুন।",
-  alternates: { canonical: "https://totthobox.com/tools/tax-vat-calculator" },
+  alternates: {
+    canonical: "https://totthobox.com/tools/tax-vat-calculator",
+    languages: {
+      "bn-BD": "https://totthobox.com/tools/tax-vat-calculator",
+      bn: "https://totthobox.com/tools/tax-vat-calculator",
+      "x-default": "https://totthobox.com/tools/tax-vat-calculator",
+    },
+  },
+  ...(!TAX_RATES_CONFIG.verified
+    ? { robots: { index: false, follow: true } }
+    : {}),
   openGraph: {
     title: "বাংলাদেশ আয়কর ও ভ্যাট ক্যালকুলেটর | Totthobox",
     description: "NBR নিয়ম অনুযায়ী ব্যক্তিগত বার্ষিক আয়কর, বিনিয়োগ রেয়াত ও ভ্যাটের সহজ অনলাইন হিসাব।",
@@ -45,6 +56,25 @@ export default function TaxVatPage() {
         ]}
       />
       <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-8">
+        {!TAX_RATES_CONFIG.verified && (
+          <div
+            role="note"
+            className="rounded-xl border border-amber-300/80 bg-amber-50 p-4 text-xs sm:text-sm leading-relaxed text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200"
+          >
+            <strong>গুরুত্বপূর্ণ নোট:</strong> এই পাতার কর স্ল্যাব ও ভ্যাট হার এখনো
+            সর্বশেষ অফিসিয়াল এনবিআর (NBR) অর্থ আইন/প্রজ্ঞাপনের সাথে চূড়ান্তভাবে যাচাই
+            করা হয়নি। শুধুমাত্র আনুমানিক ধারণা নিতে ব্যবহার করুন এবং চূড়ান্ত হিসাবের জন্য{" "}
+            <a
+              href={TAX_RATES_CONFIG.nbrUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-medium"
+            >
+              nbr.gov.bd
+            </a>{" "}
+            দেখুন।
+          </div>
+        )}
         <div className="max-w-2xl mx-auto">
           <TaxVatClient />
         </div>

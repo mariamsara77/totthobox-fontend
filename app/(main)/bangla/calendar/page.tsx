@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import AdvancedBanglaCalendar from "./AdvancedBanglaCalendar";
 import { BookOpen, Calendar, Clock, HelpCircle, ShieldCheck } from "lucide-react";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "বাংলা ক্যালেন্ডার — আজকের বাংলা তারিখ, বঙ্গাব্দ ও সরকারি ছুটি",
+  title: "বাংলা ক্যালেন্ডার — আজকের তারিখ ও বঙ্গাব্দ",
   description:
     "আজকের সঠিক বাংলা তারিখ, বঙ্গাব্দ সাল, ঋতু, হিজরি ও ইংরেজি তারিখের হিসাব দেখুন। বাংলা একাডেমি প্রমিত বর্ষপঞ্জি ও বাংলাদেশ সরকারের সরকারি ছুটির তালিকা।",
-  alternates: { canonical: "https://totthobox.com/bangla/calendar" },
+  alternates: buildAlternates("/bangla/calendar"),
   openGraph: {
     title: "বাংলা ক্যালেন্ডার — আজকের বাংলা তারিখ ও সরকারি ছুটি | তথ্যবক্স",
     description:

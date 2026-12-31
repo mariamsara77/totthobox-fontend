@@ -1,4 +1,27 @@
+const SITE_URL = "https://totthobox.com";
 const BRAND_SUFFIX = " | তথ্যবক্স";
+
+/**
+ * Build a clean canonical URL (no trailing slash except root) with hreflang alternates.
+ */
+export function buildAlternates(pathname: string): {
+  canonical: string;
+  languages: Record<string, string>;
+} {
+  const normalized =
+    !pathname || pathname === "/"
+      ? ""
+      : `/${pathname.replace(/^\/+|\/+$/g, "")}`;
+  const url = `${SITE_URL}${normalized}`;
+  return {
+    canonical: url,
+    languages: {
+      "bn-BD": url,
+      bn: url,
+      "x-default": url,
+    },
+  };
+}
 
 export function stripHtmlToText(value: string = ""): string {
   return value
@@ -45,13 +68,13 @@ export function formatPageTitle(rawTitle: string, maxTotalLen = 60): string {
 
 /**
  * Build a meta description from complete sentence(s) of content,
- * targeting 140-160 chars and never cutting mid-word.
+ * targeting 114-155 chars and never cutting mid-word.
  */
 export function buildMetaDescription(
   rawContent: string | null | undefined,
   fallbackText: string,
-  minLen = 140,
-  maxLen = 160,
+  minLen = 114,
+  maxLen = 155,
 ): string {
   const clean = stripHtmlToText(rawContent || "");
   if (!clean) {

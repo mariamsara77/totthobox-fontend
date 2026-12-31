@@ -11,6 +11,7 @@ import {
   stripPostFormatting,
 } from "@/lib/community";
 import { fetchCommunityPostBySlugServer } from "@/lib/server/community";
+import { extractContentImage } from "@/lib/seo/extract-content-image";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,10 @@ export async function generateMetadata({
   ).trim();
   const canonicalUrl = `https://totthobox.com/community/${encodeURIComponent(post.slug)}`;
   const images = getPostImages(post);
+  const ogImage =
+    images[0] ||
+    extractContentImage(post) ||
+    "https://totthobox.com/og-image.png";
   const robots = getCommunityPostRobots(post);
 
   return {
@@ -64,10 +69,16 @@ export async function generateMetadata({
       locale: "bn_BD",
       images: [
         {
-          url: images[0] || "https://totthobox.com/og-image.png",
+          url: ogImage,
           alt: post.title,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${post.title} | Totthobox কমিউনিটি`,
+      description,
+      images: [{ url: ogImage, alt: post.title }],
     },
   };
 }

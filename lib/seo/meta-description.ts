@@ -16,7 +16,7 @@ export function stripHtmlToText(value: string = ""): string {
 /**
  * Truncate text at a word boundary without cutting mid-word.
  */
-export function truncateAtWordBoundary(text: string, maxLen = 160): string {
+export function truncateAtWordBoundary(text: string, maxLen = 155): string {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= maxLen) return clean;
 
@@ -30,13 +30,13 @@ export function truncateAtWordBoundary(text: string, maxLen = 160): string {
 
 /**
  * Build a clean meta description from the first complete sentence(s) of content,
- * targeting 140-160 characters and never cutting mid-word.
+ * targeting 114-155 characters and never cutting mid-word.
  */
 export function buildMetaDescription(
   rawContent: string | null | undefined,
   fallbackText: string,
-  minLen = 140,
-  maxLen = 160,
+  minLen = 114,
+  maxLen = 155,
 ): string {
   const clean = stripHtmlToText(rawContent || "");
   if (!clean) {

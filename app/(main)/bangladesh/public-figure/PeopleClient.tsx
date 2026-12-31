@@ -1,285 +1,555 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import useSWRInfinite from "swr/infinite";
-import { Users, Search, X } from "lucide-react";
-import InfiniteScrollTrigger from "@/components/InfiniteScrollTrigger";
-import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
+import {
+  AlertCircle,
+  ArrowDownAZ,
+  ArrowUpZA,
+  ChevronDown,
+  Loader2,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
+import PersonProfileCard, {
+  PROFILE_GRID_CLASS,
+  type PersonProfileItem,
+} from "@/components/PersonProfileCard";
+import { publicFigureCategoryContexts } from "@/lib/content/sections/bangladesh-public-figure";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobox.com";
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
+type SortMode = "default" | "az" | "za";
 
-type PersonItem = {
+const PAGE_SIZE = 12;
+
+interface CategoryOption {
   id: number;
   name: string;
-  slug: string;
-  image_url?: string;
-  categories?: { id: number; name: string }[];
-  is_current?: boolean;
-  current_role?: string | null;
-  role_from_year?: string | null;
-};
+  count: number;
+}
 
-export default function PeopleClient({ initialData }: { initialData: any }) {
+interface PeopleClientProps {
+  initialProfiles: PersonProfileItem[];
+  loadError?: boolean;
+}
+
+const BANGLA_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+
+function toBanglaDigits(value: number): string {
+  return String(value).replace(/\d/g, (d) => BANGLA_DIGITS[Number(d)] ?? d);
+}
+
+function getCategoryDescription(categoryName: string): string | null {
+  const normalized = categoryName.trim().toLowerCase();
+  const match = publicFigureCategoryContexts.find((ctx) =>
+    ctx.matchKeywords.some((kw) => normalized.includes(kw.toLowerCase())),
+  );
+  return match?.description ?? null;
+}
+
+export default function PeopleClient({
+  initialProfiles,
+  loadError = false,
+}: PeopleClientProps) {
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [category, setCategory] = useState("");
-  const [position, setPosition] = useState("");
-  const [status, setStatus] = useState("all");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
-
-  const [categories, setCategories] = useState<{ id: number; name: string }[]>(
-    [],
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    null,
   );
-  const [positions, setPositions] = useState<{ id: number; title: string }[]>(
-    [],
-  );
+  const [sortMode, setSortMode] = useState<SortMode>("default");
+  const [loadedPages, setLoadedPages] = useState(1);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 400);
-    return () => clearTimeout(t);
-  }, [search]);
-
-  useEffect(() => {
-    fetch(`${API_BASE}/api/people/filters`)
-      .then((r) => r.json())
-      .then((j) => {
-        setCategories(j.categories || []);
-        setPositions(j.positions || []);
-      });
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
   }, []);
 
-  const getKey = (pageIndex: number, prev: any) => {
-    if (prev && !prev.meta?.has_more) return null;
-    const p = new URLSearchParams();
-    p.set("page", String(pageIndex + 1));
-    p.set("per_page", "10");
-    if (debouncedSearch) p.set("search", debouncedSearch);
-    if (category) p.set("category", category);
-    if (position) p.set("position", position);
-    if (status && status !== "all") p.set("status", status);
-    if (fromDate) p.set("from", fromDate);
-    if (toDate) p.set("to", toDate);
-    return `${API_BASE}/api/people?${p.toString()}`;
-  };
+  // Normalize & deduplicate by id so cards never repeat
+  const profiles = useMemo<PersonProfileItem[]>(() => {
+    const seen = new Set<number>();
+    const normalized: PersonProfileItem[] = [];
+    for (const person of initialProfiles) {
+      if (seen.has(person.id)) continue;
+      seen.add(person.id);
+      normalized.push({
+        ...person,
+        name: person.name.trim(),
+        current_role: person.current_role?.trim() || null,
+        summary: person.summary?.trim() || null,
+        categories: person.categories
+          ?.map((cat) => ({
+            ...cat,
+            name: cat.name.trim(),
+          }))
+          .filter((cat) => cat.name.length > 0),
+      });
+    }
+    return normalized;
+  }, [initialProfiles]);
 
-  const { data, size, setSize, isValidating, error } = useSWRInfinite(
-    getKey,
-    fetcher,
-    {
-      fallbackData: initialData ? [initialData] : undefined,
-      revalidateFirstPage: false,
-      revalidateOnFocus: false,
-    },
+  const collator = useMemo(
+    () => new Intl.Collator(["bn", "en"], { sensitivity: "base" }),
+    [],
   );
 
-  const items: PersonItem[] = data?.flatMap((page) => page?.data ?? []) ?? [];
-  const hasMore = data?.[data.length - 1]?.meta?.has_more ?? false;
-  const total = data?.[0]?.meta?.total ?? 0;
-  const isLoading = !data && !error;
+  const categories = useMemo<CategoryOption[]>(() => {
+    const map = new Map<number, CategoryOption>();
+    for (const person of profiles) {
+      const seenForPerson = new Set<number>();
+      for (const cat of person.categories ?? []) {
+        if (!cat.name || seenForPerson.has(cat.id)) continue;
+        seenForPerson.add(cat.id);
+        const existing = map.get(cat.id);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          map.set(cat.id, { id: cat.id, name: cat.name, count: 1 });
+        }
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return collator.compare(a.name, b.name);
+    });
+  }, [profiles, collator]);
 
-  useEffect(() => {
-    setSize(1);
-  }, [debouncedSearch, category, position, status, fromDate, toDate, setSize]);
+  const selectedCategory = useMemo(
+    () => categories.find((c) => c.id === selectedCategoryId) ?? null,
+    [categories, selectedCategoryId],
+  );
 
-  const loadMore = useCallback(() => {
-    void setSize((current) => current + 1);
-  }, [setSize]);
+  const filteredProfiles = useMemo(() => {
+    const query = search.trim().toLowerCase();
 
-  const hasFilters =
-    !!(search || category || position || fromDate || toDate) ||
-    status !== "all";
+    const matches = profiles.filter((person) => {
+      if (query) {
+        const haystack = [
+          person.name,
+          person.current_role ?? "",
+          person.summary ?? "",
+          ...(person.categories?.map((c) => c.name) ?? []),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      if (
+        selectedCategoryId !== null &&
+        !(person.categories ?? []).some((cat) => cat.id === selectedCategoryId)
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (sortMode === "az") {
+      return [...matches].sort((a, b) => collator.compare(a.name, b.name));
+    }
+    if (sortMode === "za") {
+      return [...matches].sort((a, b) => collator.compare(b.name, a.name));
+    }
+    return matches;
+  }, [profiles, search, selectedCategoryId, sortMode, collator]);
+
+  const hasFilters = search.trim().length > 0 || selectedCategoryId !== null;
+  const totalCount = profiles.length;
+  const filteredTotal = filteredProfiles.length;
+  const maxPages = Math.max(1, Math.ceil(filteredTotal / PAGE_SIZE));
+  const safeLoadedPages = Math.min(loadedPages, maxPages);
+  const shownLimit = safeLoadedPages * PAGE_SIZE;
+
+  const visibleProfiles = useMemo(
+    () => filteredProfiles.slice(0, shownLimit),
+    [filteredProfiles, shownLimit],
+  );
+
+  const shownCount = visibleProfiles.length;
+  const remainingCount = Math.max(0, filteredTotal - shownCount);
+  const hasMore = remainingCount > 0;
+  const progressPercent =
+    filteredTotal > 0 ? Math.min(100, (shownCount / filteredTotal) * 100) : 0;
+
+  const remainingForCrawlers = useMemo(() => {
+    if (hasFilters || !hasMore) return [];
+    const shownIds = new Set(visibleProfiles.map((p) => p.id));
+    return profiles.filter((p) => !shownIds.has(p.id));
+  }, [hasFilters, hasMore, visibleProfiles, profiles]);
+
+  const resetPagination = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setIsLoadingMore(false);
+    setLoadedPages(1);
+  }, []);
 
   const resetFilters = () => {
     setSearch("");
-    setCategory("");
-    setPosition("");
-    setStatus("all");
-    setFromDate("");
-    setToDate("");
+    setSelectedCategoryId(null);
+    resetPagination();
   };
 
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    resetPagination();
+  };
+
+  const handleCategoryClick = (categoryId: number | null) => {
+    setSelectedCategoryId((prev) =>
+      categoryId !== null && prev === categoryId ? null : categoryId,
+    );
+    resetPagination();
+  };
+
+  const cycleSort = () => {
+    setSortMode((current) =>
+      current === "default" ? "az" : current === "az" ? "za" : "default",
+    );
+    resetPagination();
+  };
+
+  const handleLoadMore = () => {
+    if (isLoadingMore || !hasMore) return;
+    setIsLoadingMore(true);
+    const targetPage = safeLoadedPages + 1;
+
+    // Brief frame so spinner/skeleton state renders smoothly before appending cards
+    timerRef.current = setTimeout(() => {
+      setLoadedPages(targetPage);
+      setIsLoadingMore(false);
+      timerRef.current = null;
+    }, 180);
+  };
+
+  const activeCategoryDescription = selectedCategory
+    ? getCategoryDescription(selectedCategory.name)
+    : null;
+
+  const pendingSkeletonCount = Math.min(4, remainingCount);
+
   return (
-    <div className="max-w-5xl mx-auto space-y-8 px-3 sm:px-4 py-6 sm:py-8">
-      {/* Header */}
-      <header className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2.5 tracking-tight">
-          <Users className="w-7 h-7" />
-          প্রোফাইল আর্কাইভ
-        </h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          বিশিষ্ট ব্যক্তিবর্গের জীবনী, কর্মজীবন ও অবদানের সম্পূর্ণ ইতিহাস
-        </p>
-      </header>
-
-      {/* Search + Filters */}
-      <div className="space-y-3">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="নামে খুঁজুন..."
-              className="w-full pl-10 pr-4 py-3 rounded-xl bg-zinc-400/10 text-sm outline-none hover:bg-zinc-400/15 transition"
+    <section
+      id="directory"
+      aria-labelledby="directory-heading"
+      className="space-y-5"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="space-y-1">
+          <h2
+            id="directory-heading"
+            className="flex items-center gap-2 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-2xl"
+          >
+            <Users
+              className="size-5 shrink-0 text-[var(--accent-ink)]"
+              aria-hidden="true"
             />
-          </div>
-
-          {hasFilters && (
-            <button
-              onClick={resetFilters}
-              className="px-3.5 rounded-xl bg-zinc-400/10 hover:bg-zinc-400/20 transition"
-              title="ফিল্টার মুছুন"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="min-w-36 rounded-xl bg-zinc-400/10 text-sm px-3 py-2.5 outline-none"
-          >
-            <option value="">সকল ক্যাটাগরি</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={position}
-            onChange={(e) => setPosition(e.target.value)}
-            className="min-w-36 rounded-xl bg-zinc-400/10 text-sm px-3 py-2.5 outline-none"
-          >
-            <option value="">সকল পদবী</option>
-            {positions.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className="min-w-36 rounded-xl bg-zinc-400/10 text-sm px-3 py-2.5 outline-none"
-          >
-            <option value="all">অবস্থা (সকল)</option>
-            <option value="current">বর্তমানে কর্মরত</option>
-            <option value="former">সাবেক</option>
-          </select>
-
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            className="min-w-36 rounded-xl bg-zinc-400/10 text-sm px-3 py-2.5 outline-none"
-            title="শুরুর তারিখ"
-          />
-          <input
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            className="min-w-36 rounded-xl bg-zinc-400/10 text-sm px-3 py-2.5 outline-none"
-            title="শেষ তারিখ"
-          />
+            <span>ব্যক্তিত্ব ডিরেক্টরি</span>
+          </h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            নাম, পেশা, জীবনী বা ক্যাটাগরি অনুযায়ী বাংলাদেশের বিশিষ্ট ব্যক্তিবর্গ খুঁজুন।
+          </p>
         </div>
       </div>
 
-      {hasFilters && !isLoading && (
-        <p className="text-xs text-zinc-500">{total}টি ফলাফল পাওয়া গেছে</p>
-      )}
-
-      {/* List */}
-      <section aria-label="প্রোফাইল তালিকা">
-        {isLoading ? (
-          <div className={CONTENT_CARD_GRID_CLASS}>
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div
-                key={i}
-                className="overflow-hidden rounded-[var(--radius-lg)] bg-zinc-400/10 animate-pulse"
+      {/* Search + Sort + Category Chips */}
+      <div
+        role="search"
+        aria-label="প্রোফাইল খুঁজুন ও ফিল্টার করুন"
+        className="space-y-3"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <label htmlFor="profile-search" className="sr-only">
+              নাম, পেশা বা ক্যাটাগরিতে খুঁজুন
+            </label>
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400"
+              aria-hidden="true"
+            />
+            <input
+              id="profile-search"
+              type="search"
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="নাম, পেশা বা বিষয়ে খুঁজুন..."
+              autoComplete="off"
+              className="h-11 w-full rounded-[var(--radius-lg)] bg-zinc-400/10 pl-10 pr-10 text-sm text-zinc-900 placeholder:text-zinc-500 transition-colors hover:bg-zinc-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] dark:text-zinc-100 dark:placeholder:text-zinc-400"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange("")}
+                aria-label="সার্চ মুছুন"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-400/20 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] dark:text-zinc-400 dark:hover:text-zinc-100"
               >
-                <div className="aspect-video w-full bg-zinc-400/15" />
-                <div className="space-y-2.5 p-4">
-                  <div className="h-4 w-20 rounded bg-zinc-400/15" />
-                  <div className="h-4 w-3/4 rounded bg-zinc-400/15" />
-                  <div className="h-3 w-full rounded bg-zinc-400/15" />
-                </div>
-              </div>
-            ))}
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
-        ) : items.length === 0 ? (
-          <div className="text-center py-16 rounded-2xl bg-zinc-400/5">
-            <Users className="w-10 h-10 mx-auto opacity-40 mb-3" />
-            <p className="text-base font-medium">কোনো প্রোফাইল পাওয়া যায়নি</p>
-            <p className="text-sm text-zinc-500 mt-1">
-              অন্য কীওয়ার্ড বা ফিল্টার দিয়ে চেষ্টা করুন
-            </p>
-          </div>
-        ) : (
-          <div className={CONTENT_CARD_GRID_CLASS}>
-            {items.map((person, idx) => (
-              <ContentCard
-                key={person.id}
-                href={`/bangladesh/public-figure/${encodeURIComponent(person.slug)}`}
-                title={person.name}
-                category={
-                  person.categories?.[0]?.name ||
-                  (person.is_current ? "বর্তমান" : undefined)
-                }
-                imageUrl={person.image_url}
-                section="বিশিষ্ট ব্যক্তিত্ব"
-                meta={
-                  person.current_role
-                    ? `${person.current_role}${
-                        person.role_from_year ? ` (${person.role_from_year})` : ""
-                      }`
-                    : null
-                }
-                objectPosition="top"
-                priority={idx < 3}
-              />
-            ))}
+
+          <button
+            type="button"
+            onClick={cycleSort}
+            aria-pressed={sortMode !== "default"}
+            className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-lg)] px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
+              sortMode !== "default"
+                ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                : "bg-zinc-400/10 text-zinc-700 hover:bg-zinc-400/20 dark:text-zinc-200"
+            }`}
+          >
+            {sortMode === "za" ? (
+              <ArrowUpZA className="size-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <ArrowDownAZ className="size-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {sortMode === "az"
+                ? "ক–হ / A–Z"
+                : sortMode === "za"
+                  ? "হ–ক / Z–A"
+                  : "বর্ণানুক্রমে সাজান"}
+            </span>
+          </button>
+        </div>
+
+        {/* Category Filter Chips */}
+        {categories.length > 0 && (
+          <div
+            role="group"
+            aria-label="ক্যাটাগরি ফিল্টার"
+            className="flex flex-wrap gap-2"
+          >
+            <button
+              type="button"
+              onClick={() => handleCategoryClick(null)}
+              aria-pressed={selectedCategoryId === null}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
+                selectedCategoryId === null
+                  ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                  : "bg-zinc-400/10 text-zinc-700 hover:bg-zinc-400/20 dark:text-zinc-300"
+              }`}
+            >
+              <span>সবগুলো</span>
+              <span className="opacity-75">{toBanglaDigits(totalCount)}</span>
+            </button>
+
+            {categories.map((cat) => {
+              const isActive = selectedCategoryId === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleCategoryClick(cat.id)}
+                  aria-pressed={isActive}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
+                    isActive
+                      ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
+                      : "bg-zinc-400/10 text-zinc-700 hover:bg-zinc-400/20 dark:text-zinc-300"
+                  }`}
+                >
+                  <span>{cat.name}</span>
+                  <span className="opacity-75">{toBanglaDigits(cat.count)}</span>
+                </button>
+              );
+            })}
           </div>
         )}
-      </section>
 
-      <InfiniteScrollTrigger
-        hasMore={hasMore}
-        isLoading={isValidating}
-        onLoadMore={loadMore}
-        basePath="/bangladesh/public-figure"
-        currentPage={size}
-      />
+        {/* Active Category Description */}
+        {selectedCategory && activeCategoryDescription && (
+          <p className="rounded-xl border border-zinc-200/80 bg-zinc-400/5 px-3.5 py-2.5 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800/80 dark:text-zinc-300">
+            <strong className="font-semibold text-zinc-900 dark:text-zinc-100">
+              {selectedCategory.name}:
+            </strong>{" "}
+            {activeCategoryDescription}
+          </p>
+        )}
 
-      {/* SEO + AdSense Content Block */}
-      <section className="space-y-4 pt-8 border-t border-zinc-400/20">
-        <h2 className="text-xl font-bold">প্রোফাইল আর্কাইভ সম্পর্কে</h2>
-        <div className="space-y-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-          <p>
-            বাংলাদেশের ইতিহাস, রাজনীতি, শিক্ষা, সংস্কৃতি ও বিভিন্ন ক্ষেত্রে
-            অবদান রেখেছেন এমন বিশিষ্ট ব্যক্তিবর্গের জীবনী ও কর্মজীবনের তথ্য
-            এখানে সংরক্ষিত আছে। রাজনীতিবিদ, পেশাজীবী, শিক্ষাবিদ, শিল্পীসহ
-            বিভিন্ন ক্যাটাগরির ব্যক্তিদের প্রোফাইল পাওয়া যাবে।
+        {/* Result Count */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+          <p aria-live="polite" className="text-xs">
+            {loadError && totalCount === 0
+              ? "তথ্য সার্ভারে সাময়িক সমস্যা দেখা দিয়েছে"
+              : hasFilters
+                ? `${toBanglaDigits(filteredTotal)} জনের মধ্যে ${toBanglaDigits(shownCount)} জন দেখানো হচ্ছে (মোট ${toBanglaDigits(totalCount)} জন)`
+                : `${toBanglaDigits(totalCount)} জনের মধ্যে ${toBanglaDigits(shownCount)} জন দেখানো হচ্ছে`}
           </p>
-          <p>
-            ক্যাটাগরি, পদবী বা অবস্থা অনুসারে ফিল্টার করে সহজেই আপনার প্রয়োজনীয়
-            ব্যক্তির প্রোফাইল খুঁজে নিতে পারবেন। প্রতিটি প্রোফাইলে
-            জীবনবৃত্তান্ত, কর্মজীবনের ইতিহাস ও গুরুত্বপূর্ণ তথ্য দেওয়া আছে।
-          </p>
-          <p>
-            তথ্যবক্স থেকে নির্ভরযোগ্য ও হালনাগাদ প্রোফাইল তথ্য নিয়ে বিশিষ্ট
-            ব্যক্তিবর্গ সম্পর্কে বিস্তারিত জানুন।
-          </p>
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+              <span>ফিল্টার মুছুন</span>
+            </button>
+          )}
         </div>
-      </section>
-    </div>
+      </div>
+
+      {/* Profile Grid / Empty / Error State */}
+      {filteredTotal === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-[var(--radius-xl)] border border-zinc-200/80 bg-zinc-400/5 px-4 py-14 text-center dark:border-zinc-800/80">
+          {loadError && totalCount === 0 ? (
+            <AlertCircle
+              className="mb-3 size-10 text-amber-600 dark:text-amber-400"
+              aria-hidden="true"
+            />
+          ) : (
+            <Users
+              className="mb-3 size-10 text-zinc-400 dark:text-zinc-500"
+              aria-hidden="true"
+            />
+          )}
+          <p className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            {loadError && totalCount === 0
+              ? "এই মুহূর্তে প্রোফাইল তালিকা লোড করা যায়নি"
+              : totalCount === 0
+                ? "এখনো কোনো প্রোফাইল যুক্ত হয়নি"
+                : "আপনার অনুসন্ধানের সাথে মিলে এমন কোনো প্রোফাইল পাওয়া যায়নি"}
+          </p>
+          <p className="mt-1.5 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {loadError && totalCount === 0
+              ? "দয়া করে পেজটি রিলোড করুন অথবা কিছুক্ষণ পর আবার চেষ্টা করুন।"
+              : totalCount === 0
+                ? "সম্পাদকীয় দল শিগগিরই নতুন বিশিষ্ট ব্যক্তিবর্গের প্রোফাইল প্রকাশ করবে।"
+                : "অন্য নাম বা পেশা লিখে খুঁজুন অথবা ক্যাটাগরি ফিল্টার পরিবর্তন করুন।"}
+          </p>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-[var(--radius-lg)] bg-[var(--accent-primary)] px-4 py-2 text-sm font-medium text-[var(--accent-foreground)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-bg)]"
+            >
+              সব প্রোফাইল দেখুন
+            </button>
+          ) : (
+            loadError && (
+              <Link
+                href="/bangladesh/public-figure"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-[var(--radius-lg)] bg-[var(--accent-primary)] px-4 py-2 text-sm font-medium text-[var(--accent-foreground)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+              >
+                আবার চেষ্টা করুন
+              </Link>
+            )
+          )}
+        </div>
+      ) : (
+        <>
+          <ul className={PROFILE_GRID_CLASS}>
+            {visibleProfiles.map((person, idx) => (
+              <li key={person.id} className="h-full">
+                <PersonProfileCard
+                  person={person}
+                  headingLevel="h3"
+                  priority={idx < 4}
+                />
+              </li>
+            ))}
+
+            {/* Inline skeleton cards while loading next batch to prevent CLS */}
+            {isLoadingMore &&
+              Array.from({ length: pendingSkeletonCount }).map((_, i) => (
+                <li
+                  key={`skeleton-${i}`}
+                  aria-hidden="true"
+                  className="flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-zinc-400/5 dark:bg-zinc-900/50"
+                >
+                  <div className="aspect-[4/3] w-full animate-pulse bg-zinc-400/15 sm:aspect-[5/4]" />
+                  <div className="space-y-2 p-3.5 sm:p-4">
+                    <div className="h-5 w-3/4 animate-pulse rounded bg-zinc-400/15" />
+                    <div className="h-3.5 w-1/2 animate-pulse rounded bg-zinc-400/15" />
+                    <div className="space-y-1.5 pt-1">
+                      <div className="h-3 w-full animate-pulse rounded bg-zinc-400/15" />
+                      <div className="h-3 w-5/6 animate-pulse rounded bg-zinc-400/15" />
+                    </div>
+                  </div>
+                </li>
+              ))}
+          </ul>
+
+          {/* Load More Control + Progress Indicator */}
+          <div className="flex flex-col items-center gap-3 pt-4">
+            <div className="flex w-full max-w-xs flex-col items-center gap-2">
+              <p
+                aria-live="polite"
+                className="text-xs font-medium text-zinc-600 dark:text-zinc-400"
+              >
+                {hasMore
+                  ? `${toBanglaDigits(filteredTotal)} জনের মধ্যে ${toBanglaDigits(shownCount)} জন দেখানো হচ্ছে`
+                  : `সকল ${toBanglaDigits(filteredTotal)} জন ব্যক্তিত্ব দেখানো হয়েছে`}
+              </p>
+              <div
+                aria-hidden="true"
+                className="h-1 w-full overflow-hidden rounded-full bg-zinc-400/20"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+            </div>
+
+            {hasMore && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleLoadMore}
+                  disabled={isLoadingMore}
+                  aria-busy={isLoadingMore}
+                  className="inline-flex min-h-11 min-w-44 items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-zinc-300 bg-zinc-400/10 px-6 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] disabled:cursor-wait disabled:opacity-70 dark:border-zinc-700 dark:text-zinc-100 dark:hover:border-zinc-600"
+                >
+                  {isLoadingMore ? (
+                    <>
+                      <Loader2
+                        className="size-4 animate-spin text-[var(--accent-ink)]"
+                        aria-hidden="true"
+                      />
+                      <span>লোড হচ্ছে...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>আরও দেখুন</span>
+                      <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">
+                        (+{toBanglaDigits(Math.min(PAGE_SIZE, remainingCount))})
+                      </span>
+                      <ChevronDown className="size-4" aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Crawlable quick index so SSR HTML exposes links to all remaining profiles */}
+          {remainingForCrawlers.length > 0 && (
+            <nav
+              aria-label="পরবর্তী প্রোফাইল সূচি"
+              className="rounded-2xl border border-zinc-200/80 bg-zinc-400/5 p-4 dark:border-zinc-800/80"
+            >
+              <p className="mb-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                ডিরেক্টরির অন্যান্য বিশিষ্ট ব্যক্তিবর্গ:
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {remainingForCrawlers.map((person) => (
+                  <li key={person.id}>
+                    <Link
+                      href={`/bangladesh/public-figure/${encodeURIComponent(person.slug)}`}
+                      className="inline-block rounded-md border border-zinc-200/80 px-2.5 py-1 text-xs text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-[var(--accent-ink)] dark:border-zinc-700/80 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                      {person.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </>
+      )}
+    </section>
   );
 }

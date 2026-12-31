@@ -2,17 +2,21 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import Link from "next/link";
 import EstablishmentShowClient from "./EstablishmentShowClient";
 import ContributorsSection from "@/components/creators/ContributorsSection";
+import RelatedLinksSection from "@/components/seo/RelatedLinksSection";
+import AdSlot from "@/components/AdSlot";
 import { getItemCreatorsServer } from "@/lib/api/creators";
 import type { Establishment } from "@/types/establishment";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
-import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
-import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
+import { CACHE_TAGS } from "@/lib/cache-config";
+import { countWords, isThinContent, extractRecordText } from "@/lib/seo/word-count";
 import { buildMetaDescription, stripHtmlToText } from "@/lib/seo/meta-description";
+import { resolvePrimaryImage } from "@/lib/seo/image-seo";
 
-export const revalidate = 86400;
+export const revalidate = 1800;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
@@ -33,9 +37,6 @@ type Props = {
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://totthobox.com";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobox.com";
-
 const SITE_NAME = "Totthobox";
 
 /*
@@ -44,28 +45,6 @@ const SITE_NAME = "Totthobox";
 |--------------------------------------------------------------------------
 */
 
-/**
- * Remove HTML and decode common HTML entities
- * before using content inside SEO metadata.
- */
-function stripHtml(value: string = ""): string {
-  return value
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/**
- * Create a clean SEO description.
- */
 function createDescription(
   description: string | null | undefined,
   title: string,
@@ -74,7 +53,6 @@ function createDescription(
   const cleanDescription = stripHtmlToText(description || "");
   const fallback = `${title} সম্পর্কে বিস্তারিত তথ্য, ইতিহাস, স্থাপত্য, অবস্থান ও গুরুত্বপূর্ণ তথ্য জানুন তথ্যবক্সে।`;
 
-  // Guard against mismatched CMS description on central-shaheed-minar
   if (
     slug === "central-shaheed-minar" &&
     cleanDescription.startsWith("বাংলাদেশের সুপ্রিম কোর্ট")
@@ -85,47 +63,54 @@ function createDescription(
   return buildMetaDescription(cleanDescription, fallback);
 }
 
-/**
- * Always return an absolute image URL.
- */
-function getAbsoluteImageUrl(
-  imageUrl: string | null | undefined,
-): string | undefined {
-  if (!imageUrl) {
-    return undefined;
-  }
+interface EstablishmentApiResponse {
+  data?: Establishment | null;
+}
 
+interface EstablishmentListResponse {
+  data?: Array<{ id: number; title: string; slug: string }>;
+}
+
+function safeDecodeSlug(raw: string): string {
   try {
-    return new URL(imageUrl, SITE_URL).toString();
+    return decodeURIComponent(raw).trim();
   } catch {
-    return undefined;
+    return raw.trim();
   }
 }
 
-/*
-|--------------------------------------------------------------------------
-| Establishment API
-|--------------------------------------------------------------------------
-|
-| React cache() prevents generateMetadata() and the page from
-| unnecessarily requesting the same resource twice during
-| the same server render.
-|
-*/
-
 const getEstablishment = cache(
   async (slug: string): Promise<Establishment | null> => {
-    const json = await fetchApi<any>(
-      `/api/establishment-bd/${encodeURIComponent(slug)}`,
+    const decoded = safeDecodeSlug(slug);
+    if (!decoded) return null;
+
+    const json = await fetchApi<EstablishmentApiResponse>(
+      `/api/establishment-bd/${encodeURIComponent(decoded)}`,
       {
-        revalidate: CACHE_TTL.STATIC_CONTENT,
-        tags: [CACHE_TAGS.ESTABLISHMENT, `establishment:${slug}`],
+        revalidate: 1800,
+        tags: [CACHE_TAGS.ESTABLISHMENT, `establishment:${decoded}`],
       },
     );
 
     return json?.data ?? null;
   },
 );
+
+async function getRelatedEstablishments(
+  currentId: number,
+): Promise<Array<{ id: number; title: string; slug: string }>> {
+  const json = await fetchApi<EstablishmentListResponse>(
+    "/api/establishment-bd?page=1&per_page=12",
+    {
+      revalidate: 1800,
+      tags: ["establishment-bd-list"],
+    },
+  );
+  const list = Array.isArray(json?.data) ? json.data : [];
+  return list
+    .filter((it) => it && it.id !== currentId && it.slug && it.title)
+    .slice(0, 4);
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -148,7 +133,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: "স্থাপনা পাওয়া যায়নি",
 
-      description: "অনুরোধ করা স্থাপনা বা প্রতিষ্ঠানটির তথ্য পাওয়া যায়নি।",
+      description:
+        "অনুরোধ করা স্থাপনা বা প্রতিষ্ঠানটির তথ্য তথ্যবক্সে পাওয়া যায়নি। বাংলাদেশের অন্যান্য গুরুত্বপূর্ণ স্থাপনা ও প্রতিষ্ঠানের তালিকা দেখুন আমাদের ডিরেক্টরিতে।",
 
       robots: {
         index: false,
@@ -175,7 +161,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     item.slug,
   )}`;
 
-  const imageUrl = getAbsoluteImageUrl(item.image_url) || `${SITE_URL}/og-image.png`;
+  const primaryImage = resolvePrimaryImage({
+    html: item.description,
+    imageUrl: item.image_url,
+    title: item.title,
+    section: "বাংলাদেশের স্থাপনা",
+  });
+  const imageUrl = primaryImage.url;
 
   return {
     /*
@@ -196,6 +188,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     alternates: {
       canonical: canonicalUrl,
+      languages: {
+        "bn-BD": canonicalUrl,
+        "x-default": canonicalUrl,
+      },
     },
 
     /*
@@ -316,16 +312,45 @@ export default async function EstablishmentShowPage({ params }: Props) {
     notFound();
   }
 
-  const creators = await getItemCreatorsServer("establishment-bd", item.id);
+  const [creators, relatedItems] = await Promise.all([
+    getItemCreatorsServer("establishment-bd", item.id),
+    getRelatedEstablishments(item.id),
+  ]);
   const validCreators = creators.filter((c) => c && c.name && c.slug);
 
   const canonicalUrl = `${SITE_URL}/bangladesh/establishment/${encodeURIComponent(
     item.slug,
   )}`;
 
-  const imageUrl = getAbsoluteImageUrl(item.image_url);
+  const imageUrl = resolvePrimaryImage({
+    html: item.description,
+    imageUrl: item.image_url,
+    title: item.title,
+    section: "বাংলাদেশের স্থাপনা",
+  }).url;
 
+  const contentWords = countWords(
+    `${item.title} ${stripHtmlToText(item.description || "")} ${stripHtmlToText(item.long_description || "")}`,
+  );
   const description = createDescription(item.description, item.title, item.slug);
+  const validFaqs = Array.isArray(item.faq)
+    ? item.faq.filter((f) => f && f.question?.trim() && f.answer?.trim())
+    : [];
+  const faqSchema =
+    validFaqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: validFaqs.map((f) => ({
+            "@type": "Question",
+            name: f.question.trim(),
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: f.answer.trim(),
+            },
+          })),
+        }
+      : null;
 
   /*
   |--------------------------------------------------------------------------
@@ -461,9 +486,70 @@ export default async function EstablishmentShowPage({ params }: Props) {
         }}
       />
 
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqSchema),
+          }}
+        />
+      )}
+
       <EstablishmentShowClient establishment={item} />
-      <div className="mx-auto max-w-2xl px-4 sm:px-6 pb-8">
-        <ContributorsSection creators={creators} updatedAt={item.updated_at} />
+      <div className="mx-auto w-full min-w-0 max-w-3xl space-y-5 overflow-x-clip px-4 sm:px-6 pb-10">
+        <AdSlot
+          pageType="article"
+          contentWords={contentWords}
+          slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE}
+          placement="after-article"
+        />
+        {relatedItems.length > 0 && (
+          <RelatedLinksSection
+            title="সম্পর্কিত স্থাপনা"
+            links={relatedItems.map((rel) => ({
+              label: rel.title,
+              href: `/bangladesh/establishment/${encodeURIComponent(rel.slug)}`,
+            }))}
+          />
+        )}
+        <RelatedLinksSection
+          links={[
+            { label: "বাংলাদেশ তথ্যকোষ", href: "/bangladesh" },
+            { label: "সকল স্থাপনা ও প্রতিষ্ঠান", href: "/bangladesh/establishment" },
+            { label: "বাংলাদেশের ইতিহাস", href: "/bangladesh/history" },
+            { label: "বাংলাদেশ পরিচিতি", href: "/bangladesh/introduction" },
+            { label: "পর্যটন", href: "/bangladesh/tourism" },
+          ]}
+        />
+        <ContributorsSection
+          creators={creators}
+          author={
+            item.author_name?.trim()
+              ? {
+                  name: item.author_name.trim(),
+                  profession: item.author_bio?.trim() || null,
+                }
+              : null
+          }
+          reviewer={item.reviewer_name?.trim() || null}
+          sources={item.sources ?? null}
+          publishedAt={item.published_at || item.created_at}
+          updatedAt={item.updated_at}
+        />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-xs text-zinc-500 dark:text-zinc-400">
+          <Link href="/about-us" className="hover:text-[var(--accent-ink)] hover:underline">
+            আমাদের সম্পর্কে
+          </Link>
+          <Link href="/contact-us" className="hover:text-[var(--accent-ink)] hover:underline">
+            যোগাযোগ ও সংশোধন
+          </Link>
+          <Link href="/privacy-policy" className="hover:text-[var(--accent-ink)] hover:underline">
+            গোপনীয়তা নীতি
+          </Link>
+          <Link href="/authors" className="hover:text-[var(--accent-ink)] hover:underline">
+            তথ্য প্রদানকারীগণ ও লেখকবৃন্দ
+          </Link>
+        </div>
       </div>
     </>
   );

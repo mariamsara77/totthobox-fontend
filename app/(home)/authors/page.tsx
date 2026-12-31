@@ -10,7 +10,14 @@ export const metadata: Metadata = {
   title: "কমিউনিটি অবদান ও সম্পাদকীয় প্রক্রিয়া",
   description:
     "তথ্যবক্স একটি কমিউনিটি-চালিত তথ্য প্ল্যাটফর্ম। কীভাবে আমাদের কনটেন্ট তৈরি হয়, কীভাবে অবদানকারীর নাম দেখানো হয় এবং কীভাবে তথ্যে অবদান রাখবেন তা জানুন।",
-  alternates: { canonical: "https://totthobox.com/authors" },
+  alternates: {
+    canonical: "https://totthobox.com/authors",
+    languages: {
+      "bn-BD": "https://totthobox.com/authors",
+      bn: "https://totthobox.com/authors",
+      "x-default": "https://totthobox.com/authors",
+    },
+  },
   openGraph: {
     title: "কমিউনিটি অবদান ও সম্পাদকীয় প্রক্রিয়া",
     description:

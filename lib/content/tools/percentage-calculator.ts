@@ -93,7 +93,7 @@ export const percentageCalculatorContent: ToolGuideData = {
     {
       title: "আয়কর ও ভ্যাট ক্যালকুলেটর",
       href: "/tools/tax-vat-calculator",
-      description: "বাংলাদেশ জাতীয় রাজস্ব বোর্ডের নিয়ম অনুযায়ী ট্যাক্স ও ভ্যাট হিসাব।",
+      description: "আনুমানিক আয়কর ও ভ্যাট হিসাব (এনবিআর রেট যাচাই-অপেক্ষমাণ)।",
     },
     {
       title: "স্মার্ট বয়স ক্যালকুলেটর",

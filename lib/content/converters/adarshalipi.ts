@@ -66,7 +66,7 @@ export const adarshalipiConverterGuide: ToolGuideData = {
     },
     {
       title: "বাস্তব উদাহরণ ২: প্রেসের পুরোনো বিজয়ের ফাইলকে ওয়েবসাইটে ব্যবহারের জন্য ইউনিকোডে রূপান্তর",
-      input: "আদর্শলিপি টেক্সট: Avgvi †mvbvi evsjv, Avwg †Zvgvq fvልevwm",
+      input: "আদর্শলিপি টেক্সট: Avgvi †mvbvi evsjv, Avwg †Zvgvq fvjevwm",
       output: "ইউনিকোড লেখা: আমার সোনার বাংলা, আমি তোমায় ভালোবাসি",
       explanation:
         "প্রেসের বই বা পোস্টারের পুরোনো কম্পোজ করা ফাইলটি এক ক্লিকেই আধুনিক ওয়েব ও মোবাইল বান্ধব সার্বজনীন ইউনিকোডে রূপান্তরিত হয়ে যায়।",

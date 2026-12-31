@@ -7,7 +7,14 @@ export const metadata: Metadata = {
   title: "কপিরাইট ও DMCA নীতি",
   description:
     "Totthobox-এ কপিরাইট, ট্রেডমার্ক, মেধাস্বত্ব সুরক্ষা, অনুমতিবিহীন ব্যবহার এবং DMCA takedown request জমা দেওয়ার সম্পূর্ণ পদ্ধতি জানুন।",
-  alternates: { canonical: "https://totthobox.com/copyright-policy" },
+  alternates: {
+    canonical: "https://totthobox.com/copyright-policy",
+    languages: {
+      "bn-BD": "https://totthobox.com/copyright-policy",
+      bn: "https://totthobox.com/copyright-policy",
+      "x-default": "https://totthobox.com/copyright-policy",
+    },
+  },
   openGraph: {
     title: "কপিরাইট ও DMCA নীতি",
     description: "কপিরাইট অভিযোগ ও takedown request জমা দেওয়ার নির্দেশনা।",

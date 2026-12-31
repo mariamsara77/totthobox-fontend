@@ -102,10 +102,12 @@ export default function ContactClient() {
         priority: "normal",
         category: "general",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus("error");
       setErrorMessage(
-        err.message || "মেসেজ পাঠাতে ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
+        err instanceof Error
+          ? err.message
+          : "মেসেজ পাঠাতে ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
       );
     }
   };

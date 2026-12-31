@@ -55,9 +55,11 @@ function isTinyDimension(raw: string | null): boolean {
   return Number.isFinite(num) && num > 0 && num < MIN_IMAGE_DIMENSION;
 }
 
+const INVALID_LITERAL_PATTERN = /^(?:null|undefined|none|n\/a|na|nan|false|true|-)$/i;
+
 /**
  * Converts a relative or protocol-relative image URL into an absolute URL.
- * Returns null for `data:`, `blob:`, empty, or invalid URLs.
+ * Returns null for `data:`, `blob:`, empty, literal `"null"`/`"undefined"`, or invalid URLs.
  */
 export function toAbsoluteImageUrl(
   rawUrl: string | null | undefined,
@@ -65,7 +67,13 @@ export function toAbsoluteImageUrl(
 ): string | null {
   if (!rawUrl || typeof rawUrl !== "string") return null;
   const trimmed = rawUrl.trim();
-  if (!trimmed || SKIP_SRC_PATTERN.test(trimmed)) return null;
+  if (
+    !trimmed ||
+    INVALID_LITERAL_PATTERN.test(trimmed) ||
+    SKIP_SRC_PATTERN.test(trimmed)
+  ) {
+    return null;
+  }
 
   try {
     if (trimmed.startsWith("//")) {
@@ -74,7 +82,11 @@ export function toAbsoluteImageUrl(
     if (/^https?:\/\//i.test(trimmed)) {
       return new URL(trimmed).toString();
     }
-    return new URL(trimmed, baseOrigin).toString();
+    if (trimmed.startsWith("/")) {
+      return new URL(trimmed, baseOrigin).toString();
+    }
+    // Reject bare relative broken paths (e.g. "photo.jpg" without leading slash or protocol)
+    return null;
   } catch {
     return null;
   }

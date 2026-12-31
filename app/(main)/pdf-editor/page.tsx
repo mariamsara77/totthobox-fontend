@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import PdfEditor from "@/components/pdf-editor/PdfEditor";
 import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/pdf-editor" },
+  title: "ফ্রি অনলাইন PDF এডিটর (Edit PDF Online)",
+  description:
+    "ব্রাউজারে সরাসরি PDF এডিট করুন বিনামূল্যে। টেক্সট যোগ, ই-সিগনেচার, পেজ রোটেট, মার্জ ও কনভার্ট করুন সম্পূর্ণ নিরাপদে ও দ্রুত।",
+  alternates: buildAlternates("/pdf-editor"),
   openGraph: {
-    title: "অনলাইন PDF এডিটর ও PDF টুলস | Totthobox",
-    description: "ব্রাউজারেই PDF সম্পাদনা ও প্রয়োজনীয় PDF টুল ব্যবহার করুন।",
+    title: "ফ্রি অনলাইন PDF এডিটর ও PDF টুলস | তথ্যবক্স",
+    description:
+      "ব্রাউজারে সরাসরি PDF এডিট করুন বিনামূল্যে। টেক্সট যোগ, ই-সিগনেচার, পেজ রোটেট, মার্জ ও কনভার্ট করুন সম্পূর্ণ নিরাপদে।",
     url: "https://totthobox.com/pdf-editor",
     siteName: "Totthobox",
     type: "website",
@@ -17,13 +22,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "অনলাইন PDF এডিটর ও PDF টুলস | Totthobox",
-    description: "ব্রাউজারেই PDF সম্পাদনা ও প্রয়োজনীয় PDF টুল ব্যবহার করুন।",
+    title: "ফ্রি অনলাইন PDF এডিটর ও PDF টুলস | Totthobox",
+    description: "ব্রাউজারে সরাসরি PDF এডিট, টেক্সট যোগ ও ই-সিগনেচার করুন বিনামূল্যে।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },
-  title: "ফ্রি অনলাইন PDF এডিটর (Edit PDF Online Free)",
-  description:
-    "ব্রাউজারে সরাসরি PDF এডিট করুন বিনামূল্যে। টেক্সট যোগ, ই-সিগনেচার, পেজ রোটেট, মার্জ ও কনভার্ট করুন সম্পূর্ণ নিরাপদে ও দ্রুত।",
 };
 
 export default function PdfEditorPage() {

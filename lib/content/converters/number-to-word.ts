@@ -118,7 +118,7 @@ export const numberToWordConverterGuide: ToolGuideData = {
     {
       title: "ট্যাক্স ও ভ্যাট ক্যালকুলেটর",
       href: "/tools/tax-vat-calculator",
-      description: "আয়কর রিটার্ন ও সরকারি ভ্যাটের নিখুঁত হিসাব করুন।",
+      description: "আনুমানিক আয়কর ও ভ্যাট হিসাব (এনবিআর রেট যাচাই-অপেক্ষমাণ)।",
     },
     {
       title: "আদর্শলিপি কনভার্টার (Unicode to ANSI)",

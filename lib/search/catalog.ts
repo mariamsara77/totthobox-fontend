@@ -31,7 +31,7 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   {
     id: "tool-tax",
     title: "আয়কর ও ভ্যাট ক্যালকুলেটর",
-    subtitle: "এনবিআর ২০২৪-২৫ অর্থবছর অনুযায়ী কর ও ভ্যাট নির্ধারণ",
+    subtitle: "আনুমানিক আয়কর ও ভ্যাট হিসাব (এনবিআর রেট যাচাই-অপেক্ষমাণ)",
     label: "টুলস",
     url: "/tools/tax-vat-calculator",
     type: "tool",
@@ -155,6 +155,20 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
     ],
   },
   {
+    id: "tool-ai-checker",
+    title: "এআই কন্টেন্ট চেকার",
+    subtitle: "যেকোনো লেখা মানুষের লেখা না কি এআই দিয়ে তৈরি তা যাচাই করুন",
+    label: "টুলস",
+    url: "/tools/ai-content-checker",
+    type: "tool",
+    icon: "sparkles",
+    color: "violet",
+    keywords: [
+      "এআই চেকার", "এআই কন্টেন্ট চেকার", "লেখা যাচাই",
+      "ai checker", "ai content checker", "ai detector", "gpt detector", "ai lekha"
+    ],
+  },
+  {
     id: "tool-pdf",
     title: "পিডিএফ এডিটর ও কনভার্টার",
     subtitle: "ব্রাউজারেই দ্রুত পিডিএফ ফাইল সম্পাদনা, একত্রীকরণ ও রূপান্তর",
@@ -214,16 +228,16 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-unit",
-    title: "একক কনভার্টার (Unit Converter)",
-    subtitle: "দৈর্ঘ্য, ওজন, আয়তন, তাপমাত্রা ও চাপ রূপান্তরের সর্বজনীন সমাধান",
+    title: "দৈর্ঘ্য ও একক কনভার্টার (Unit Converter)",
+    subtitle: "মিটার, কিলোমিটার, ফুট, ইঞ্চি ও দৈনন্দিন এককের রূপান্তর",
     label: "কনভার্টার",
-    url: "/converter/unit",
+    url: "/converter/length",
     type: "converter",
     icon: "arrows-right-left",
     color: "blue",
     keywords: [
       "একক", "রূপান্তর", "ইউনিট", "মিটার", "কেজি", "লিটার", "ইঞ্চি",
-      "unit converter", "unit", "rupantor", "measurement converter"
+      "unit converter", "unit", "rupantor", "measurement converter", "ekok"
     ],
   },
   {
@@ -261,14 +275,102 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "converter-storage",
-    title: "ডিজিটাল স্টোরেজ কনভার্টার",
+    title: "ডিজিটাল স্টোরেজ ও ডাটা কনভার্টার",
     subtitle: "বাইট, কেবি, এমবি, জিবি ও টিবি ডাটা কনভার্টার",
     label: "কনভার্টার",
-    url: "/converter/digital-storage",
+    url: "/converter/data",
     type: "converter",
     icon: "server",
     color: "cyan",
-    keywords: ["স্টোরেজ", "ডাটা", "এমবি", "জিবি", "টিবি", "কেবি", "digital storage", "mb", "gb", "tb", "storage converter"],
+    keywords: ["স্টোরেজ", "ডাটা", "এমবি", "জিবি", "টিবি", "কেবি", "digital storage", "data converter", "mb", "gb", "tb", "storage converter"],
+  },
+  {
+    id: "converter-land",
+    title: "জমি পরিমাপ কনভার্টার",
+    subtitle: "শতক, কাঠা, বিঘা, একর, কড়া ও গণ্ডা জমির হিসাব",
+    label: "কনভার্টার",
+    url: "/converter/land",
+    type: "converter",
+    icon: "calculator",
+    color: "emerald",
+    keywords: ["জমি", "জমির হিসাব", "শতক", "কাঠা", "বিঘা", "একর", "land converter", "jomi map", "shotok to katha", "katha to bigha"],
+  },
+  {
+    id: "converter-volume",
+    title: "আয়তন ও তরল কনভার্টার",
+    subtitle: "লিটার, মিলিলিটার, গ্যালন, কাপ ও কিউবিক মিটার রূপান্তর",
+    label: "কনভার্টার",
+    url: "/converter/volume",
+    type: "converter",
+    icon: "beaker",
+    color: "cyan",
+    keywords: ["আয়তন", "লিটার", "মিলিলিটার", "গ্যালন", "volume converter", "liter", "ml", "gallon", "ayoton"],
+  },
+  {
+    id: "converter-speed",
+    title: "গতি কনভার্টার (Speed Converter)",
+    subtitle: "কিমি/ঘণ্টা, মাইল/ঘণ্টা, মিটার/সেকেন্ড ও নট রূপান্তর",
+    label: "কনভার্টার",
+    url: "/converter/speed",
+    type: "converter",
+    icon: "bolt",
+    color: "amber",
+    keywords: ["গতি", "স্পিড", "কিমি", "মাইল", "speed converter", "kmh", "mph", "goti"],
+  },
+  {
+    id: "converter-energy",
+    title: "শক্তি ও এনার্জি কনভার্টার",
+    subtitle: "জুল, ক্যালোরি, কিলোওয়াট-ঘণ্টা ও বিটিইউ রূপান্তর",
+    label: "কনভার্টার",
+    url: "/converter/energy",
+    type: "converter",
+    icon: "bolt",
+    color: "orange",
+    keywords: ["শক্তি", "এনার্জি", "জুল", "ক্যালোরি", "কিলোওয়াট", "energy converter", "joule", "calorie", "kwh", "shokti"],
+  },
+  {
+    id: "converter-document",
+    title: "ডকুমেন্ট কনভার্টার",
+    subtitle: "ডকুমেন্ট ও ফাইল ফরম্যাট রূপান্তর করার সহজ টুল",
+    label: "কনভার্টার",
+    url: "/converter/document",
+    type: "converter",
+    icon: "document",
+    color: "blue",
+    keywords: ["ডকুমেন্ট", "ফাইল কনভার্টার", "পিডিএফ", "document converter", "doc converter", "file convert"],
+  },
+  {
+    id: "converter-file-data",
+    title: "ফাইল ও ডাটা কনভার্টার",
+    subtitle: "বিভিন্ন ফাইল সাইজ ও ডাটা ইউনিট রূপান্তর করুন",
+    label: "কনভার্টার",
+    url: "/converter/file-data",
+    type: "converter",
+    icon: "server",
+    color: "indigo",
+    keywords: ["ফাইল সাইজ", "ডাটা ইউনিট", "file data converter", "kb mb gb", "file size"],
+  },
+  {
+    id: "converter-image",
+    title: "ইমেজ কনভার্টার",
+    subtitle: "JPG, PNG, WebP ছবির ফরম্যাট ব্রাউজারেই রূপান্তর করুন",
+    label: "কনভার্টার",
+    url: "/converter/image",
+    type: "converter",
+    icon: "photo",
+    color: "purple",
+    keywords: ["ছবি কনভার্টার", "ইমেজ কনভার্টার", "জেপিজি", "পিএনজি", "image converter", "jpg to png", "webp converter", "chobi convert"],
+  },
+  {
+    id: "converter-media",
+    title: "মিডিয়া (অডিও/ভিডিও) কনভার্টার",
+    subtitle: "ব্রাউজারে অডিও ও ভিডিও ফরম্যাট রূপান্তর টুল",
+    label: "কনভার্টার",
+    url: "/converter/media",
+    type: "converter",
+    icon: "film",
+    color: "rose",
+    keywords: ["অডিও কনভার্টার", "ভিডিও কনভার্টার", "মিডিয়া কনভার্টার", "mp3", "mp4", "media converter", "audio converter", "video converter"],
   },
   {
     id: "converter-time",
@@ -341,13 +443,13 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
     title: "আন্তর্জাতিক দেশ পরিচিতি",
     subtitle: "বিশ্বের ১৯৫+ দেশের রাজধানী, জনসংখ্যা, আয়তন, মুদ্রা ও পতাকা",
     label: "আন্তর্জাতিক",
-    url: "/international/country",
+    url: "/international/all-country",
     type: "country",
     icon: "globe",
     color: "blue",
     keywords: [
       "দেশ", "আন্তর্জাতিক", "বিশ্বের দেশ", "রাজধানী", "জনসংখ্যা", "পতাকা",
-      "country", "international country", "world countries", "capital", "desh"
+      "country", "all country", "international country", "world countries", "capital", "desh"
     ],
   },
   {
@@ -355,13 +457,13 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
     title: "আন্তর্জাতিক ডায়ালিং কোড",
     subtitle: "বিশ্বের সকল দেশের আন্তর্জাতিক টেলিফোন ও কান্ট্রি ডায়ালিং কোড",
     label: "আন্তর্জাতিক",
-    url: "/international/dialing-code",
+    url: "/international/calling-codes",
     type: "dialing_code",
     icon: "phone",
     color: "indigo",
     keywords: [
       "ডায়ালিং কোড", "কান্ট্রি কোড", "ফোন কোড", "আন্তর্জাতিক কল", "+880",
-      "dialing code", "country code", "calling code", "phone code"
+      "dialing code", "country code", "calling code", "calling codes", "phone code"
     ],
   },
   {
@@ -380,31 +482,130 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
   },
   {
     id: "service-forex",
-    title: "বৈদেশিক মুদ্রার লাইভ রেট",
-    subtitle: "বাংলাদেশ ব্যাংক ও উন্মুক্ত বাজারের আজকের লাইভ কারেন্সি এক্সচেঞ্জ রেট",
+    title: "বৈদেশিক মুদ্রা ও ক্রিপ্টো রেট",
+    subtitle: "ডলার, ইউরো, রিয়াল ও ক্রিপ্টোকারেন্সির লাইভ বিনিময় হার",
     label: "আন্তর্জাতিক",
-    url: "/international/forex",
+    url: "/international/crypto-forex",
     type: "forex",
     icon: "banknotes",
     color: "emerald",
     keywords: [
-      "ফরেক্স", "মুদ্রার রেট", "ডলারের দাম", "ডলার রেট", "রিয়াল রেট", "কারেন্সি এক্সচেঞ্জ",
-      "forex", "dollar rate", "currency exchange", "live forex rate", "taka rate"
+      "ফরেক্স", "মুদ্রার রেট", "ডলারের দাম", "ডলার রেট", "রিয়াল রেট", "কারেন্সি এক্সচেঞ্জ", "ক্রিপ্টো",
+      "forex", "crypto", "dollar rate", "currency exchange", "live forex rate", "taka rate"
     ],
   },
   {
     id: "service-signs",
-    title: "বাংলা ইশারা ভাষা অভিধান",
-    subtitle: "বধির ও শ্রবণপ্রতিবন্ধীদের বাংলা বর্ণমালা ও শব্দের চিত্রভিত্তিক ইশারা",
-    label: "সাইন ভাষা",
-    url: "/signs/alphabets",
+    title: "সকল ট্রাফিক সাইন ও রোড চিহ্ন",
+    subtitle: "বাংলাদেশের ট্রাফিক সাইন, সতর্কীকরণ ও জরুরি চিহ্নের সচিত্র নির্দেশিকা",
+    label: "সাইন ও চিহ্ন",
+    url: "/signs/all",
     type: "sign",
     icon: "hand-raised",
     color: "teal",
     keywords: [
-      "ইশারা ভাষা", "সাইন ল্যাঙ্গুয়েজ", "বধির ভাষা", "হাত দিয়ে ভাষা",
-      "sign language", "bangla sign language", "ishara bhasha", "signs"
+      "ট্রাফিক সাইন", "রোড চিহ্ন", "সাইন", "চিহ্ন", "রাস্তার চিহ্ন",
+      "traffic sign", "road sign", "signs", "traffic chinho"
     ],
+  },
+  {
+    id: "service-fire",
+    title: "ফায়ার সার্ভিস যোগাযোগ নম্বর",
+    subtitle: "সারা বাংলাদেশের ফায়ার সার্ভিস ও সিভিল ডিফেন্স স্টেশনের নম্বর",
+    label: "জরুরি সেবা",
+    url: "/contact/fire-service",
+    type: "contact",
+    icon: "phone",
+    color: "red",
+    keywords: ["ফায়ার সার্ভিস", "অগ্নিনির্বাপণ", "দমকল", "fire service", "domkol", "fire station"],
+  },
+  {
+    id: "service-intro-bd",
+    title: "বাংলাদেশের পরিচিতি",
+    subtitle: "বাংলাদেশের ভৌগোলিক অবস্থান, প্রশাসন, সংস্কৃতি ও মৌলিক পরিচিতি",
+    label: "বাংলাদেশ",
+    url: "/bangladesh/introduction",
+    type: "introduction",
+    icon: "book-open",
+    color: "emerald",
+    keywords: ["বাংলাদেশ পরিচিতি", "বাংলাদেশ", "সংস্কৃতি", "প্রশাসন", "bangladesh introduction", "bangladesh porichiti"],
+  },
+  {
+    id: "service-community",
+    title: "কমিউনিটি ফোরাম",
+    subtitle: "তথ্যবক্স কমিউনিটির প্রশ্নোত্তর, নিবন্ধ ও আলোচনা",
+    label: "কমিউনিটি",
+    url: "/community",
+    type: "community",
+    icon: "users",
+    color: "blue",
+    keywords: ["কমিউনিটি", "ফোরাম", "প্রশ্নোত্তর", "আলোচনা", "community", "forum", "discussion", "proshno"],
+  },
+  {
+    id: "service-community-article",
+    title: "কমিউনিটি আর্টিকেল",
+    subtitle: "পাঠক ও লেখকদের প্রকাশিত বাংলা প্রবন্ধ ও গাইড",
+    label: "কমিউনিটি",
+    url: "/community/article",
+    type: "article",
+    icon: "document-text",
+    color: "teal",
+    keywords: ["আর্টিকেল", "প্রবন্ধ", "লেখা", "ব্লগ", "article", "community article", "blog", "probondho", "lekha"],
+  },
+  {
+    id: "service-community-question",
+    title: "কমিউনিটি প্রশ্নোত্তর",
+    subtitle: "প্রশ্ন করুন এবং অভিজ্ঞদের কাছ থেকে উত্তর জানুন",
+    label: "কমিউনিটি",
+    url: "/community/question",
+    type: "question",
+    icon: "question-mark-circle",
+    color: "indigo",
+    keywords: ["প্রশ্ন", "উত্তর", "প্রশ্নোত্তর", "সাহায্য", "question", "answer", "qna", "proshno", "uttor"],
+  },
+  {
+    id: "service-services",
+    title: "সকল সেবা (Services)",
+    subtitle: "তথ্যবক্সের সকল টুলস, কনভার্টার ও তথ্যসেবার তালিকা",
+    label: "সেবা",
+    url: "/services",
+    type: "service",
+    icon: "squares-2x2",
+    color: "blue",
+    keywords: ["সকল সেবা", "সেবা", "টুলস তালিকা", "services", "all services", "shokol sheba"],
+  },
+  {
+    id: "service-about",
+    title: "আমাদের সম্পর্কে (About Us)",
+    subtitle: "তথ্যবক্সের লক্ষ্য, পরিচিতি ও কার্যক্রম সম্পর্কে জানুন",
+    label: "তথ্যবক্স",
+    url: "/about-us",
+    type: "service",
+    icon: "information-circle",
+    color: "slate",
+    keywords: ["আমাদের সম্পর্কে", "পরিচিতি", "তথ্যবক্স", "about us", "about", "amader shomporke", "totthobox"],
+  },
+  {
+    id: "service-contact-us",
+    title: "যোগাযোগ করুন (Contact Us)",
+    subtitle: "মতামত, সংশোধনী বা যেকোনো প্রয়োজনে আমাদের সাথে যোগাযোগ করুন",
+    label: "তথ্যবক্স",
+    url: "/contact-us",
+    type: "service",
+    icon: "envelope",
+    color: "slate",
+    keywords: ["যোগাযোগ", "মতামত", "ইমেইল", "সাপোর্ট", "contact us", "contact", "jogajog", "support"],
+  },
+  {
+    id: "service-authors",
+    title: "লেখক ও অবদানকারী",
+    subtitle: "তথ্যবক্সের লেখক, সম্পাদক ও অবদানকারীদের তালিকা",
+    label: "তথ্যবক্স",
+    url: "/authors",
+    type: "service",
+    icon: "users",
+    color: "slate",
+    keywords: ["লেখক", "সম্পাদক", "অবদানকারী", "authors", "contributors", "lekhok"],
   },
   {
     id: "service-islam-basic",
@@ -472,14 +673,91 @@ export const PLATFORM_SEARCH_CATALOG: CatalogItem[] = [
     color: "indigo",
     keywords: ["ব্যক্তিত্ব", "গুণীজন", "বঙ্গবন্ধু", "মুক্তিযোদ্ধা", "কবি", "সাহিত্যিক", "person", "public figure", "gunijon", "biography"],
   },
+  {
+    id: "hub-bangladesh",
+    title: "বাংলাদেশ তথ্যকোষ",
+    subtitle: "বাংলাদেশের পরিচিতি, ইতিহাস, বিশিষ্ট ব্যক্তিবর্গ, পর্যটন ও স্থাপনার একীভূত হাব",
+    label: "বাংলাদেশ",
+    url: "/bangladesh",
+    type: "service",
+    icon: "map",
+    color: "emerald",
+    keywords: ["বাংলাদেশ", "তথ্যকোষ", "বাংলাদেশ হাব", "bangladesh", "bd", "totthokosh"],
+  },
+  {
+    id: "hub-signs",
+    title: "চিহ্ন ও প্রতীক",
+    subtitle: "সকল ট্রাফিক সাইন, সতর্কতামূলক সংকেত ও জরুরি চিহ্নের সচিত্র নির্দেশিকা",
+    label: "চিহ্ন ও প্রতীক",
+    url: "/signs",
+    type: "service",
+    icon: "alert-triangle",
+    color: "amber",
+    keywords: ["চিহ্ন", "প্রতীক", "সাইন", "ট্রাফিক সাইন", "signs", "symbols", "traffic signs"],
+  },
+  {
+    id: "policy-privacy",
+    title: "গোপনীয়তা নীতি",
+    subtitle: "তথ্যবক্সের ব্যবহারকারী ডেটা সুরক্ষা ও গোপনীয়তা নীতিমালা",
+    label: "নীতিমালা",
+    url: "/privacy-policy",
+    type: "service",
+    icon: "shield",
+    color: "zinc",
+    keywords: ["গোপনীয়তা", "প্রাইভেসি", "privacy policy", "privacy"],
+  },
+  {
+    id: "policy-terms",
+    title: "ব্যবহারের শর্তাবলি",
+    subtitle: "তথ্যবক্স ওয়েবসাইট ও সেবাসমূহ ব্যবহারের নিয়ম ও শর্তাবলি",
+    label: "নীতিমালা",
+    url: "/terms-of-service",
+    type: "service",
+    icon: "file-text",
+    color: "zinc",
+    keywords: ["শর্তাবলি", "নিয়মাবলি", "terms of service", "terms"],
+  },
+  {
+    id: "policy-disclaimer",
+    title: "দাবিত্যাগ (Disclaimer)",
+    subtitle: "তথ্যবক্সের কনটেন্ট, হিসাব ও ধর্মীয়/আইনি তথ্যের দাবিত্যাগ",
+    label: "নীতিমালা",
+    url: "/disclaimer",
+    type: "service",
+    icon: "info",
+    color: "zinc",
+    keywords: ["দাবিত্যাগ", "ডিসক্লেইমার", "disclaimer"],
+  },
 ];
 
 // Helper: Normalize text for matching
 function normalizeText(text: string): string {
   return text
+    .normalize("NFC")
     .toLowerCase()
-    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
+}
+
+function toSearchItem(item: CatalogItem): SearchItem {
+  return {
+    _search_title: item.title,
+    _search_subtitle: item.subtitle,
+    _search_label: item.label,
+    _search_url: item.url,
+    _search_icon: item.icon || "sparkles",
+    _search_color: item.color || "blue",
+    _search_type: item.type,
+    _search_slug: item.url.split("/").filter(Boolean).pop() || item.id,
+    _search_extra: { category: item.label },
+  };
+}
+
+export function getCatalogByType(type: "tool" | "converter"): SearchItem[] {
+  return PLATFORM_SEARCH_CATALOG.filter((item) => item.type === type).map(
+    toSearchItem,
+  );
 }
 
 export function searchLocalCatalog(query: string, limit = 10): SearchItem[] {
@@ -491,10 +769,10 @@ export function searchLocalCatalog(query: string, limit = 10): SearchItem[] {
   let term = trimmed;
   const prefixMatch = trimmed.match(/^([^:]+):\s*(.*)$/);
   if (prefixMatch) {
-    const rawPrefix = prefixMatch[1].trim().toLowerCase();
+    const rawPrefix = normalizeText(prefixMatch[1]);
     term = prefixMatch[2].trim();
     if (["টুলস", "টুল", "tools", "tool"].includes(rawPrefix)) targetType = "tool";
-    else if (["কনভার্টার", "converter"].includes(rawPrefix)) targetType = "converter";
+    else if (["কনভার্টার", "converter", "converters"].includes(rawPrefix)) targetType = "converter";
     else if (["জরুরি", "জরুরি সেবা", "emergency"].includes(rawPrefix)) targetType = "contact";
     else if (["দেশ", "country"].includes(rawPrefix)) targetType = "country";
     else if (["ছুটি", "ছুটির দিন", "holiday"].includes(rawPrefix)) targetType = "holiday";
@@ -504,13 +782,29 @@ export function searchLocalCatalog(query: string, limit = 10): SearchItem[] {
     else if (["ইতিহাস", "history"].includes(rawPrefix)) targetType = "history";
     else if (["গুণীজন", "গুনীজন", "person"].includes(rawPrefix)) targetType = "person";
     else if (["ইসলাম", "islam"].includes(rawPrefix)) targetType = "islam";
-    else if (["দোয়া", "dua"].includes(rawPrefix)) targetType = "dowa";
+    else if (["দোয়া", "দোয়া", "dua", "dowa"].includes(rawPrefix)) targetType = "dowa";
   }
 
   const cleanTerm = normalizeText(term);
   if (!cleanTerm && !targetType) return [];
 
-  const tokens = term.split(/\s+/).filter(Boolean);
+  // Empty search term with a valid prefix (e.g. "টুলস:" or "converter:") returns full category list
+  if (!cleanTerm && targetType) {
+    return PLATFORM_SEARCH_CATALOG.filter((item) => item.type === targetType)
+      .slice(0, limit)
+      .map(toSearchItem);
+  }
+
+  // Broad category shortcut queries ("tools", "টুলস", "converter", "কনভার্টার")
+  const isToolsShortcut = ["টুলস", "টুল", "tool", "tools"].includes(cleanTerm);
+  const isConverterShortcut = [
+    "কনভার্টার",
+    "converter",
+    "converters",
+    "রূপান্তর",
+  ].includes(cleanTerm);
+
+  const tokens = cleanTerm.split(/\s+/).filter(Boolean);
 
   const scored: Array<{ item: CatalogItem; score: number }> = [];
 
@@ -521,30 +815,33 @@ export function searchLocalCatalog(query: string, limit = 10): SearchItem[] {
     const normSub = normalizeText(item.subtitle);
     let score = 0;
 
+    if (isToolsShortcut && item.type === "tool") score += 90;
+    if (isConverterShortcut && item.type === "converter") score += 90;
+
     // Exact or prefix match on title
-    if (normTitle === term) {
-      score += 120;
-    } else if (normTitle.startsWith(term)) {
-      score += 80;
-    } else if (normTitle.includes(term)) {
-      score += 50;
+    if (normTitle === cleanTerm) {
+      score += 140;
+    } else if (normTitle.startsWith(cleanTerm)) {
+      score += 95;
+    } else if (normTitle.includes(cleanTerm)) {
+      score += 60;
     }
 
     // Keyword match
     for (const kw of item.keywords) {
       const normKw = normalizeText(kw);
-      if (normKw === term) {
-        score += 70;
-      } else if (normKw.startsWith(term)) {
-        score += 45;
-      } else if (normKw.includes(term)) {
-        score += 25;
+      if (normKw === cleanTerm) {
+        score += 85;
+      } else if (normKw.startsWith(cleanTerm)) {
+        score += 55;
+      } else if (normKw.includes(cleanTerm)) {
+        score += 30;
       }
     }
 
     // Subtitle match
-    if (normSub.includes(term)) {
-      score += 15;
+    if (normSub.includes(cleanTerm)) {
+      score += 18;
     }
 
     // Multi-token match
@@ -556,8 +853,13 @@ export function searchLocalCatalog(query: string, limit = 10): SearchItem[] {
           item.keywords.some((k) => normalizeText(k).includes(t)),
       );
       if (allMatch) {
-        score += 40;
+        score += 45;
       }
+    }
+
+    // Boost tools & converters so they never get buried by editorial records
+    if (score > 0 && (item.type === "tool" || item.type === "converter")) {
+      score += 20;
     }
 
     if (score > 0) {
@@ -568,15 +870,5 @@ export function searchLocalCatalog(query: string, limit = 10): SearchItem[] {
   // Sort descending by score
   scored.sort((a, b) => b.score - a.score);
 
-  return scored.slice(0, limit).map(({ item }) => ({
-    _search_title: item.title,
-    _search_subtitle: item.subtitle,
-    _search_label: item.label,
-    _search_url: item.url,
-    _search_icon: item.icon || "sparkles",
-    _search_color: item.color || "blue",
-    _search_type: item.type,
-    _search_slug: item.url.split("/").filter(Boolean).pop() || item.id,
-    _search_extra: { category: item.label },
-  }));
+  return scored.slice(0, limit).map(({ item }) => toSearchItem(item));
 }

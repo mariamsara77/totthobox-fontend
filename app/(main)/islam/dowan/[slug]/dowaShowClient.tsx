@@ -2,30 +2,67 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Eye, Play, Pause, Star, ChevronDown } from "lucide-react";
+import { ArrowLeft, Eye, Pause, Play, Star } from "lucide-react";
 import InteractiveActions from "./InteractiveActions";
 import MediaGallery from "@/components/MediaGallery";
 import CommentSection from "@/components/comments/CommentSection";
 import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
 import ArticleDateMeta from "@/components/ArticleDateMeta";
+import { toAbsoluteImageUrl } from "@/lib/seo/image-seo";
+
+export type DowaMediaItem = {
+  url: string;
+  caption?: string | null;
+};
+
+export type DowaRecord = {
+  id: number;
+  slug?: string;
+  bangla_name: string;
+  title?: string;
+  arabic_name?: string | null;
+  arabic_text?: string | null;
+  arabic?: string | null;
+  bangla_text?: string | null;
+  transliteration?: string | null;
+  bangla_meaning?: string | null;
+  meaning?: string | null;
+  bangla_fojilot?: string | null;
+  fazilat?: string | null;
+  amal?: string | null;
+  when_to_read?: string | null;
+  occasion?: string | null;
+  type?: string | null;
+  type_name?: string | null;
+  is_featured?: boolean;
+  audio_url?: string | null;
+  image_url?: string | null;
+  first_media_url?: string | null;
+  media?: DowaMediaItem[];
+  source?: string | null;
+  reference?: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
+  views_count?: number;
+  like_count?: number;
+  dislike_count?: number;
+  has_like?: boolean;
+  has_dislike?: boolean;
+  created_at?: string | null;
+  published_at?: string | null;
+  updated_at?: string | null;
+};
 
 interface Props {
   initialData: {
-    item: any;
+    item: DowaRecord;
     views?: number;
     shareable_text: string;
   };
   slug: string;
 }
 
-function getExcerpt(value: string, maxLength: number): string {
-  if (value.length <= maxLength) return value;
-  const candidate = value.slice(0, maxLength);
-  const lastSpace = candidate.lastIndexOf(" ");
-  const excerpt = lastSpace > Math.floor(maxLength * 0.7) ? candidate.slice(0, lastSpace) : candidate;
-  return `${excerpt.trimEnd()}...`;
-}
 export default function DowaShowClient({ initialData, slug }: Props) {
   const { item, views = 0, shareable_text } = initialData;
   const [playing, setPlaying] = useState(false);
@@ -47,108 +84,110 @@ export default function DowaShowClient({ initialData, slug }: Props) {
       audioRef.current.pause();
       setPlaying(false);
     } else {
-      audioRef.current.play();
+      void audioRef.current.play();
       setPlaying(true);
     }
   };
 
-  const plainMeaning = (item.bangla_meaning || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const displayTitle = (item.bangla_name || item.title || slug).trim();
+  const arabicContent = item.arabic_text || item.arabic || "";
+  const transliterationContent = item.bangla_text || item.transliteration || "";
+  const meaningContent = item.bangla_meaning || item.meaning || "";
+  const fojilotContent = item.bangla_fojilot || item.fazilat || item.amal || "";
+  const contextText = item.when_to_read || item.occasion || "";
 
-  const plainFojilot = (item.bangla_fojilot || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  const contentExcerpt = (plainMeaning || plainFojilot || item.bangla_text || "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const descriptionExcerpt =
-    contentExcerpt.length > 320
-      ? getExcerpt(contentExcerpt, 320)
-      : contentExcerpt;
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "হোম", item: "https://totthobox.com/" },
-      { "@type": "ListItem", position: 2, name: "দোয়া সংগ্রহ", item: "https://totthobox.com/islam/dowan" },
-      { "@type": "ListItem", position: 3, name: item.bangla_name, item: `https://totthobox.com/islam/dowan/${encodeURIComponent(slug)}` },
-    ],
-  };
-
-  // MediaGallery support
   const media =
-    item.media && item.media.length > 0
-      ? item.media.map((m: any) => ({
-          url: m.url,
-          caption: m.caption || item.bangla_name,
-        }))
-      : item.first_media_url
-        ? [{ url: item.first_media_url, caption: item.bangla_name }]
-        : [];
+    Array.isArray(item.media) && item.media.length > 0
+      ? item.media
+          .map((m) => {
+            const url = toAbsoluteImageUrl(m.url);
+            return url ? { url, caption: m.caption || displayTitle } : null;
+          })
+          .filter((m): m is { url: string; caption: string } => m !== null)
+      : (() => {
+          const single = toAbsoluteImageUrl(
+            item.image_url || item.first_media_url,
+          );
+          return single ? [{ url: single, caption: displayTitle }] : [];
+        })();
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
+    <article className="mx-auto w-full min-w-0 max-w-2xl space-y-6 overflow-x-clip p-4 sm:p-6">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-        <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm"
+      >
+        <Link
+          href="/"
+          className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+        >
           হোম
         </Link>
         <span aria-hidden="true">/</span>
-        <Link href="/islam/dowan" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">
-          দোয়া সংগ্রহ
+        <Link
+          href="/islam/basic"
+          className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+        >
+          ইসলাম
         </Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">{item.bangla_name}</span>
+        <Link
+          href="/islam/dowan"
+          className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+        >
+          দোয়া সংগ্রহ
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span
+          aria-current="page"
+          className="truncate font-medium text-zinc-900 dark:text-zinc-100"
+        >
+          {displayTitle}
+        </span>
       </nav>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-
-      {/* Badges */}
-      <div className="flex flex-wrap items-center gap-2">
-        {item.is_featured && (
-          <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-zinc-400/15">
-            <Star className="w-3.5 h-3.5" /> বিশেষ আমল
+      {/* Editorial Header */}
+      <header className="space-y-3 rounded-2xl border border-zinc-200/80 bg-zinc-400/5 p-5 text-center dark:border-zinc-800/80 sm:p-6">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {item.is_featured && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+              <Star className="size-3.5" aria-hidden="true" />
+              <span>বিশেষ আমল</span>
+            </span>
+          )}
+          {item.type && (
+            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-ink)]">
+              {item.type_name || item.type}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-400/10 px-2.5 py-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <Eye className="size-3.5" aria-hidden="true" />
+            <ViewCounter
+              type="dowa"
+              slug={item.slug || slug}
+              initial={Number(item.views_count ?? views ?? 0)}
+            />
           </span>
-        )}
-        {item.type && (
-          <span className="text-xs px-2.5 py-1 rounded-lg bg-zinc-400/10">
-            {item.type_name || item.type}
-          </span>
-        )}
-        <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-zinc-400/10">
-          <Eye className="w-3.5 h-3.5" />
-          <ViewCounter
-            type="dowa"
-            slug={item.slug || slug}
-            initial={Number(item.views_count ?? views ?? 0)}
-          />
-        </span>
-      </div>
+        </div>
 
-      {/* Title */}
-      <header className="text-center space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-          {item.bangla_name}
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-3xl">
+          {displayTitle}
         </h1>
+
         {item.arabic_name && (
-          <p className="text-xl font-serif opacity-90" dir="rtl">
+          <p className="font-serif text-xl text-zinc-800 dark:text-zinc-200" dir="rtl">
             {item.arabic_name}
           </p>
         )}
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">আরবি · উচ্চারণ · অর্থ ও ফজিলত</p>
+
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm">
+          আরবি · উচ্চারণ · অর্থ ও ফজিলত
+        </p>
+
         <div className="flex justify-center">
           <ArticleDateMeta
-            createdAt={item.created_at}
+            createdAt={item.published_at || item.created_at}
             updatedAt={item.updated_at}
             sourceUrl={item.source_url}
             sourceName={item.source_name}
@@ -156,94 +195,97 @@ export default function DowaShowClient({ initialData, slug }: Props) {
         </div>
       </header>
 
-      {/* Optional API-sourced occasion/context (no fabricated text when absent) */}
-      {(item.when_to_read || item.occasion) && (
+      {/* Optional context */}
+      {contextText && (
         <section
-          aria-label="পাঠের সময় ও প্রেক্ষাপট"
-          className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 text-sm leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-300"
+          aria-label="পাঠের সময় ও প্রেক্ষাপট"
+          className="rounded-2xl border border-zinc-200/80 border-l-2 border-l-[var(--accent-primary)] bg-zinc-400/5 p-4 text-sm leading-[1.75] text-zinc-700 dark:border-zinc-800/80 dark:border-l-[var(--accent-primary)] dark:text-zinc-300"
         >
-          <p>{item.when_to_read || item.occasion}</p>
+          <p>{contextText}</p>
         </section>
       )}
-      {/* TODO (OWNER MUST SUPPLY): Add `when_to_read` and `source` / `reference` fields in backend `/api/islam/dowan/[slug]` for each of the 10 duas. */}
 
       {/* Media Gallery */}
       {media.length > 0 && (
-        <div className="rounded-2xl overflow-hidden">
+        <div className="overflow-hidden rounded-2xl">
           <MediaGallery media={media} />
         </div>
       )}
 
       {/* Audio Player */}
       {item.audio_url && (
-        <div className="rounded-2xl p-4 flex items-center gap-4 bg-zinc-400/10">
+        <div className="flex items-center gap-4 rounded-2xl border border-zinc-200/80 bg-zinc-400/5 p-4 dark:border-zinc-800/80">
           <button
+            type="button"
             onClick={toggleAudio}
-            className="p-3 rounded-full bg-zinc-400/20 hover:bg-zinc-400/30 transition"
+            className="rounded-full bg-zinc-400/20 p-3 transition hover:bg-zinc-400/30"
             aria-label={playing ? "অডিও পজ করুন" : "অডিও প্লে করুন"}
           >
             {playing ? (
-              <Pause className="w-5 h-5" />
+              <Pause className="size-5" aria-hidden="true" />
             ) : (
-              <Play className="w-5 h-5" />
+              <Play className="size-5" aria-hidden="true" />
             )}
           </button>
           <div>
-            <p className="text-sm font-semibold">দোয়াটির অডিও</p>
-            <p className="text-xs opacity-70 mt-0.5">
+            <p className="text-sm font-semibold">দোয়াটির অডিও</p>
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
               {playing ? "প্লে হচ্ছে..." : "শুনতে বাটনে ক্লিক করুন"}
             </p>
           </div>
         </div>
       )}
 
-      {/* Arabic Text */}
-      {item.arabic_text && (
-        <div
+      {/* Dedicated Arabic Reading Card */}
+      {arabicContent && (
+        <section
+          aria-label="আরবি পাঠ"
           dir="rtl"
-          className="rounded-2xl bg-zinc-400/10 py-6 px-4 text-center text-2xl font-serif leading-relaxed"
+          className="rounded-2xl border border-zinc-200/80 bg-zinc-400/10 px-5 py-6 text-center font-serif text-2xl leading-[2] text-zinc-900 dark:border-zinc-800/80 dark:text-zinc-100"
         >
-          {item.arabic_text}
-        </div>
+          {arabicContent}
+        </section>
       )}
 
-      {/* Details */}
+      {/* Transliteration / Meaning / Amal */}
       <section className="space-y-5">
-        <h2 className="text-lg font-bold">বিস্তারিত বিবরণ</h2>
+        <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
+          বিস্তারিত বিবরণ
+        </h2>
 
-        {item.bangla_text && (
+        {transliterationContent && (
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold opacity-80">উচ্চারণ</h3>
-            <div className="rounded-2xl bg-zinc-400/10 py-5 px-4 text-center text-lg leading-relaxed">
-              {item.bangla_text}
+            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              উচ্চারণ
+            </h3>
+            <div className="rounded-2xl bg-zinc-400/10 px-4 py-5 text-center text-lg leading-[1.75]">
+              {transliterationContent}
             </div>
           </div>
         )}
 
-        {item.bangla_meaning && (
+        {meaningContent && (
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold opacity-80">অনুবাদ ও অর্থ</h3>
+            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              অনুবাদ ও অর্থ
+            </h3>
             <div
-              className="rounded-2xl bg-zinc-400/10 py-5 px-4 prose dark:prose-invert max-w-none text-base leading-[1.8]"
-              dangerouslySetInnerHTML={{ __html: item.bangla_meaning }}
+              className="prose max-w-none rounded-2xl bg-zinc-400/10 px-4 py-5 text-base leading-[1.75] dark:prose-invert"
+              dangerouslySetInnerHTML={{ __html: meaningContent }}
             />
           </div>
         )}
 
-        {item.bangla_fojilot && (
+        {fojilotContent && (
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold opacity-80">ফজিলত ও আমল</h3>
+            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              ফজিলত ও আমল
+            </h3>
             <div
-              className="rounded-2xl bg-zinc-400/10 py-5 px-4 prose dark:prose-invert max-w-none text-base leading-[1.8]"
-              dangerouslySetInnerHTML={{ __html: item.bangla_fojilot }}
+              className="prose max-w-none rounded-2xl bg-zinc-400/10 px-4 py-5 text-base leading-[1.75] dark:prose-invert"
+              dangerouslySetInnerHTML={{ __html: fojilotContent }}
             />
           </div>
-        )}
-
-        {!item.bangla_text && !item.bangla_meaning && !item.bangla_fojilot && (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            এই দোয়ার বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।
-          </p>
         )}
       </section>
 
@@ -255,22 +297,24 @@ export default function DowaShowClient({ initialData, slug }: Props) {
         hasLike={item.has_like ?? false}
         hasDislike={item.has_dislike ?? false}
         shareableText={shareable_text}
-        shareTitle={item.bangla_name}
+        shareTitle={displayTitle}
       />
 
-      {/* Source / Reference (only when supplied by backend data) */}
+      {/* Item-level Source / Reference */}
       {(item.source || item.reference || item.source_name) && (
         <section
           aria-label="সূত্র ও তথ্যসূত্র"
-          className="rounded-2xl border border-zinc-200/80 bg-zinc-400/10 p-4 text-xs sm:text-sm text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
+          className="rounded-2xl border border-zinc-200/80 bg-zinc-400/5 p-4 text-xs text-zinc-600 dark:border-zinc-800/80 dark:text-zinc-400 sm:text-sm"
         >
-          <span className="font-semibold">সূত্র: </span>
+          <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+            সূত্র:{" "}
+          </span>
           {item.source_url ? (
             <a
               href={item.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-indigo-600 dark:text-indigo-400"
+              className="text-[var(--accent-ink)] underline"
             >
               {item.source || item.reference || item.source_name}
             </a>
@@ -280,84 +324,18 @@ export default function DowaShowClient({ initialData, slug }: Props) {
         </section>
       )}
 
-      {/* Related Islamic Links & Educational Note */}
-      <section
-        aria-label="সংশ্লিষ্ট ইসলামিক পাতা ও সতর্কতা"
-        className="rounded-2xl border border-zinc-200/80 bg-[var(--surface-card)] p-4 sm:p-5 space-y-3"
-      >
-        <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-          সংশ্লিষ্ট ইসলামিক পাতাসমূহ
-        </h2>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <Link
-            href="/islam/dowan"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            সকল দোয়া সংগ্রহ
-          </Link>
-          <Link
-            href="/islam/basic"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            ইসলামের মৌলিক জ্ঞান
-          </Link>
-          <Link
-            href="/islam/basic/namajer-niyom"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            নামাজের নিয়ম
-          </Link>
-          <Link
-            href="/islam/basic/ojhu-korar-sothik-niyom"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            অযু করার সঠিক নিয়ম
-          </Link>
-        </div>
-        <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-          এই পাতার তথ্য কেবল শিক্ষামূলক ও সাধারণ পাঠের উদ্দেশ্যে প্রকাশিত। যেকোনো ধর্মীয় মাসয়ালা বা বিধানের জন্য অনুগ্রহ করে যোগ্য আলেম বা মুফতির পরামর্শ নিন।
-        </p>
-      </section>
-
-      {/* Back */}
+      {/* Back Link */}
       <Link
         href="/islam/dowan"
-        className="inline-flex items-center gap-2 text-sm hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 hover:text-[var(--accent-ink)] hover:underline dark:text-zinc-300"
       >
-        <ArrowLeft className="w-4 h-4" />
-        দোয়া সংগ্রহ তালিকায় ফিরে যান
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        <span>দোয়া সংগ্রহ তালিকায় ফিরে যান</span>
       </Link>
-
-      {/* Related Islamic Links & Educational Note */}
-      <section
-        aria-label="সংশ্লিষ্ট ইসলামিক পাতা ও সতর্কতা"
-        className="rounded-2xl border border-zinc-200/80 bg-[var(--surface-card)] p-4 sm:p-5 space-y-3"
-      >
-        <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-          সংশ্লিষ্ট ইসলামিক পাতাসমূহ
-        </h2>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <Link href="/islam/dowan" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-            সকল দোয়া সংগ্রহ
-          </Link>
-          <Link href="/islam/basic" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-            ইসলামের মৌলিক জ্ঞান
-          </Link>
-          <Link href="/islam/basic/namajer-niyom" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-            নামাজের নিয়ম
-          </Link>
-          <Link href="/islam/basic/ojhu-korar-sothik-niyom" className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-            অযু করার সঠিক নিয়ম
-          </Link>
-        </div>
-        <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">
-          এই পাতার তথ্য কেবল শিক্ষামূলক ও সাধারণ পাঠের উদ্দেশ্যে প্রকাশিত। যেকোনো ধর্মীয় মাসয়ালা বা বিধানের জন্য অনুগ্রহ করে যোগ্য আলেম বা মুফতির পরামর্শ নিন।
-        </p>
-      </section>
 
       {item?.id ? (
         <CommentSection type={COMMENTABLE_TYPES.DOWA} id={item.id} />
       ) : null}
-    </div>
+    </article>
   );
 }

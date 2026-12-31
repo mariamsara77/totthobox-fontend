@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/terms-of-service" },
+  alternates: {
+    canonical: "https://totthobox.com/terms-of-service",
+    languages: {
+      "bn-BD": "https://totthobox.com/terms-of-service",
+      bn: "https://totthobox.com/terms-of-service",
+      "x-default": "https://totthobox.com/terms-of-service",
+    },
+  },
   title: "ব্যবহারের শর্তাবলি (Terms of Service)",
   description:
     "Totthobox প্ল্যাটফর্ম ব্যবহারের সম্পূর্ণ নিয়ম ও শর্তাবলি। ব্যবহারকারীর দায়িত্ব, সেবার সীমাবদ্ধতা এবং তথ্যের সঠিকতা সম্পর্কে বিস্তারিত জানুন।",
@@ -25,10 +33,29 @@ export const metadata: Metadata = {
 };
 
 export default function TermsPage() {
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "ব্যবহারের শর্তাবলি (Terms of Service)",
+    description: "Totthobox প্ল্যাটফর্ম ব্যবহারের সম্পূর্ণ নিয়ম ও শর্তাবলি। ব্যবহারকারীর দায়িত্ব, সেবার সীমাবদ্ধতা এবং তথ্যের সঠিকতা সম্পর্কে বিস্তারিত জানুন।",
+    url: "https://totthobox.com/terms-of-service",
+    inLanguage: "bn-BD",
+    isPartOf: { "@type": "WebSite", name: "Totthobox", url: "https://totthobox.com" },
+  };
   const lastUpdated = "১২ ডিসেম্বর, ২০২৬";
 
   return (
     <section>
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "ব্যবহারের শর্তাবলি", item: "https://totthobox.com/terms-of-service" },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+      />
       <div className="max-w-2xl mx-auto px-3 sm:px-4 py-8 sm:py-12 space-y-8">
         {/* Header */}
         <div className="text-center space-y-4">

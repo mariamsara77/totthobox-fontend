@@ -13,6 +13,11 @@ export const metadata: Metadata = {
     "ফ্রি অনলাইন QR কোড জেনারেটর। টেক্সট, লিংক, ওয়াইফাই, ইমেইল ও ভিকার্ড থেকে রঙ, লোগোসহ QR বানিয়ে PNG/SVG ফরম্যাটে ডাউনলোড করুন।",
   alternates: {
     canonical: "https://totthobox.com/tools/qrcode-generator",
+    languages: {
+      "bn-BD": "https://totthobox.com/tools/qrcode-generator",
+      bn: "https://totthobox.com/tools/qrcode-generator",
+      "x-default": "https://totthobox.com/tools/qrcode-generator",
+    },
   },
   openGraph: {
     title:

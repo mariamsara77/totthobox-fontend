@@ -1,13 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowLeft,
-  Eye,
   Calendar,
   ChevronDown,
-  Star,
   Clock,
+  ExternalLink,
+  Eye,
+  MapPin,
+  Star,
 } from "lucide-react";
 import InteractiveActions from "./InteractiveActions";
 import MediaGallery from "@/components/MediaGallery";
@@ -17,23 +21,53 @@ import { ViewCounter } from "@/components/tracking/ViewCounter";
 import { COMMENTABLE_TYPES } from "@/config/commentables";
 import ArticleDateMeta from "@/components/ArticleDateMeta";
 import { normalizeArticleHtml } from "@/lib/content/paragraph-utils";
+import { toAbsoluteImageUrl } from "@/lib/seo/image-seo";
 
-type History = {
+export type HistoryImageItem = {
+  url: string;
+  caption?: string | null;
+};
+
+export type HistoryFaqItem = {
+  question: string;
+  answer: string;
+};
+
+export type HistorySourceItem =
+  | string
+  | {
+      name?: string;
+      title?: string;
+      url?: string;
+    };
+
+export type HistoryRecord = {
   id: number;
   title: string;
   slug: string;
-  era?: string;
-  start_year?: string | number;
-  end_year?: string | number;
-  division?: string;
-  district?: string;
-  thana?: string;
+  era?: string | null;
+  start_year?: string | number | null;
+  end_year?: string | number | null;
+  division?: string | null;
+  district?: string | null;
+  thana?: string | null;
+  location?: string | null;
   is_featured?: boolean;
-  description?: string;
-  image_url?: string;
-  images?: { url: string; caption?: string }[];
+  type_label?: string | null;
+  category?: { name?: string | null } | null;
+  description?: string | null;
+  long_description?: string | null;
+  image_url?: string | null;
+  first_media_url?: string | null;
+  images?: HistoryImageItem[];
+  faq?: HistoryFaqItem[] | null;
+  sources?: HistorySourceItem[] | null;
+  author_name?: string | null;
+  author_bio?: string | null;
+  reviewer_name?: string | null;
   views_count?: number;
   created_at?: string | null;
+  published_at?: string | null;
   updated_at?: string | null;
   source_url?: string | null;
   source_name?: string | null;
@@ -46,53 +80,23 @@ type History = {
 };
 
 type Props = {
-  history: History;
+  history: HistoryRecord;
 };
 
-function getPlainText(value?: string): string {
-  return (value || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function getExcerpt(value: string, maxLength: number): string {
-  if (value.length <= maxLength) return value;
-  const candidate = value.slice(0, maxLength);
-  const lastSpace = candidate.lastIndexOf(" ");
-  const excerpt =
-    lastSpace > Math.floor(maxLength * 0.7)
-      ? candidate.slice(0, lastSpace)
-      : candidate;
-  return `${excerpt.trimEnd()}...`;
+function isSafeHttpUrl(url?: string | null): url is string {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
 }
 
 export default function HistoryShowClient({ history }: Props) {
-  const descriptionText = getPlainText(history.description);
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "হোম",
-        item: "https://totthobox.com/",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "বাংলাদেশের ইতিহাস",
-        item: "https://totthobox.com/bangladesh/history",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: history.title,
-      },
-    ],
-  };
+  const [heroImageFailed, setHeroImageFailed] = useState(false);
 
+  const cleanTitle = history.title.trim();
   const reactions = {
     like_count: history.reactions?.like_count ?? 0,
     dislike_count: history.reactions?.dislike_count ?? 0,
@@ -100,214 +104,304 @@ export default function HistoryShowClient({ history }: Props) {
     user_has_disliked: history.reactions?.user_has_disliked ?? false,
   };
 
-  // MediaGallery - Single + Multiple support
-  const media =
-    history.images && history.images.length > 0
-      ? history.images.map((img: any) => ({
-          url: img.url,
-          caption: img.caption || history.title,
-        }))
-      : history.image_url
-        ? [{ url: history.image_url, caption: history.title }]
-        : [];
+  const yearLabel =
+    history.start_year && history.end_year
+      ? `${history.start_year} – ${history.end_year}`
+      : history.start_year || history.end_year
+        ? String(history.start_year || history.end_year)
+        : null;
+
+  const locationParts = [history.thana, history.district, history.division]
+    .map((v) => v?.trim() || "")
+    .filter((v) => v.length > 0 && v.toLowerCase() !== "null");
+  const locationLabel =
+    locationParts.join(" • ") || history.location?.trim() || null;
+
+  const primaryImage = toAbsoluteImageUrl(
+    history.image_url || history.first_media_url,
+  );
+  const galleryMedia = Array.isArray(history.images)
+    ? history.images
+        .map((img) => {
+          const url = toAbsoluteImageUrl(img.url);
+          return url ? { url, caption: img.caption || cleanTitle } : null;
+        })
+        .filter((m): m is { url: string; caption: string } => m !== null)
+    : [];
+
+  const hasMultipleImages = galleryMedia.length > 1;
+  const heroImageUrl =
+    !hasMultipleImages && !heroImageFailed
+      ? primaryImage || galleryMedia[0]?.url || null
+      : null;
+
+  const bodyHtml =
+    history.description?.trim() || history.long_description?.trim() || "";
+  const extraLongHtml =
+    history.description?.trim() &&
+    history.long_description?.trim() &&
+    history.long_description.trim() !== history.description.trim()
+      ? history.long_description.trim()
+      : "";
+
+  const validFaqs = Array.isArray(history.faq)
+    ? history.faq.filter((f) => f && f.question?.trim() && f.answer?.trim())
+    : [];
+
+  const validSources = Array.isArray(history.sources)
+    ? history.sources.filter(Boolean)
+    : [];
+
+  const hasKeyFacts = Boolean(history.era?.trim() || yearLabel || locationLabel);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 p-4 sm:p-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
+    <article className="mx-auto w-full min-w-0 max-w-3xl space-y-6 overflow-x-clip px-4 py-6 sm:px-6">
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400"
+        className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm"
       >
         <Link
           href="/"
-          className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline"
+          className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
         >
           হোম
         </Link>
         <span aria-hidden="true">/</span>
         <Link
-          href="/bangladesh/history"
-          className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline"
+          href="/bangladesh"
+          className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
         >
-          বাংলাদেশের ইতিহাস
+          বাংলাদেশ
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link
+          href="/bangladesh/history"
+          className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+        >
+          ইতিহাস
         </Link>
         <span aria-hidden="true">/</span>
         <span
           aria-current="page"
           className="truncate font-medium text-zinc-900 dark:text-zinc-100"
         >
-          {history.title}
+          {cleanTitle}
         </span>
       </nav>
 
-      {/* Header */}
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex-1 space-y-2">
-          <div className="flex flex-wrap gap-2">
-            <span className="inline-block px-2.5 py-1 rounded-md text-xs bg-zinc-400/10">
-              ইতিহাস ও ঐতিহ্য
-            </span>
-            {history.is_featured && (
-              <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-[var(--accent-soft)] text-[var(--accent-ink)]">
-                <Star className="w-3 h-3" />
-                Featured
-              </span>
-            )}
-            {history.era && (
-              <span className="inline-block px-2.5 py-1 rounded-md text-xs bg-zinc-400/10">
-                {history.era}
-              </span>
-            )}
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            {history.title}
-          </h1>
-
-          {(history.start_year || history.end_year) && (
-            <p className="text-sm flex items-center gap-1.5 opacity-80">
-              <Calendar className="w-4 h-4 shrink-0" />
-              {history.start_year ?? "?"} – {history.end_year ?? "?"}
-            </p>
-          )}
-
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-zinc-400/10">
-            <Eye className="w-3.5 h-3.5" />
-            <ViewCounter
-              type="history"
-              slug={history.slug}
-              initial={history.views_count ?? 0}
+      {/* Editorial Hero Header (collapses cleanly when image missing or fails) */}
+      <header className="space-y-4 overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-400/5 dark:border-zinc-800/80">
+        {heroImageUrl && (
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-400/10">
+            <Image
+              src={heroImageUrl}
+              alt={cleanTitle}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              onError={() => setHeroImageFailed(true)}
+              className="object-cover"
             />
           </div>
+        )}
 
-          <ArticleDateMeta
-            createdAt={history.created_at}
-            updatedAt={history.updated_at}
-            sourceUrl={history.source_url}
-            sourceName={history.source_name}
-          />
+        <div className="space-y-3 p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-wrap gap-2">
+                {history.era && (
+                  <span className="inline-block rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-ink)]">
+                    {history.era}
+                  </span>
+                )}
+                {history.is_featured && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                    <Star className="size-3" aria-hidden="true" />
+                    <span>বিশেষ</span>
+                  </span>
+                )}
+              </div>
+
+              <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-3xl">
+                {cleanTitle}
+              </h1>
+            </div>
+
+            {/* Preserve existing তথ্য প্রদানকারীগণ layout intact */}
+            <CreatorList type="history-bd" id={history.id} />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-400/10 px-2.5 py-1 text-xs text-zinc-600 dark:text-zinc-400">
+              <Eye className="size-3.5" aria-hidden="true" />
+              <ViewCounter
+                type="history"
+                slug={history.slug}
+                initial={history.views_count ?? 0}
+              />
+            </div>
+
+            <ArticleDateMeta
+              createdAt={history.published_at || history.created_at}
+              updatedAt={history.updated_at}
+              sourceUrl={history.source_url}
+              sourceName={history.source_name}
+            />
+          </div>
         </div>
-
-        {/* Creators */}
-        <CreatorList type="history-bd" id={history.id} />
       </header>
 
-      {/* Media Gallery */}
-      {media.length > 0 && (
-        <div className="rounded-2xl overflow-hidden">
-          <MediaGallery media={media} />
+      {/* Media Gallery (only when multiple valid images exist) */}
+      {hasMultipleImages && (
+        <div className="overflow-hidden rounded-2xl">
+          <MediaGallery media={galleryMedia} />
         </div>
       )}
 
-      {/* Era & Year Info Card */}
-      {(history.era || history.start_year || history.end_year) && (
-        <div className="rounded-2xl bg-zinc-400/10 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          {history.era && (
-            <div>
-              <p className="text-xs opacity-70 mb-1 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                যুগ / Era
-              </p>
-              <p className="font-medium">{history.era}</p>
-            </div>
-          )}
-          {(history.start_year || history.end_year) && (
-            <div>
-              <p className="text-xs opacity-70 mb-1 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" />
-                সময়কাল
-              </p>
-              <p className="font-medium">
-                {history.start_year ?? "?"} – {history.end_year ?? "?"}
-              </p>
-            </div>
-          )}
-        </div>
+      {/* Structured Timeline & Location Highlight Box */}
+      {hasKeyFacts && (
+        <section
+          aria-label="সময়কাল ও অবস্থান"
+          className="rounded-2xl border border-zinc-200/80 border-l-2 border-l-[var(--accent-primary)] bg-zinc-400/5 p-4 dark:border-zinc-800/80 dark:border-l-[var(--accent-primary)] sm:p-5"
+        >
+          <h2 className="mb-3 text-base font-bold text-zinc-900 dark:text-zinc-100">
+            সময়কাল ও অবস্থান
+          </h2>
+          <dl className="grid grid-cols-1 gap-2.5 text-sm text-zinc-700 dark:text-zinc-300 sm:grid-cols-2">
+            {history.era?.trim() && (
+              <div className="flex items-center gap-2">
+                <Clock className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+                <dt className="text-zinc-500 dark:text-zinc-400">যুগ:</dt>
+                <dd className="font-medium">{history.era.trim()}</dd>
+              </div>
+            )}
+            {yearLabel && (
+              <div className="flex items-center gap-2">
+                <Calendar className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+                <dt className="text-zinc-500 dark:text-zinc-400">সময়কাল:</dt>
+                <dd className="font-medium">{yearLabel}</dd>
+              </div>
+            )}
+            {locationLabel && (
+              <div className="flex items-center gap-2 sm:col-span-2">
+                <MapPin className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+                <dt className="text-zinc-500 dark:text-zinc-400">অবস্থান:</dt>
+                <dd className="font-medium">{locationLabel}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
       )}
 
-      {/* Description */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">বিস্তারিত বিবরণ</h2>
-        {history.description ? (
+      {/* Main Content */}
+      {bodyHtml && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
+            বিস্তারিত ইতিহাস
+          </h2>
           <div
-            className="prose dark:prose-invert max-w-none text-base leading-[1.8]"
+            className="prose max-w-none text-base leading-[1.75] dark:prose-invert"
             dangerouslySetInnerHTML={{
-              __html: normalizeArticleHtml(history.description),
+              __html: normalizeArticleHtml(bodyHtml),
             }}
           />
-        ) : (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            এই স্থানের বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।
-          </p>
-        )}
-      </section>
+          {extraLongHtml && (
+            <div
+              className="prose max-w-none pt-2 text-base leading-[1.75] dark:prose-invert"
+              dangerouslySetInnerHTML={{
+                __html: normalizeArticleHtml(extraLongHtml),
+              }}
+            />
+          )}
+        </section>
+      )}
+
+      {/* Sources (only when present) */}
+      {validSources.length > 0 && (
+        <section className="space-y-2.5 rounded-2xl border border-zinc-200/80 bg-zinc-400/5 p-4 dark:border-zinc-800/80 sm:p-5">
+          <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+            তথ্যসূত্র
+          </h2>
+          <ul className="space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+            {validSources.map((src, idx) => {
+              if (typeof src === "string") {
+                return <li key={idx}>• {src}</li>;
+              }
+              const label = src.title || src.name || src.url;
+              if (!label) return null;
+              return (
+                <li key={idx}>
+                  {isSafeHttpUrl(src.url) ? (
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-[var(--accent-ink)] hover:underline"
+                    >
+                      <span>{label}</span>
+                      <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span>• {label}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {/* Real FAQs (only when backend provides real items) */}
+      {validFaqs.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
+            প্রশ্নোত্তর
+          </h2>
+          <div className="space-y-2">
+            {validFaqs.map((faq, idx) => (
+              <details
+                key={idx}
+                className="group overflow-hidden rounded-xl border border-zinc-200/80 bg-zinc-400/5 dark:border-zinc-800/80"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-zinc-400/10">
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    {faq.question}
+                  </h3>
+                  <ChevronDown
+                    className="size-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="border-t border-zinc-200/60 px-4 pb-4 pt-3 text-sm leading-[1.75] text-zinc-700 dark:border-zinc-800/60 dark:text-zinc-300">
+                  {faq.answer}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Like / Dislike / Share */}
       <InteractiveActions
         historyId={history.id}
         initialData={{
           reactions,
-          title: history.title,
+          title: cleanTitle,
           slug: history.slug,
         }}
       />
 
-      {/* Back */}
+      {/* Back Link */}
       <Link
         href="/bangladesh/history"
-        className="inline-flex items-center gap-2 text-sm hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 hover:text-[var(--accent-ink)] hover:underline dark:text-zinc-300"
       >
-        <ArrowLeft className="w-4 h-4" />
-        ইতিহাস ও ঐতিহ্য তালিকায় ফিরে যান
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        <span>ইতিহাস তালিকায় ফিরে যান</span>
       </Link>
 
-      {/* Related Bangladesh Knowledge Links */}
-      <section
-        aria-label="সংশ্লিষ্ট বাংলাদেশ তথ্য"
-        className="rounded-2xl bg-zinc-400/10 p-5 space-y-3"
-      >
-        <h2 className="text-base font-bold">সংশ্লিষ্ট বাংলাদেশ তথ্য</h2>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <Link
-            href="/bangladesh/history"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            বাংলাদেশের ইতিহাস
-          </Link>
-          <Link
-            href="/bangladesh/tourism"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            পর্যটন কেন্দ্র
-          </Link>
-          <Link
-            href="/bangladesh/establishment"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            জাতীয় স্থাপনা
-          </Link>
-          <Link
-            href="/bangladesh/public-figure"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            বিশিষ্ট ব্যক্তিত্ব
-          </Link>
-          <Link
-            href="/bangladesh/introduction"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            বাংলাদেশ পরিচিতি
-          </Link>
-        </div>
-      </section>
-
       <CommentSection type={COMMENTABLE_TYPES.HISTORY_BD} id={history.id} />
-    </div>
+    </article>
   );
 }

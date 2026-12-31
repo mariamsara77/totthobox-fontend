@@ -8,11 +8,16 @@ import { imageResizerContent } from "@/lib/content/tools/image-resizer";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "ছবি রিসাইজ, ক্রপ ও সাইজ কমানোর অনলাইন টুল (Image Resizer)",
+  title: "ছবি রিসাইজ, ক্রপ ও সাইজ কমানোর অনলাইন টুল",
   description:
     "যেকোনো ফর্ম, সিভি, ভিসা বা অ্যাডমিশনের জন্য ছবির রেজুলেশন (Pixel) ও সাইজ (KB) ঠিক করুন। ছবি রিসাইজ, ক্রপ ও কম্প্রেস করে ফ্রি ডাউনলোড করুন।",
   alternates: {
     canonical: "https://totthobox.com/tools/image-resizer",
+    languages: {
+      "bn-BD": "https://totthobox.com/tools/image-resizer",
+      bn: "https://totthobox.com/tools/image-resizer",
+      "x-default": "https://totthobox.com/tools/image-resizer",
+    },
   },
   openGraph: {
     title:

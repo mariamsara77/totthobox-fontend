@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 import {
   Calendar,
   ArrowLeftRight,
@@ -27,6 +28,11 @@ export const metadata: Metadata = {
     "Totthobox (তথ্যবক্স)-এর মিশন, ভিশন, সম্পাদকীয় মানদণ্ড ও সেবাসমূহ। জানুন কীভাবে আমরা যাচাইকৃত তথ্য ও দরকারি ডিজিটাল টুলস বিনামূল্যে সবার কাছে পৌঁছে দিই।",
   alternates: {
     canonical: "https://totthobox.com/about-us",
+    languages: {
+      "bn-BD": "https://totthobox.com/about-us",
+      bn: "https://totthobox.com/about-us",
+      "x-default": "https://totthobox.com/about-us",
+    },
   },
   openGraph: {
     title: "আমাদের সম্পর্কে | তথ্যবক্স",
@@ -106,8 +112,33 @@ const serviceHighlights = [
 ];
 
 export default function AboutUsPage() {
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: "আমাদের সম্পর্কে — তথ্যবক্স (Totthobox)",
+    description: "Totthobox (তথ্যবক্স)-এর মিশন, ভিশন, সম্পাদকীয় মানদণ্ড ও সেবাসমূহ। জানুন কীভাবে আমরা যাচাইকৃত তথ্য ও দরকারি ডিজিটাল টুলস বিনামূল্যে সবার কাছে পৌঁছে দিই।",
+    url: "https://totthobox.com/about-us",
+    inLanguage: "bn-BD",
+    isPartOf: { "@type": "WebSite", name: "Totthobox", url: "https://totthobox.com" },
+    mainEntity: {
+      "@type": "Organization",
+      name: "Totthobox",
+      url: "https://totthobox.com",
+      logo: { "@type": "ImageObject", url: "https://totthobox.com/og-image.png" },
+    },
+  };
   return (
     <PageContainer size="narrow" className="space-y-12">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "আমাদের সম্পর্কে", item: "https://totthobox.com/about-us" },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+      />
       {/* Hero */}
       <header className="text-center space-y-3 max-w-2xl mx-auto">
         <p className="text-xs font-medium text-[var(--accent-ink)]">

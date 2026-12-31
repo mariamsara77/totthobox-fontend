@@ -3,6 +3,7 @@ import Link from "next/link";
 import CommunityHubClient from "@/components/community/CommunityHubClient";
 import { fetchCommunityPostsServer } from "@/lib/server/community";
 import type { CommunitySort, CommunityTypeFilter } from "@/types/community";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export interface CommunityListingSearchParams {
   search?: string;
@@ -54,10 +55,11 @@ export function buildCommunityCategoryMetadata(
   );
   const pageNum = Math.max(1, Number(sp.page || 1) || 1);
 
+  const pathname = new URL(config.canonical).pathname;
   return {
     title: config.title,
     description: config.description,
-    alternates: { canonical: config.canonical },
+    alternates: buildAlternates(pathname),
     ...(hasFilter || pageNum > 1
       ? { robots: { index: false, follow: true } }
       : {}),

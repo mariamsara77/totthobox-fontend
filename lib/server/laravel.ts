@@ -1,12 +1,7 @@
+import { API_URL } from "../config/api";
+
 function getApiUrl(): string {
-  const raw = (
-    process.env.NEXT_PUBLIC_API_URL ||
-    process.env.LARAVEL_API_URL ||
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    "https://admin.totthobox.com"
-  ).trim();
-  const origin = raw.replace(/\/+$/, "").replace(/\/api$/i, "");
-  return `${origin}/api`;
+  return API_URL;
 }
 
 interface LaravelFetchInit extends Omit<RequestInit, "headers"> {

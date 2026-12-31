@@ -3,12 +3,21 @@ import ImageConverter from "@/components/tools/AdvancedImageConverter";
 import ToolGuide from "@/components/ToolGuide";
 import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { imageConverterGuide } from "@/lib/content/converters/image";
+import ToolStructuredData from "@/components/seo/ToolStructuredData";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/converter/image" },
-  title: "অনলাইন ইমেজ কনভার্টার - JPG, PNG, WebP, SVG, AVIF, ICO",
+  alternates: {
+    canonical: "https://totthobox.com/converter/image",
+    languages: {
+      "bn-BD": "https://totthobox.com/converter/image",
+      bn: "https://totthobox.com/converter/image",
+      "x-default": "https://totthobox.com/converter/image",
+    },
+  },
+  title: "অনলাইন ইমেজ কনভার্টার — JPG, PNG, WebP, AVIF",
   description:
     "ব্রাউজারে দ্রুত ও নিরাপদে ছবি কনভার্ট করুন। JPG, PNG, WebP, GIF, SVG, AVIF ও ICO ফরম্যাট সমর্থন। ১০০% ফ্রি ও প্রাইভেট ইমেজ কনভার্সন গাইড।",
   openGraph: {
@@ -38,6 +47,18 @@ export const metadata: Metadata = {
 export default function ImageConverterPage() {
   return (
     <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "কনভার্টার", item: "https://totthobox.com/services#converter" },
+          { name: "ইমেজ কনভার্টার", item: "https://totthobox.com/converter/image" },
+        ]}
+      />
+      <ToolStructuredData
+        name="ইমেজ কনভার্টার"
+        description="ব্রাউজারে দ্রুত ও নিরাপদে ছবি কনভার্ট করুন। JPG, PNG, WebP, GIF, SVG, AVIF ও ICO ফরম্যাট সমর্থন। ১০০% ফ্রি ও প্রাইভেট ইমেজ কনভার্সন গাইড।"
+        url="https://totthobox.com/converter/image"
+      />
       <div className="max-w-2xl mx-auto">
         <ImageConverter />
       </div>

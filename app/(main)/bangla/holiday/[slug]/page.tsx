@@ -22,8 +22,8 @@ import { getRobotsForContent, extractRecordText } from "@/lib/seo/word-count";
 import {
   formatPageTitle,
   buildMetaDescription,
-  buildOgImageUrl,
 } from "@/lib/seo/metadata-helpers";
+import { resolvePrimaryImage, enhanceHtmlImages } from "@/lib/seo/image-seo";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -82,8 +82,13 @@ export async function generateMetadata({
     `${holiday.title}${yearBn ? ` ${yearBn}` : ""} সালের ${holiday.date_formatted || ""} (${holiday.day_name_bn || ""}) তারিখে। এটি ${holidayTypeLabel} কি না এবং বিস্তারিত বিবরণ জানুন তথ্যবক্সে।`,
   );
 
-  const ogImage =
-    holiday.image_url || buildOgImageUrl(holiday.title, "ছুটির ক্যালেন্ডার");
+  const primaryImage = resolvePrimaryImage({
+    html: holiday.details,
+    imageUrl: holiday.image_url,
+    firstMediaUrl: holiday.first_media_url,
+    title: holiday.title,
+    section: "ছুটির ক্যালেন্ডার",
+  });
 
   return {
     title,
@@ -103,10 +108,10 @@ export async function generateMetadata({
       locale: "bn_BD",
       images: [
         {
-          url: ogImage,
+          url: primaryImage.url,
           width: 1200,
           height: 630,
-          alt: holiday.title,
+          alt: primaryImage.alt,
         },
       ],
     },
@@ -114,7 +119,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
+      images: [primaryImage.url],
     },
   };
 }
@@ -173,7 +178,15 @@ export default async function HolidayShowPage({
         url={`https://totthobox.com/bangla/holiday/${encodeURIComponent(slug)}`}
         publishedTime={holiday.created_at}
         modifiedTime={holiday.updated_at}
-        imageUrl={holiday.image_url}
+        imageUrl={
+          resolvePrimaryImage({
+            html: holiday.details,
+            imageUrl: holiday.image_url,
+            firstMediaUrl: holiday.first_media_url,
+            title: holiday.title,
+            section: "ছুটির ক্যালেন্ডার",
+          }).url
+        }
         section="ছুটির ক্যালেন্ডার"
         contributors={creators}
       />
@@ -286,9 +299,12 @@ export default async function HolidayShowPage({
         {holiday.details ? (
           <div
             dangerouslySetInnerHTML={{
-              __html: holiday.details
-                .replace(/<h1(\b[^>]*)>/gi, "<h2$1>")
-                .replace(/<\/h1>/gi, "</h2>"),
+              __html: enhanceHtmlImages(
+                holiday.details
+                  .replace(/<h1(\b[^>]*)>/gi, "<h2$1>")
+                  .replace(/<\/h1>/gi, "</h2>"),
+                holiday.title,
+              ),
             }}
           />
         ) : (

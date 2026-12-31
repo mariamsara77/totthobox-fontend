@@ -1,7 +1,5 @@
 // lib/api.ts
-const BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://admin.totthobox.com"
-).replace(/\/$/, "");
+import { API_BASE_URL } from "./config/api";
 
 interface FetcherOptions extends RequestInit {
   revalidate?: number | false;
@@ -14,7 +12,7 @@ export async function fetcher<T>(
   const { revalidate, headers, ...rest } = options;
   const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
 
-  const res = await fetch(`${BASE_URL}${cleanEndpoint}`, {
+  const res = await fetch(`${API_BASE_URL}${cleanEndpoint}`, {
     ...rest,
     headers: {
       Accept: "application/json",

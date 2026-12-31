@@ -8,6 +8,7 @@ import CommunitySpotlight from "@/components/home/CommunitySpotlight";
 import EmergencyContacts from "@/components/home/EmergencyContacts";
 import { getNavCategory, type NavItem } from "@/config/navigation";
 import SiteStructuredData from "@/components/seo/SiteStructuredData";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 1800;
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   },
   description:
     "বাংলা ভাষায় দরকারি অনলাইন টুল, জমির মাপ ও মুদ্রা কনভার্টার, বাংলা ক্যালেন্ডার, জরুরি ফোন নম্বর এবং তথ্যভান্ডার এক জায়গায়।",
-  alternates: { canonical: "https://totthobox.com" },
+  alternates: buildAlternates("/"),
   openGraph: {
     title: "তথ্যবক্স — দরকারি টুল, তথ্য ও সেবা এক জায়গায়",
     description:

@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/privacy-policy" },
+  alternates: {
+    canonical: "https://totthobox.com/privacy-policy",
+    languages: {
+      "bn-BD": "https://totthobox.com/privacy-policy",
+      bn: "https://totthobox.com/privacy-policy",
+      "x-default": "https://totthobox.com/privacy-policy",
+    },
+  },
   title: "গোপনীয়তা নীতি (Privacy Policy)",
   description:
     "Totthobox-এর সম্পূর্ণ গোপনীয়তা নীতি। আমরা কীভাবে আপনার তথ্য, কুকিজ ও Google AdSense ডেটা সংগ্রহ, ব্যবহার ও সুরক্ষা করি তা জানুন।",
@@ -35,10 +43,29 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "গোপনীয়তা নীতি (Privacy Policy)",
+    description: "Totthobox-এর সম্পূর্ণ গোপনীয়তা নীতি। আমরা কীভাবে আপনার তথ্য, কুকিজ ও Google AdSense ডেটা সংগ্রহ, ব্যবহার ও সুরক্ষা করি তা জানুন।",
+    url: "https://totthobox.com/privacy-policy",
+    inLanguage: "bn-BD",
+    isPartOf: { "@type": "WebSite", name: "Totthobox", url: "https://totthobox.com" },
+  };
   const lastUpdated = "১২ ডিসেম্বর, ২০২৬";
 
   return (
     <section>
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "গোপনীয়তা নীতি", item: "https://totthobox.com/privacy-policy" },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+      />
       <div className="max-w-2xl mx-auto px-3 sm:px-4 py-8 sm:py-12 space-y-8">
         {/* Header */}
         <div className="text-center mb-16">

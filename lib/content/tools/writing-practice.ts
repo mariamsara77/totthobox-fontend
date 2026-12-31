@@ -98,9 +98,9 @@ export const writingPracticeContent: ToolGuideData = {
       description: "বাক্য ও অনুচ্ছেদের শব্দ সংখ্যার সঠিক হিসাব।",
     },
     {
-      title: "আদর্শলিপি ও ফন্ট কনভার্টার",
+      title: "আদর্শলিপি ও বাংলা বর্ণমালা",
       href: "/converter/adarshalipi",
-      description: "বাংলা বর্ণমালার ফন্ট রূপান্তর ও টাইপোগ্রাফি।",
+      description: "বাংলা স্বরবর্ণ, ব্যঞ্জনবর্ণ ও যুক্তবর্ণ শেখার নির্দেশিকা।",
     },
     {
       title: "ছবি রিসাইজার ও ক্রপার",

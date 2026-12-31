@@ -187,13 +187,50 @@ const LEGACY_REDIRECT_RULES: Redirect[] = [
     permanent: true,
   },
   {
-    source: "/bangladesh",
+    source: "/abngladesh",
+    destination: "/bangladesh",
+    permanent: true,
+  },
+  {
+    source: "/abngladesh/:path*",
+    destination: "/bangladesh/:path*",
+    permanent: true,
+  },
+  {
+    source: "/bangladesh/intruduction",
     destination: "/bangladesh/introduction",
+    permanent: true,
+  },
+  {
+    source: "/bangladesh/intruduction/:slug*",
+    destination: "/bangladesh/introduction/:slug*",
     permanent: true,
   },
   {
     source: "/software/:path*",
     destination: "/services",
+    permanent: true,
+  },
+
+  // 7. Short-alias & legacy redirects
+  {
+    source: "/bd",
+    destination: "/bangladesh",
+    permanent: true,
+  },
+  {
+    source: "/converter/rupantor",
+    destination: "/services#converter",
+    permanent: true,
+  },
+  {
+    source: "/tools/age",
+    destination: "/tools/age-calculator",
+    permanent: true,
+  },
+  {
+    source: "/home",
+    destination: "/",
     permanent: true,
   },
 ];

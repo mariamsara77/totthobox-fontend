@@ -7,11 +7,16 @@ import { percentageCalculatorContent } from "@/lib/content/tools/percentage-calc
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "কত পারসেন্ট কীভাবে বের করবেন - শতকরা হিসাব ক্যালকুলেটর",
+  title: "শতকরা হিসাব ও পার্সেন্টেজ ক্যালকুলেটর",
   description:
     "কত পারসেন্ট কীভাবে বের করবেন? X টাকার Y% কত, প্রাপ্ত নম্বরের শতকরা হার ও ডিসকাউন্ট নির্ণয়ের সহজ সূত্র ও উদাহরণসহ হিসাব করুন তথ্যবক্স ক্যালকুলেটরে।",
   alternates: {
     canonical: "https://totthobox.com/tools/percentage-calculator",
+    languages: {
+      "bn-BD": "https://totthobox.com/tools/percentage-calculator",
+      bn: "https://totthobox.com/tools/percentage-calculator",
+      "x-default": "https://totthobox.com/tools/percentage-calculator",
+    },
   },
   openGraph: {
     title: "কত পারসেন্ট কীভাবে বের করবেন - শতকরা হিসাব ক্যালকুলেটর | তথ্যবক্স",

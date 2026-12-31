@@ -1,16 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDownIcon, ArrowUpIcon } from "@heroicons/react/24/outline";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useGlobalSearch } from "@/hooks/useGlobalSearch";
 import { getSearchUrl } from "@/lib/searchRoutes";
+import { getCatalogByType } from "@/lib/search/catalog";
 import type { SearchItem } from "@/types/search";
 import { trackSearch, trackOutboundClick } from "@/lib/analytics";
 import SearchInput from "./SearchInput";
 import SearchPrefixes from "./SearchPrefixes";
 import SearchResults from "./SearchResults";
+import SearchFilterPills, {
+  matchesQuickFilter,
+  type SearchQuickFilter,
+} from "./SearchFilterPills";
 
 interface SearchModalProps {
   onClose: () => void;
@@ -22,6 +27,7 @@ export default function SearchModal({ onClose }: SearchModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [, setIsClosing] = useState(false);
+  const [quickFilter, setQuickFilter] = useState<SearchQuickFilter>("all");
 
   const {
     search,
@@ -93,22 +99,46 @@ export default function SearchModal({ onClose }: SearchModalProps) {
     [handleClose, router],
   );
 
+  const hasQuery = search.trim().length >= 2;
+  const isLocalBrowse =
+    !hasQuery && (quickFilter === "tool" || quickFilter === "converter");
+
+  const displayedResults = useMemo(() => {
+    if (isLocalBrowse) {
+      return getCatalogByType(quickFilter as "tool" | "converter");
+    }
+    if (quickFilter === "all") return results;
+    return results.filter((item) => matchesQuickFilter(item, quickFilter));
+  }, [isLocalBrowse, quickFilter, results]);
+
+  const displayedShowResults = isLocalBrowse
+    ? displayedResults.length > 0
+    : showResults && displayedResults.length > 0;
+  const displayedShowNoResults =
+    !isLocalBrowse &&
+    (showNoResults || (showResults && displayedResults.length === 0));
+  const displayedTotal = isLocalBrowse
+    ? displayedResults.length
+    : quickFilter === "all"
+      ? total || results.length
+      : displayedResults.length;
+
   const handleKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLInputElement>) => {
-      if (!results.length) return;
+      if (!displayedResults.length) return;
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        setSelectedIndex(Math.min(selectedIndex + 1, results.length - 1));
+        setSelectedIndex(Math.min(selectedIndex + 1, displayedResults.length - 1));
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setSelectedIndex(Math.max(selectedIndex - 1, 0));
-      } else if (e.key === "Enter" && results[selectedIndex]) {
+      } else if (e.key === "Enter" && displayedResults[selectedIndex]) {
         e.preventDefault();
-        openItem(results[selectedIndex]);
+        openItem(displayedResults[selectedIndex]);
       }
     },
-    [results, selectedIndex, setSelectedIndex, openItem],
+    [displayedResults, selectedIndex, setSelectedIndex, openItem],
   );
 
   const handleChoosePrefix = (prefix: string) => {
@@ -168,7 +198,17 @@ export default function SearchModal({ onClose }: SearchModalProps) {
             inputRef={inputRef}
           />
 
-          {showInitial && (
+          <div className="px-3 pb-2.5 pt-2 sm:px-4">
+            <SearchFilterPills
+              active={quickFilter}
+              onChange={(next) => {
+                setQuickFilter(next);
+                setSelectedIndex(0);
+              }}
+            />
+          </div>
+
+          {showInitial && !isLocalBrowse && (
             <div
               className={`transition-[transform,opacity] duration-200 ${
                 entered
@@ -193,31 +233,34 @@ export default function SearchModal({ onClose }: SearchModalProps) {
           }`}
         >
           <SearchResults
-            results={results}
+            results={displayedResults}
             scope={scope}
             query={search}
             selectedIndex={selectedIndex}
             setSelectedIndex={setSelectedIndex}
-            hasMore={hasMore}
-            loading={loading}
-            showResults={showResults}
-            showNoResults={showNoResults}
+            hasMore={isLocalBrowse ? false : hasMore}
+            loading={isLocalBrowse ? false : loading}
+            showResults={displayedShowResults}
+            showNoResults={displayedShowNoResults}
             onSelect={openItem}
             onLoadMore={loadMore}
-            onClear={handleClear}
+            onClear={() => {
+              setQuickFilter("all");
+              handleClear();
+            }}
           />
         </div>
 
         {/* Footer */}
-        {(showResults || showNoResults) && (
+        {(displayedShowResults || displayedShowNoResults) && (
           <div
             className={`shrink-0 flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-xs text-zinc-500 transition-[transform,opacity] duration-200 ${
               entered ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
             }`}
           >
             <span>
-              {showResults
-                ? `${total || results.length}টি ফলাফল`
+              {displayedShowResults
+                ? `${displayedTotal}টি ফলাফল`
                 : "কোনো ফলাফল নেই"}
             </span>
 

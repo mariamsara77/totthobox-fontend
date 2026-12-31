@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   MagnifyingGlassIcon,
@@ -10,8 +10,13 @@ import {
 } from "@heroicons/react/24/outline";
 import { useGlobalSearch } from "@/hooks/useGlobalSearch";
 import { getSearchUrl } from "@/lib/searchRoutes";
+import { getCatalogByType } from "@/lib/search/catalog";
 import ContentCard, { CONTENT_CARD_GRID_CLASS } from "@/components/ContentCard";
 import SearchEmpty from "@/components/search/SearchEmpty";
+import SearchFilterPills, {
+  matchesQuickFilter,
+  type SearchQuickFilter,
+} from "@/components/search/SearchFilterPills";
 import type { SearchItem } from "@/types/search";
 import { trackSearch, trackOutboundClick } from "@/lib/analytics";
 
@@ -44,6 +49,26 @@ export default function SearchPageClient() {
   } = useGlobalSearch();
 
   const [hasInitialized, setHasInitialized] = useState(false);
+  const [quickFilter, setQuickFilter] = useState<SearchQuickFilter>("all");
+
+  const hasQuery = search.trim().length >= 2;
+  const isLocalBrowse =
+    !hasQuery && (quickFilter === "tool" || quickFilter === "converter");
+
+  const displayedResults = useMemo(() => {
+    if (isLocalBrowse) {
+      return getCatalogByType(quickFilter as "tool" | "converter");
+    }
+    if (quickFilter === "all") return results;
+    return results.filter((item) => matchesQuickFilter(item, quickFilter));
+  }, [isLocalBrowse, quickFilter, results]);
+
+  const displayedShowResults = isLocalBrowse
+    ? displayedResults.length > 0
+    : showResults && displayedResults.length > 0;
+  const displayedShowNoResults =
+    !isLocalBrowse &&
+    (showNoResults || (showResults && displayedResults.length === 0));
 
   // Sync URL query param on mount if provided
   useEffect(() => {
@@ -145,40 +170,49 @@ export default function SearchPageClient() {
           </div>
         </form>
 
-        {/* Filter Pills / Prefixes */}
-        {prefixes.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div className="flex items-center gap-1.5 text-xs text-zinc-500 mb-2">
-              <FunnelIcon className="size-3.5" />
-              <span>বিভাগ অনুযায়ী ফিল্টার করুন:</span>
+        {/* Quick Filter Pills */}
+        <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800/80 space-y-3">
+          <SearchFilterPills
+            active={quickFilter}
+            onChange={setQuickFilter}
+          />
+          {prefixes.length > 0 && (
+            <div>
+              <div className="flex items-center gap-1.5 text-xs text-zinc-500 mb-2">
+                <FunnelIcon className="size-3.5" aria-hidden="true" />
+                <span>বিভাগ অনুযায়ী ফিল্টার করুন:</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {prefixes.map((pref) => (
+                  <button
+                    key={pref}
+                    type="button"
+                    onClick={() => handleSelectPrefix(pref)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                      search.startsWith(`${pref}:`)
+                        ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)] shadow-xs"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                    }`}
+                  >
+                    {pref}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {prefixes.map((pref) => (
-                <button
-                  key={pref}
-                  type="button"
-                  onClick={() => handleSelectPrefix(pref)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                    search.startsWith(`${pref}:`)
-                      ? "bg-primary-600 text-white shadow-xs"
-                      : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
-                  }`}
-                >
-                  {pref}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Results Section */}
       <div className="space-y-3">
-        {showResults && (
+        {displayedShowResults && (
           <div className="flex items-center justify-between px-1 text-xs text-zinc-500">
             <span>
-              {total || results.length}টি ফলাফল পাওয়া গেছে
-              {scope && ` (${scope} বিভাগে)`}
+              {isLocalBrowse || quickFilter !== "all"
+                ? displayedResults.length
+                : total || results.length}
+              টি ফলাফল পাওয়া গেছে
+              {scope && !isLocalBrowse && ` (${scope} বিভাগে)`}
             </span>
             <span className="hidden sm:inline">
               ক্লিক করে সরাসরি পেজে প্রবেশ করুন
@@ -186,9 +220,9 @@ export default function SearchPageClient() {
           </div>
         )}
 
-        {showResults ? (
+        {displayedShowResults ? (
           <div className={CONTENT_CARD_GRID_CLASS}>
-            {results.map((item, index) => (
+            {displayedResults.map((item, index) => (
               <ContentCard
                 key={`${item._search_type}-${item._search_slug}-${index}`}
                 href={getSearchUrl(item)}
@@ -202,9 +236,16 @@ export default function SearchPageClient() {
               />
             ))}
           </div>
-        ) : showNoResults ? (
+        ) : displayedShowNoResults ? (
           <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 shadow-xs">
-            <SearchEmpty type="no-results" search={search} onClear={handleClear} />
+            <SearchEmpty
+              type="no-results"
+              search={search}
+              onClear={() => {
+                setQuickFilter("all");
+                handleClear();
+              }}
+            />
           </div>
         ) : loading && !results.length ? (
           <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 shadow-xs">
@@ -225,7 +266,7 @@ export default function SearchPageClient() {
         )}
 
         {/* Load More Button */}
-        {hasMore && (
+        {hasMore && !isLocalBrowse && (
           <div className="flex justify-center pt-2">
             <button
               type="button"

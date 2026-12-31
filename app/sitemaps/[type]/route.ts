@@ -40,11 +40,18 @@ export async function GET(
       if (typeof entry.priority === "number") {
         parts.push(`    <priority>${entry.priority.toFixed(1)}</priority>`);
       }
+      if (entry.images && entry.images.length > 0) {
+        for (const img of entry.images) {
+          parts.push(
+            `    <image:image>\n      <image:loc>${escapeXml(img.url)}</image:loc>${img.alt ? `\n      <image:title>${escapeXml(img.alt)}</image:title>` : ""}\n    </image:image>`,
+          );
+        }
+      }
       return `  <url>\n${parts.join("\n")}\n  </url>`;
     })
     .join("\n");
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urlsXml}\n</urlset>\n`;
 
   return new NextResponse(xml, {
     headers: {

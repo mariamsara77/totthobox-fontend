@@ -5,16 +5,15 @@ import Disclaimer from "@/components/Disclaimer";
 import { islamBasicArticle } from "@/lib/content/sections/islam-basic";
 import { fetchApi } from "@/lib/api/fetcher";
 import { CACHE_TAGS } from "@/lib/cache-config";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "ইসলামের মৌলিক জ্ঞান | ঈমান, নামাজ, যাকাত, হজ, রোজা",
+  title: "ইসলামের মৌলিক জ্ঞান — ঈমান, নামাজ ও যাকাত",
   description:
     "ইসলামের মূল ভিত্তি, আরকান এবং মৌলিক জ্ঞান সম্পর্কে সঠিক ও যাচাইকৃত তথ্য। ঈমান, নামাজ, যাকাত, রোজা ও হজসহ দ্বীনের সঠিক ধারণা এক জায়গায়।",
-  alternates: {
-    canonical: "https://totthobox.com/islam/basic",
-  },
+  alternates: buildAlternates("/islam/basic"),
   openGraph: {
     title: "ইসলামের মৌলিক জ্ঞান | ঈমান, নামাজ, যাকাত, হজ, রোজা",
     description:

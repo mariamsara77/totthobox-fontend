@@ -19,6 +19,11 @@ export const metadata: Metadata = {
     "তথ্যবক্সের তথ্য সংগ্রহ, যাচাইকরণ, সম্পাদকীয় স্বাধীনতা, সংশোধনী নীতিমালা এবং তথ্যের নির্ভুলতা বজায় রাখার অঙ্গীকার সম্পর্কে বিস্তারিত জানুন।",
   alternates: {
     canonical: "https://totthobox.com/editorial-policy",
+    languages: {
+      "bn-BD": "https://totthobox.com/editorial-policy",
+      bn: "https://totthobox.com/editorial-policy",
+      "x-default": "https://totthobox.com/editorial-policy",
+    },
   },
   openGraph: {
     title: "কনটেন্ট ও সম্পাদকীয় নীতিমালা | তথ্যবক্স",

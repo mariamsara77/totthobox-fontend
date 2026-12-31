@@ -10,7 +10,14 @@ export const metadata: Metadata = {
   title: "নিরাপদ পাসওয়ার্ড ও হ্যাশ জেনারেটর",
   description:
     "ওয়েব ক্রিপ্টো এপিআই দিয়ে তৈরি করুন শক্তিশালী র্যান্ডম পাসওয়ার্ড, পাসফ্রেজ ও SHA-256 হ্যাশ। সম্পূর্ণ বিনামূল্যে এবং ক্লায়েন্ট-সাইড সুরক্ষিত।",
-  alternates: { canonical: "https://totthobox.com/tools/password-generator" },
+  alternates: {
+    canonical: "https://totthobox.com/tools/password-generator",
+    languages: {
+      "bn-BD": "https://totthobox.com/tools/password-generator",
+      bn: "https://totthobox.com/tools/password-generator",
+      "x-default": "https://totthobox.com/tools/password-generator",
+    },
+  },
   openGraph: {
     title: "নিরাপদ পাসওয়ার্ড ও হ্যাশ জেনারেটর | Totthobox",
     description: "ক্লায়েন্ট সাইড সুরক্ষিত ক্রিপ্টোগ্রাফিক পাসওয়ার্ড ও SHA-256 হ্যাশ জেনারেটর।",

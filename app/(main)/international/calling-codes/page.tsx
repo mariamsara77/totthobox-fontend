@@ -3,14 +3,15 @@ import CallingCodesClient from "./CallingCodesClient";
 import ToolStructuredData from "@/components/seo/ToolStructuredData";
 import EditorialSection from "@/components/EditorialSection";
 import { internationalCallingCodesArticle } from "@/lib/content/sections/international-calling-codes";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "আন্তর্জাতিক ডায়ালিং কোড ডিরেক্টরি | International Calling Codes",
+  title: "আন্তর্জাতিক ডায়ালিং কোড ও কলিং কোড ডিরেক্টরি",
   description:
     "বিশ্বের সকল দেশের আন্তর্জাতিক ডায়ালিং কান্ট্রি কোড, রাজধানী, জরুরি হেল্পলাইন এবং আন্তর্জাতিক ফোন নম্বর ফরম্যাট করুন সহজে।",
-  alternates: { canonical: "https://totthobox.com/international/calling-codes" },
+  alternates: buildAlternates("/international/calling-codes"),
   openGraph: {
     title: "আন্তর্জাতিক ডায়ালিং কোড ডিরেক্টরি | Totthobox",
     description: "বিশ্বের সকল দেশের ফোন কলিং কোড, রাজধানী ও জরুরি নম্বর ডিরেক্টরি।",

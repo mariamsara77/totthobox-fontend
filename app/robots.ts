@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
     "/ai/",
     "/messages/",
     "/search",
+    "/live-tv",
     "/login",
     "/register",
     "/forgot-password",
@@ -20,18 +21,20 @@ export default function robots(): MetadataRoute.Robots {
     "/offline",
   ];
 
+  const allowedPublic = ["/", "/api/og"];
+
   return {
     rules: [
       // 1. General search engines (Google, Bing, Yahoo, DuckDuckGo)
       {
         userAgent: "*",
-        allow: "/",
+        allow: allowedPublic,
         disallow: disallowedPrivate,
       },
       // 2. Google AdSense crawler (must have full access to indexable pages to verify compliance)
       {
         userAgent: "Mediapartners-Google",
-        allow: "/",
+        allow: allowedPublic,
         disallow: ["/api/", "/auth/", "/settings/", "/ai/", "/messages/"],
       },
       // 3. AI Search Engines (Allowed for generative search grounding and answer citations)
@@ -41,7 +44,7 @@ export default function robots(): MetadataRoute.Robots {
           "PerplexityBot", // Perplexity AI live search
           "Bingbot",       // Microsoft Copilot & Bing search
         ],
-        allow: "/",
+        allow: allowedPublic,
         disallow: disallowedPrivate,
       },
       // 4. AI Training Crawlers (Controlled access to public knowledge, protect user data)
@@ -51,7 +54,7 @@ export default function robots(): MetadataRoute.Robots {
           "ClaudeBot",        // Anthropic Claude
           "Google-Extended",  // Google Gemini AI Training
         ],
-        allow: "/",
+        allow: allowedPublic,
         disallow: disallowedPrivate,
       },
     ],

@@ -36,7 +36,7 @@ export const timeConverterGuide: ToolGuideData = {
   ],
   formulasOrRules: [
     {
-      title: "মিনিট ও সেকেন্ডের যৌন-দশমিক নিয়ম (Sexagesimal)",
+      title: "মিনিট ও সেকেন্ডের ষাট-ভিত্তিক নিয়ম (Sexagesimal)",
       explanation:
         "প্রাচীন ব্যবিলনীয় সময় গণনা পদ্ধতি অনুসারে প্রতি ১ মিনিটে ৬০ সেকেন্ড এবং প্রতি ১ ঘণ্টায় ৬০ মিনিট বিদ্যমান।",
       formula: "১ ঘণ্টা = ৬০ মিনিট = ৩,৬০০ সেকেন্ড | ১ মিনিট = ৬০ সেকেন্ড",

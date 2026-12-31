@@ -123,7 +123,7 @@ export const landConverterGuide: ToolGuideData = {
     {
       title: "ট্যাক্স ও ভ্যাট ক্যালকুলেটর",
       href: "/tools/tax-vat-calculator",
-      description: "সম্পত্তি ক্রয়-বিক্রয় ও আয়ের ওপর করের সঠিক হিসাব করুন।",
+      description: "আনুমানিক আয়কর ও ভ্যাট হিসাব (এনবিআর রেট যাচাই-অপেক্ষমাণ)।",
     },
     {
       title: "বয়স ক্যালকুলেটর (Age Calculator)",

@@ -36,13 +36,17 @@ async function getCategory(slug: string) {
 }
 
 async function getInitialContacts(categoryId: number) {
-  return await fetchApi<any>(
-    `/api/contacts?category_id=${categoryId}&page=1&per_page=15`,
-    {
-      revalidate: CACHE_TTL.STATIC_CONTENT,
-      tags: [CACHE_TAGS.CONTACTS],
-    },
-  );
+  try {
+    return await fetchApi<any>(
+      `/api/contacts?category_id=${categoryId}&page=1&per_page=15`,
+      {
+        revalidate: CACHE_TTL.STATIC_CONTENT,
+        tags: [CACHE_TAGS.CONTACTS],
+      },
+    );
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({

@@ -57,7 +57,7 @@ export const weightConverterGuide: ToolGuideData = {
       title: "মেট্রিক টন ও বৃহৎ বাণিজ্যিক লোড",
       explanation:
         "ভারী যানবাহন, স্টিল মিল, কয়লা ও সার আমদানিতে মেট্রিক টন ব্যবহৃত হয়। ১ মেট্রিক টন বলতে ঠিক ১,০০০ কেজি পণ্যকে বোঝায়।",
-      formula: "১ Metric Ton (t) = ১,০০০ Kilogram = ২২৮৪.৬২ Pound",
+      formula: "১ Metric Ton (t) = ১,০০০ Kilogram = ২,২০৪.৬২ Pound",
     },
   ],
   workedExamples: [
@@ -128,7 +128,7 @@ export const weightConverterGuide: ToolGuideData = {
     {
       title: "ট্যাক্স ও ভ্যাট ক্যালকুলেটর",
       href: "/tools/tax-vat-calculator",
-      description: "পণ্য আমদানি ও শুল্কের সঠিক ভ্যাট ও কর নির্ধারণ।",
+      description: "আনুমানিক আয়কর ও ভ্যাট হিসাব (এনবিআর রেট যাচাই-অপেক্ষমাণ)।",
     },
   ],
   disclaimer:

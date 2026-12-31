@@ -3,12 +3,21 @@ import MediaConverter from "@/components/converter/MediaConverter";
 import ToolGuide from "@/components/ToolGuide";
 import ToolSafetyNotice from "@/components/tools/ToolSafetyNotice";
 import { mediaConverterGuide } from "@/lib/content/converters/media";
+import ToolStructuredData from "@/components/seo/ToolStructuredData";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/converter/media" },
-  title: "অনলাইন মিডিয়া কনভার্টার - MP4, MP3, WAV, WebM, AAC",
+  alternates: {
+    canonical: "https://totthobox.com/converter/media",
+    languages: {
+      "bn-BD": "https://totthobox.com/converter/media",
+      bn: "https://totthobox.com/converter/media",
+      "x-default": "https://totthobox.com/converter/media",
+    },
+  },
+  title: "মিডিয়া কনভার্টার — MP4, MP3, WAV, WebM",
   description:
     "ব্রাউজারে নিরাপদে অডিও ও ভিডিও কনভার্ট করুন। MP4, WebM, MP3, WAV ও AAC ফরম্যাট সমর্থন। ১০০% প্রাইভেট ভিডিও থেকে অডিও এক্সট্র্যাক্ট গাইড।",
   openGraph: {
@@ -31,6 +40,18 @@ export const metadata: Metadata = {
 export default function MediaConverterPage() {
   return (
     <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "কনভার্টার", item: "https://totthobox.com/services#converter" },
+          { name: "মিডিয়া কনভার্টার", item: "https://totthobox.com/converter/media" },
+        ]}
+      />
+      <ToolStructuredData
+        name="মিডিয়া কনভার্টার"
+        description="ব্রাউজারে নিরাপদে অডিও ও ভিডিও কনভার্ট করুন। MP4, WebM, MP3, WAV ও AAC ফরম্যাট সমর্থন। ১০০% প্রাইভেট ভিডিও থেকে অডিও এক্সট্র্যাক্ট গাইড।"
+        url="https://totthobox.com/converter/media"
+      />
       <div className="max-w-2xl mx-auto">
         <MediaConverter />
       </div>

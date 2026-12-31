@@ -3,17 +3,15 @@ import WordCounter from "@/components/tools/WordCounter";
 import ToolStructuredData from "@/components/seo/ToolStructuredData";
 import ToolGuide from "@/components/ToolGuide";
 import { wordCounterContent } from "@/lib/content/tools/word-counter";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title:
-    "ওয়ার্ড অ্যান্ড ক্যারেক্টার কাউন্টার - শব্দ, অক্ষর ও লাইন হিসাব",
+  title: "ওয়ার্ড ও ক্যারেক্টার কাউন্টার — শব্দ হিসাব",
   description:
     "তাৎক্ষণিকভাবে শব্দ, অক্ষর (স্পেসসহ/ছাড়া), বাক্য, প্যারাগ্রাফ ও পড়ার সময় হিসাব করুন। বাংলা ও ইংরেজি ভাষায় কেস কনভার্টারসহ নির্ভুল কাজ করে।",
-  alternates: {
-    canonical: "https://totthobox.com/tools/word-and-character-counter",
-  },
+  alternates: buildAlternates("/tools/word-and-character-counter"),
   openGraph: {
     title:
       "ওয়ার্ড অ্যান্ড ক্যারেক্টার কাউন্টার - শব্দ, অক্ষর ও লাইন হিসাব | তথ্যবক্স",

@@ -10,6 +10,8 @@ import {
 } from "@/lib/countries";
 import { FlagImage } from "@/components/international/FlagImage";
 import { CoatOfArms } from "@/components/international/CoatOfArms";
+import AdSlot from "@/components/AdSlot";
+import { countWords } from "@/lib/seo/word-count";
 import { isIndexableCountrySlug } from "@/config/indexable-countries";
 import { FaHome } from "react-icons/fa";
 import { notFound } from "next/navigation";
@@ -17,6 +19,7 @@ import { AiFillDollarCircle } from "react-icons/ai";
 import { IoMdArrowDropdown } from "react-icons/io";
 
 export const revalidate = 86400;
+export const dynamicParams = false;
 
 const CONTINENT_BN: Record<string, string> = {
   Asia: "এশিয়া",
@@ -28,7 +31,17 @@ const CONTINENT_BN: Record<string, string> = {
   Antarctica: "অ্যান্টার্কটিকা",
 };
 
-function buildCountryDescription(country: any, bnName: string): string {
+interface CountryDescriptionInput {
+  area: number;
+  population: number;
+  capital?: string;
+  continent?: string;
+}
+
+function buildCountryDescription(
+  country: CountryDescriptionInput,
+  bnName: string,
+): string {
   const parts: string[] = [];
   if (country.area > 0) parts.push(`মোট আয়তন ${formatArea(country.area)}`);
   if (country.population > 0) parts.push(`জনসংখ্যা প্রায় ${formatPopulation(country.population)}`);
@@ -97,6 +110,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const description = buildCountryDescription(country, bnName);
   const indexable = isIndexableCountrySlug(country.slug);
+  const canonical = `https://totthobox.com/international/country/${encodeURIComponent(country.slug)}`;
+  const ogImage = country.flag || "https://totthobox.com/og-image.png";
 
   return {
     title,
@@ -109,15 +124,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "website",
-      url: `https://totthobox.com/international/country/${encodeURIComponent(country.slug)}`,
+      url: canonical,
       siteName: "Totthobox",
       locale: "bn_BD",
       images: [
         {
-          url: country.flag,
-          width: 640,
-          height: 360,
-          alt: `${country.name} flag`,
+          url: ogImage,
+          width: country.flag ? 640 : 1200,
+          height: country.flag ? 360 : 630,
+          alt: `${bnName} — Totthobox`,
         },
       ],
     },
@@ -125,10 +140,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [country.flag],
+      images: [ogImage],
     },
     alternates: {
-      canonical: `/international/country/${country.slug}`,
+      canonical,
+      languages: {
+        "bn-BD": canonical,
+        "x-default": canonical,
+      },
     },
   };
 }
@@ -211,6 +230,14 @@ export default async function CountryPage({ params }: Props) {
     ...existingFaqs.filter((ef) => !quickFaqs.some((qf) => qf.q === ef.q)),
   ];
 
+  const contentWords = countWords(
+    [
+      bnName,
+      overviewText,
+      ...faqs.flatMap((f) => [f.q, f.a]),
+    ].join(" "),
+  );
+
   const translations = Object.entries({
     "🇧🇩 বাংলা": country.name_bengali,
     "🇸🇦 আরবি": country.name_arabic,
@@ -242,13 +269,19 @@ export default async function CountryPage({ params }: Props) {
               {
                 "@type": "ListItem",
                 position: 2,
-                name: "বিশ্বকোষ",
+                name: "আন্তর্জাতিক",
                 item: "https://totthobox.com/international/all-country",
               },
               {
                 "@type": "ListItem",
                 position: 3,
-                name: country.name,
+                name: "বিশ্বের সকল দেশ",
+                item: "https://totthobox.com/international/all-country",
+              },
+              {
+                "@type": "ListItem",
+                position: 4,
+                name: bnName,
                 item: `https://totthobox.com/international/country/${encodeURIComponent(country.slug)}`,
               },
             ],
@@ -299,21 +332,27 @@ export default async function CountryPage({ params }: Props) {
         />
       )}
 
-      <section className="max-w-2xl mx-auto space-y-8 p-4">
+      <section className="mx-auto w-full min-w-0 max-w-2xl space-y-8 overflow-x-clip p-4">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-sm"
+          className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm"
         >
-          <Link href="/" className="hover:underline">
-            <FaHome />
+          <Link href="/" className="inline-flex items-center hover:text-zinc-900 hover:underline dark:hover:text-zinc-100" aria-label="হোম">
+            <FaHome aria-hidden="true" />
           </Link>
-          <span>/</span>
-          <Link href="/international/all-country" className="hover:underline">
-            বিশ্বকোষ
+          <span aria-hidden="true">/</span>
+          <Link href="/international/all-country" className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100">
+            আন্তর্জাতিক
           </Link>
-          <span>/</span>
-          <span className="">{country.name}</span>
+          <span aria-hidden="true">/</span>
+          <Link href="/international/all-country" className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100">
+            বিশ্বের সকল দেশ
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="truncate font-medium text-zinc-900 dark:text-zinc-100">
+            {bnName}
+          </span>
         </nav>
 
         {/* HERO */}
@@ -827,15 +866,23 @@ export default async function CountryPage({ params }: Props) {
           </div>
         )}
 
-        {/* Attribution */}
-        <div className="text-center px-2">
-          <p className="text-xs ">
+        {/* AdSlot (policy-gated: >= 500 words, ADSENSE_ENABLED, ADSENSE_CMP_READY) */}
+        <AdSlot
+          pageType="guide"
+          contentWords={contentWords}
+          slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE}
+          placement="after-article"
+        />
+
+        {/* Attribution & E-E-A-T */}
+        <div className="space-y-3 rounded-2xl border border-zinc-200/80 bg-zinc-400/5 p-4 text-center dark:border-zinc-800/80">
+          <p className="text-xs leading-[1.75] text-zinc-500 dark:text-zinc-400">
             তথ্যসূত্র:{" "}
             <a
               href="https://github.com/mledoze/countries"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="underline hover:text-[var(--accent-ink)]"
             >
               mledoze/countries
             </a>{" "}
@@ -844,7 +891,7 @@ export default async function CountryPage({ params }: Props) {
               href="https://github.com/samayo/country-json"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="underline hover:text-[var(--accent-ink)]"
             >
               samayo/country-json
             </a>{" "}
@@ -853,12 +900,32 @@ export default async function CountryPage({ params }: Props) {
               href="https://flagcdn.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="underline hover:text-[var(--accent-ink)]"
             >
               FlagCDN
             </a>
             । তথ্য ৩০ দিন পরপর হালনাগাদ করা হয়।
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-zinc-200/60 pt-2.5 text-xs text-zinc-500 dark:border-zinc-800/60 dark:text-zinc-400">
+            <Link href="/international/calling-codes" className="hover:text-[var(--accent-ink)] hover:underline">
+              আন্তর্জাতিক কলিং কোড
+            </Link>
+            <Link href="/international/world-clock" className="hover:text-[var(--accent-ink)] hover:underline">
+              ওয়ার্ল্ড ক্লক
+            </Link>
+            <Link href="/authors" className="hover:text-[var(--accent-ink)] hover:underline">
+              তথ্য প্রদানকারীগণ
+            </Link>
+            <Link href="/about-us" className="hover:text-[var(--accent-ink)] hover:underline">
+              আমাদের সম্পর্কে
+            </Link>
+            <Link href="/contact-us" className="hover:text-[var(--accent-ink)] hover:underline">
+              যোগাযোগ
+            </Link>
+            <Link href="/privacy-policy" className="hover:text-[var(--accent-ink)] hover:underline">
+              গোপনীয়তা নীতি
+            </Link>
+          </div>
         </div>
 
         {/* Back */}

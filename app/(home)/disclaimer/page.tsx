@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 import Link from "next/link";
 import {
   ShieldAlert,
@@ -17,7 +18,14 @@ import {
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/disclaimer" },
+  alternates: {
+    canonical: "https://totthobox.com/disclaimer",
+    languages: {
+      "bn-BD": "https://totthobox.com/disclaimer",
+      bn: "https://totthobox.com/disclaimer",
+      "x-default": "https://totthobox.com/disclaimer",
+    },
+  },
   title: "দায়মুক্তি ও তথ্য নীতিমালা (Disclaimer)",
   description:
     "Totthobox-এর সম্পূর্ণ দায়মুক্তি ও নীতিমালা। আমাদের তথ্য, ক্যালকুলেটর, কনভার্টার ও জরুরি সেবার সঠিকতা, সীমাবদ্ধতা ও ব্যবহারের নিয়ম জানুন।",
@@ -48,10 +56,30 @@ export const metadata: Metadata = {
 };
 
 export default function DisclaimerPage() {
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "দায়মুক্তি ও তথ্য নীতিমালা (Disclaimer)",
+    description:
+      "Totthobox-এর সম্পূর্ণ দায়মুক্তি ও নীতিমালা। আমাদের তথ্য, ক্যালকুলেটর, কনভার্টার ও জরুরি সেবার সঠিকতা, সীমাবদ্ধতা ও ব্যবহারের নিয়ম জানুন।",
+    url: "https://totthobox.com/disclaimer",
+    inLanguage: "bn-BD",
+    isPartOf: { "@type": "WebSite", name: "Totthobox", url: "https://totthobox.com" },
+  };
   const lastUpdated = "১২ ডিসেম্বর, ২০২৬";
 
   return (
     <div className="mx-auto max-w-2xl px-3 sm:px-4 py-8 sm:py-12">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "দায়মুক্তি", item: "https://totthobox.com/disclaimer" },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+      />
       {/* Header */}
       <div className="text-center space-y-4 mb-12">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-soft-border)]">

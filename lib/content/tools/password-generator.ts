@@ -62,7 +62,7 @@ export const passwordGeneratorContent: ToolGuideData = {
     {
       title: "উদাহরণ ৩: পাসওয়ার্ডের SHA-256 হ্যাশ তৈরি",
       input: "MySecretPass2024",
-      output: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918",
+      output: "e3b94546de4c1fe768961926641ddbfd48e2e60d3cdec9f5093111ef28adda20",
       explanation: "ডেটাবেজে পাসওয়ার্ড উন্মুক্ত না রেখে এনক্রিপ্টেড হ্যাশ সংরক্ষণ করার জন্য তৈরি করা ইউনিক ফিঙ্গারপ্রিন্ট।",
     },
   ],

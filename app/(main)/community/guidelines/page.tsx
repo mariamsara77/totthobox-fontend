@@ -1,13 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "কমিউনিটি নীতিমালা (Community Guidelines)",
+  title: "কমিউনিটি নীতিমালা (Guidelines)",
   description:
-    "Totthobox কমিউনিটিতে প্রশ্ন, উত্তর ও নিবন্ধ প্রকাশের নিয়মাবলি, স্প্যাম প্রতিরোধ ও রিপোর্টিং নীতিমালা।",
-  alternates: { canonical: "https://totthobox.com/community/guidelines" },
+    "Totthobox কমিউনিটিতে প্রশ্ন, উত্তর ও নিবন্ধ প্রকাশের নিয়মাবলি, স্প্যাম প্রতিরোধ, মডারেশন এবং নিরাপদ রিপোর্টিং নীতিমালা বিস্তারিত জানুন।",
+  alternates: buildAlternates("/community/guidelines"),
+  openGraph: {
+    title: "কমিউনিটি নীতিমালা | Totthobox",
+    description:
+      "Totthobox কমিউনিটিতে প্রশ্ন, উত্তর ও নিবন্ধ প্রকাশের নিয়মাবলি, স্প্যাম প্রতিরোধ ও রিপোর্টিং নীতিমালা।",
+    url: "https://totthobox.com/community/guidelines",
+    siteName: "Totthobox",
+    type: "website",
+    locale: "bn_BD",
+    images: [{ url: "https://totthobox.com/og-image.png", width: 1200, height: 630, alt: "Totthobox" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "কমিউনিটি নীতিমালা | Totthobox",
+    description: "Totthobox কমিউনিটির প্রশ্নোত্তর ও নিবন্ধ প্রকাশের নিয়মাবলি।",
+    images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
+  },
 };
 
 export default function CommunityGuidelinesPage() {

@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: "https://totthobox.com/search",
+    languages: {
+      "bn-BD": "https://totthobox.com/search",
+      bn: "https://totthobox.com/search",
+      "x-default": "https://totthobox.com/search",
+    },
   },
 };
 

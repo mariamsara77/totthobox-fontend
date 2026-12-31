@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "কুকি নীতি (Cookie Policy)",
   description:
-    "Totthobox কীভাবে প্রয়োজনীয় স্টোরেজ, অ্যানালিটিক্স ও বিজ্ঞাপন কুকি ব্যবহার করে এবং পছন্দ পরিবর্তন করবেন তা জানুন।",
-  alternates: { canonical: "https://totthobox.com/cookie-policy" },
+    "Totthobox কীভাবে প্রয়োজনীয় স্টোরেজ, অ্যানালিটিক্স ও বিজ্ঞাপন কুকি ব্যবহার করে এবং আপনার পছন্দ কীভাবে পরিবর্তন ও নিয়ন্ত্রণ করবেন তা বিস্তারিত জানুন।",
+  alternates: buildAlternates("/cookie-policy"),
   openGraph: {
     title: "কুকি নীতি | Totthobox",
-    description: "Totthobox-এর কুকি, সম্মতি ও পছন্দ ব্যবস্থাপনা নীতি।",
+    description:
+      "Totthobox-এর কুকি, সম্মতি ও পছন্দ ব্যবস্থাপনা নীতি। কীভাবে ব্রাউজার স্টোরেজ ও গোপনীয়তা পছন্দ নিয়ন্ত্রণ করবেন তা জানুন।",
     url: "https://totthobox.com/cookie-policy",
     siteName: "Totthobox",
     type: "website",
@@ -25,8 +28,29 @@ export const metadata: Metadata = {
 };
 
 export default function CookiePolicyPage() {
+  const webPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "কুকি নীতি (Cookie Policy)",
+    description:
+      "Totthobox কীভাবে প্রয়োজনীয় স্টোরেজ, অ্যানালিটিক্স ও বিজ্ঞাপন কুকি ব্যবহার করে এবং আপনার পছন্দ কীভাবে পরিবর্তন ও নিয়ন্ত্রণ করবেন তা বিস্তারিত জানুন।",
+    url: "https://totthobox.com/cookie-policy",
+    inLanguage: "bn-BD",
+    isPartOf: { "@type": "WebSite", name: "Totthobox", url: "https://totthobox.com" },
+  };
+
   return (
     <div className="mx-auto max-w-2xl space-y-8 px-3 sm:px-4 py-8 sm:py-12">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "কুকি নীতি", item: "https://totthobox.com/cookie-policy" },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+      />
       <header className="space-y-3 text-center">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           কুকি নীতি (Cookie Policy)

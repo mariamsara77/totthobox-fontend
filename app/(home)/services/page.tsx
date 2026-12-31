@@ -6,6 +6,7 @@ import { ShieldCheck, HeartHandshake, Zap } from "lucide-react";
 import CategorySection from "@/components/home/CategorySection";
 import { NAVIGATION_REGISTRY } from "@/config/navigation";
 import TrendingServices from "@/components/home/TrendingServices";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
@@ -13,7 +14,14 @@ export const metadata: Metadata = {
   title: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি",
   description:
     "Totthobox-এর সম্পূর্ণ সেবা তালিকা: বাংলা ক্যালেন্ডার, স্মার্ট কনভার্টার, এনবিআর আয়কর, জরুরি নম্বর, ইসলামিক জ্ঞান ও বাংলাদেশ তথ্য এক জায়গায়।",
-  alternates: { canonical: "https://totthobox.com/services" },
+  alternates: {
+    canonical: "https://totthobox.com/services",
+    languages: {
+      "bn-BD": "https://totthobox.com/services",
+      bn: "https://totthobox.com/services",
+      "x-default": "https://totthobox.com/services",
+    },
+  },
   openGraph: {
     title: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি",
     description:
@@ -41,8 +49,40 @@ export const metadata: Metadata = {
 };
 
 export default function ServicesPage() {
+  const serviceItems = NAVIGATION_REGISTRY.flatMap((cat) =>
+    cat.items.map((item) => ({ name: item.label, url: `https://totthobox.com${item.href}` })),
+  );
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "সকল ডিজিটাল সেবা ও টুলস ডিরেক্টরি",
+    description: "Totthobox-এর সম্পূর্ণ সেবা তালিকা: বাংলা ক্যালেন্ডার, স্মার্ট কনভার্টার, এনবিআর আয়কর, জরুরি নম্বর, ইসলামিক জ্ঞান ও বাংলাদেশ তথ্য এক জায়গায়।",
+    url: "https://totthobox.com/services",
+    inLanguage: "bn-BD",
+    isPartOf: { "@type": "WebSite", name: "Totthobox", url: "https://totthobox.com" },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: serviceItems.length,
+      itemListElement: serviceItems.map((item, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: item.name,
+        url: item.url,
+      })),
+    },
+  };
   return (
     <PageContainer className="py-6 sm:py-10 space-y-10">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "সকল সেবা", item: "https://totthobox.com/services" },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+      />
       {/* Header */}
       <header className="space-y-3 text-center sm:text-left border-b border-zinc-200 dark:border-zinc-800 pb-6">
         <p className="text-xs font-medium text-[var(--accent-ink)]">

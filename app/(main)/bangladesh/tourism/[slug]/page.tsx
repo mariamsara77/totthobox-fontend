@@ -1,23 +1,30 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import TourismShowClient from "./TourismShowClient";
+import Link from "next/link";
+import TourismShowClient, { type TourismRecord } from "./TourismShowClient";
 import ContributorsSection from "@/components/creators/ContributorsSection";
 import ArticleStructuredData from "@/components/seo/ArticleStructuredData";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
+import RelatedLinksSection from "@/components/seo/RelatedLinksSection";
+import AdSlot from "@/components/AdSlot";
 import { getItemCreatorsServer } from "@/lib/api/creators";
 import { fetchApi } from "@/lib/api/fetcher";
 import { getSlugsForPath } from "@/lib/api/slugs";
-import { CACHE_TTL, CACHE_TAGS } from "@/lib/cache-config";
-import { isThinContent, extractRecordText } from "@/lib/seo/word-count";
+import { CACHE_TAGS } from "@/lib/cache-config";
+import { countWords, isThinContent } from "@/lib/seo/word-count";
 import { TOURISM_CANONICAL_OVERRIDES } from "@/config/duplicate-landmarks";
 import {
   formatPageTitle,
   buildMetaDescription,
-  buildOgImageUrl,
+  stripHtmlToText,
 } from "@/lib/seo/metadata-helpers";
+import { resolvePrimaryImage } from "@/lib/seo/image-seo";
 
-export const revalidate = 86400;
+export const revalidate = 1800;
 export const dynamicParams = true;
+
+const SITE_URL = "https://totthobox.com";
 
 export async function generateStaticParams() {
   return await getSlugsForPath("/api/tourism-bd");
@@ -27,44 +34,62 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-type TourismMeta = {
-  id: number;
-  title: string;
-  slug: string;
-  description?: string;
-  type_label?: string;
-  image_url?: string;
-  created_at?: string;
-  updated_at?: string;
-};
+interface TourismApiResponse {
+  data?: TourismRecord | null;
+}
 
-const getTourism = cache(async function getTourism(slug: string): Promise<TourismMeta | null> {
-  const json = await fetchApi<any>(
-    `/api/tourism-bd/${encodeURIComponent(slug)}`,
+interface TourismListResponse {
+  data?: TourismRecord[];
+}
+
+function safeDecodeSlug(raw: string): string {
+  try {
+    return decodeURIComponent(raw).trim();
+  } catch {
+    return raw.trim();
+  }
+}
+
+const getTourism = cache(async function getTourism(
+  slug: string,
+): Promise<TourismRecord | null> {
+  const decoded = safeDecodeSlug(slug);
+  if (!decoded) return null;
+
+  const json = await fetchApi<TourismApiResponse>(
+    `/api/tourism-bd/${encodeURIComponent(decoded)}`,
     {
-      revalidate: CACHE_TTL.STATIC_CONTENT,
-      tags: [CACHE_TAGS.TOURISM, `tourism:${slug}`],
+      revalidate: 1800,
+      tags: [CACHE_TAGS.TOURISM, `tourism:${decoded}`],
     },
   );
 
   return json?.data ?? null;
 });
 
-function getPlainText(value?: string): string {
-  return (value || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+async function getRelatedTourism(currentId: number): Promise<TourismRecord[]> {
+  const json = await fetchApi<TourismListResponse>(
+    "/api/tourism-bd?page=1&per_page=12",
+    {
+      revalidate: 1800,
+      tags: ["tourism-list"],
+    },
+  );
+  const list = Array.isArray(json?.data) ? json.data : [];
+  return list
+    .filter((item) => item && item.id !== currentId && item.slug && item.title)
+    .slice(0, 4);
 }
 
-function getMetaDescription(title: string, description?: string): string {
-  const clean = getPlainText(description);
-  if (!clean) return `${title} সম্পর্কে বাংলাদেশের পর্যটন কেন্দ্রের তথ্য।`;
-
-  return clean.length > 160
-    ? `${clean.slice(0, 157).trimEnd()}...`
-    : clean;
+function getCombinedTourismText(item: TourismRecord): string {
+  return stripHtmlToText(
+    [
+      item.title,
+      item.description ?? "",
+      item.how_to_go ?? "",
+      item.best_time ?? "",
+    ].join(" "),
+  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -73,23 +98,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!item) {
     return {
-      title: "স্থান পাওয়া যায়নি",
+      title: "স্থান পাওয়া যায়নি",
       robots: { index: false, follow: false },
     };
   }
 
-  const isThin = isThinContent(extractRecordText(item), 300);
-  const title = formatPageTitle(`${item.title} — ভ্রমণ ও পর্যটন তথ্য`);
+  const combinedText = getCombinedTourismText(item);
+  const isThin = isThinContent(combinedText, 300);
+  const cleanTitle = item.title.trim();
+  const title =
+    cleanTitle.length > 45
+      ? cleanTitle
+      : formatPageTitle(`${cleanTitle} — ভ্রমণ ও পর্যটন তথ্য`);
   const description = buildMetaDescription(
-    item.description || extractRecordText(item),
-    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য জানুন তথ্যবক্সে।`,
+    stripHtmlToText(item.description || combinedText),
+    `${cleanTitle} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান, কীভাবে যাবেন ও ভ্রমণের সেরা সময় জানুন তথ্যবক্সে।`,
+    120,
+    155,
   );
   const canonicalPath =
     TOURISM_CANONICAL_OVERRIDES[item.slug] ||
-    `/bangladesh/tourism/${encodeURIComponent(item.slug)}`;
-  const canonical = `https://totthobox.com${canonicalPath}`;
-  const ogImage =
-    item.image_url || buildOgImageUrl(item.title, "বাংলাদেশের পর্যটন");
+    `/bangladesh/tourism/${encodeURIComponent(item.slug || safeDecodeSlug(slug))}`;
+  const canonical = `${SITE_URL}${canonicalPath}`;
+  const publishedTime = item.published_at || item.created_at || undefined;
+  const modifiedTime = item.updated_at || undefined;
+
+  const primaryImage = resolvePrimaryImage({
+    html: item.description,
+    imageUrl: item.image_url,
+    title: cleanTitle,
+    section: "বাংলাদেশের পর্যটন",
+  });
 
   return {
     title,
@@ -101,10 +140,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: [{ url: ogImage, alt: item.title }],
+      images: [{ url: primaryImage.url, alt: primaryImage.alt }],
       type: "article",
-      ...(item.created_at ? { publishedTime: item.created_at } : {}),
-      ...(item.updated_at ? { modifiedTime: item.updated_at } : {}),
+      ...(publishedTime ? { publishedTime } : {}),
+      ...(modifiedTime ? { modifiedTime } : {}),
       locale: "bn_BD",
       siteName: "Totthobox",
       url: canonical,
@@ -113,10 +152,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
+      images: [primaryImage.url],
     },
     alternates: {
       canonical,
+      languages: {
+        "bn-BD": canonical,
+        "x-default": canonical,
+      },
     },
   };
 }
@@ -129,30 +172,150 @@ export default async function TourismShowPage({ params }: Props) {
     notFound();
   }
 
-  const creators = await getItemCreatorsServer("tourism-bd", item.id);
-  const plainDescription = (item.description || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const description =
-    plainDescription.slice(0, 160) ||
-    `${item.title} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য।`;
+  const [creators, relatedItems] = await Promise.all([
+    getItemCreatorsServer("tourism-bd", item.id),
+    getRelatedTourism(item.id),
+  ]);
+
+  const combinedText = getCombinedTourismText(item);
+  const contentWords = countWords(combinedText);
+  const cleanTitle = item.title.trim();
+  const canonicalPath =
+    TOURISM_CANONICAL_OVERRIDES[item.slug] ||
+    `/bangladesh/tourism/${encodeURIComponent(item.slug || safeDecodeSlug(slug))}`;
+  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+  const description = buildMetaDescription(
+    stripHtmlToText(item.description || combinedText),
+    `${cleanTitle} — বাংলাদেশের পর্যটন কেন্দ্র, অবস্থান ও দর্শনীয় তথ্য।`,
+    120,
+    155,
+  );
+  const publishedTime = item.published_at || item.created_at || null;
+  const modifiedTime = item.updated_at || null;
+
+  const primaryImage = resolvePrimaryImage({
+    html: item.description,
+    imageUrl: item.image_url,
+    title: cleanTitle,
+    section: "বাংলাদেশের পর্যটন",
+  });
+
+  const validFaqs = Array.isArray(item.faq)
+    ? item.faq.filter((f) => f && f.question?.trim() && f.answer?.trim())
+    : [];
+
+  const faqSchema =
+    validFaqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: validFaqs.map((f) => ({
+            "@type": "Question",
+            name: f.question.trim(),
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: f.answer.trim(),
+            },
+          })),
+        }
+      : null;
 
   return (
     <>
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: SITE_URL },
+          { name: "বাংলাদেশ", item: `${SITE_URL}/bangladesh` },
+          { name: "পর্যটন", item: `${SITE_URL}/bangladesh/tourism` },
+          {
+            name: cleanTitle,
+            item: canonicalUrl,
+          },
+        ]}
+      />
       <ArticleStructuredData
-        title={item.title}
+        title={cleanTitle}
         description={description}
-        url={`https://totthobox.com/bangladesh/tourism/${encodeURIComponent(item.slug || slug)}`}
-        publishedTime={item.created_at}
-        modifiedTime={item.updated_at}
-        imageUrl={item.image_url}
+        url={canonicalUrl}
+        publishedTime={publishedTime}
+        modifiedTime={modifiedTime}
+        imageUrl={primaryImage.url}
         section="বাংলাদেশের পর্যটন"
+        author={
+          item.author_name?.trim() ? { name: item.author_name.trim() } : null
+        }
         contributors={creators}
       />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
+
       <TourismShowClient tourism={item} />
-      <div className="mx-auto max-w-2xl px-4 sm:px-6 pb-8">
-        <ContributorsSection creators={creators} updatedAt={item.updated_at} />
+
+      <div className="mx-auto w-full min-w-0 max-w-3xl space-y-5 overflow-x-clip px-4 pb-10 sm:px-6">
+        <AdSlot
+          pageType="article"
+          contentWords={contentWords}
+          slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE}
+          placement="after-article"
+        />
+
+        {relatedItems.length > 0 && (
+          <RelatedLinksSection
+            title="সম্পর্কিত তথ্য"
+            links={relatedItems.map((rel) => ({
+              label: rel.title,
+              href: `/bangladesh/tourism/${encodeURIComponent(rel.slug)}`,
+            }))}
+          />
+        )}
+
+        <RelatedLinksSection
+          links={[
+            { label: "বাংলাদেশ তথ্যকোষ", href: "/bangladesh" },
+            { label: "সকল পর্যটন স্থান", href: "/bangladesh/tourism" },
+            { label: "বাংলাদেশের ইতিহাস", href: "/bangladesh/history" },
+            { label: "বাংলাদেশ পরিচিতি", href: "/bangladesh/introduction" },
+            { label: "স্থাপনা ও প্রতিষ্ঠান", href: "/bangladesh/establishment" },
+          ]}
+        />
+
+        <ContributorsSection
+          creators={creators}
+          author={
+            item.author_name?.trim()
+              ? {
+                  name: item.author_name.trim(),
+                  profession: item.author_bio?.trim() || null,
+                }
+              : null
+          }
+          reviewer={item.reviewer_name?.trim() || null}
+          sources={item.sources ?? null}
+          publishedAt={publishedTime}
+          updatedAt={modifiedTime}
+        />
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-xs text-zinc-500 dark:text-zinc-400">
+          <Link href="/about-us" className="hover:text-[var(--accent-ink)] hover:underline">
+            আমাদের সম্পর্কে
+          </Link>
+          <Link href="/contact-us" className="hover:text-[var(--accent-ink)] hover:underline">
+            যোগাযোগ ও সংশোধন
+          </Link>
+          <Link href="/privacy-policy" className="hover:text-[var(--accent-ink)] hover:underline">
+            গোপনীয়তা নীতি
+          </Link>
+          <Link href="/disclaimer" className="hover:text-[var(--accent-ink)] hover:underline">
+            দাবিত্যাগ
+          </Link>
+          <Link href="/authors" className="hover:text-[var(--accent-ink)] hover:underline">
+            তথ্য প্রদানকারীগণ ও লেখকবৃন্দ
+          </Link>
+        </div>
       </div>
     </>
   );

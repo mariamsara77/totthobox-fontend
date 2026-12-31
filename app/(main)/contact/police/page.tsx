@@ -33,13 +33,17 @@ async function getPoliceCategory(): Promise<Category | null> {
 async function getInitialContacts(
   categoryId: number,
 ): Promise<ContactsApiResponse | null> {
-  return await fetchApi<ContactsApiResponse>(
-    `/api/contacts?category_id=${categoryId}&page=1&per_page=15`,
-    {
-      revalidate: CACHE_TTL.STATIC_CONTENT,
-      tags: [CACHE_TAGS.CONTACTS],
-    },
-  );
+  try {
+    return await fetchApi<ContactsApiResponse>(
+      `/api/contacts?category_id=${categoryId}&page=1&per_page=15`,
+      {
+        revalidate: CACHE_TTL.STATIC_CONTENT,
+        tags: [CACHE_TAGS.CONTACTS],
+      },
+    );
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({
@@ -92,8 +96,13 @@ export async function generateMetadata({
       images: ["https://totthobox.com/og-image.png"],
     },
     alternates: {
-      canonical: "https://totthobox.com/contact/police",
+    canonical: "https://totthobox.com/contact/police",
+    languages: {
+      "bn-BD": "https://totthobox.com/contact/police",
+      bn: "https://totthobox.com/contact/police",
+      "x-default": "https://totthobox.com/contact/police",
     },
+  },
     ...(searchTerm ? { robots: { index: false, follow: true } } : {}),
   };
 }

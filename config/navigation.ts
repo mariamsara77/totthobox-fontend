@@ -77,14 +77,15 @@ export const NAVIGATION_REGISTRY: NavCategory[] = [
       {
         id: "tool-tax",
         label: "আয়কর ও ভ্যাট ক্যালকুলেটর",
-        description: "এনবিআর ২০২৪-২৫ অর্থবছর অনুযায়ী কর নির্ধারণ",
+        description: "আনুমানিক আয়কর ও ভ্যাট হিসাব (এনবিআর রেট যাচাই-অপেক্ষমাণ)",
         href: "/tools/tax-vat-calculator",
         icon: "Calculator",
         category: "tools",
-        badge: "হালনাগাদ",
+        // Keep false until config/tax-rates.ts verified is set to true.
+        badge: "যাচাই-অপেক্ষমাণ",
         enabled: true,
-        indexable: true,
-        adsEnabled: true,
+        indexable: false,
+        adsEnabled: false,
       },
       {
         id: "tool-resizer",

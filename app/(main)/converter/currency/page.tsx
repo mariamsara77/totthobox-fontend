@@ -3,11 +3,19 @@ import CurrencyConverter from "@/components/converter/CurrencyConverter";
 import ToolStructuredData from "@/components/seo/ToolStructuredData";
 import ToolGuide from "@/components/ToolGuide";
 import { currencyConverterGuide } from "@/lib/content/converters/currency";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/converter/currency" },
+  alternates: {
+    canonical: "https://totthobox.com/converter/currency",
+    languages: {
+      "bn-BD": "https://totthobox.com/converter/currency",
+      bn: "https://totthobox.com/converter/currency",
+      "x-default": "https://totthobox.com/converter/currency",
+    },
+  },
   title: "লাইভ কারেন্সি কনভার্টার - টাকার সর্বশেষ রেট জানুন",
   description:
     "ডলার, ইউরো, রিয়ালসহ বিশ্বের যেকোনো দেশের মুদ্রাকে বাংলাদেশি টাকায় কনভার্ট করুন। Totthobox-এ পান রিয়েল-টাইম এক্সচেঞ্জ রেট এবং পূর্ণাঙ্গ কারেন্সি গাইড।",
@@ -33,14 +41,21 @@ export const metadata: Metadata = {
 export default function CurrencyConverterPage() {
   return (
     <>
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "কনভার্টার", item: "https://totthobox.com/services#converter" },
+          { name: "লাইভ কারেন্সি কনভার্টার", item: "https://totthobox.com/converter/currency" },
+        ]}
+      />
       <ToolStructuredData
         name="লাইভ কারেন্সি কনভার্টার"
-        description="বিশ্বের সকল আন্তর্জাতিক মুদ্রার লাইভ এক্সচেঞ্জ রেট ও টাকায় রূপান্তরের নির্ভরযোগ্য কনভার্টার।"
+        description="বিশ্বের সকল আন্তর্জাতিক মুদ্রার লাইভ এক্সচেঞ্জ রেট ও বাংলাদেশি টাকায় হিসাবের নির্ভরযোগ্য কনভার্টার।"
         url="https://totthobox.com/converter/currency"
         applicationCategory="FinanceApplication"
         featureList={[
           "বিশ্বের ১৬০+ দেশের মুদ্রার লাইভ রেট",
-          "তাত্ক্ষণিক দ্বিমুখী মুদ্রা রূপান্তর",
+          "তাত্ক্ষণিক দ্বিমুখী মুদ্রা কনভার্টার",
           "বাংলাদেশি টাকায় লাইভ কারেন্সি ভ্যালু",
           "স্বয়ংক্রিয় লাইভ রেট আপডেট",
         ]}

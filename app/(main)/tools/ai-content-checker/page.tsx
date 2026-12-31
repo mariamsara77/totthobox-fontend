@@ -13,6 +13,11 @@ export const metadata: Metadata = {
     "আপনার বাংলা বা ইংরেজি লেখা AI দিয়ে তৈরি কি না তা বিনামূল্যে যাচাই করুন। ধাপে ধাপে বিশ্লেষণ, ঝুঁকির মাত্রা ও লেখা উন্নত করার পরামর্শ পান।",
   alternates: {
     canonical: "https://totthobox.com/tools/ai-content-checker",
+    languages: {
+      "bn-BD": "https://totthobox.com/tools/ai-content-checker",
+      bn: "https://totthobox.com/tools/ai-content-checker",
+      "x-default": "https://totthobox.com/tools/ai-content-checker",
+    },
   },
   openGraph: {
     title: "AI কনটেন্ট চেকার - লেখা AI দিয়ে তৈরি কি না যাচাই করুন",

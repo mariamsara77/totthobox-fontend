@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { API_URL } from "../config/api";
 
 /**
  * ============================================================================
@@ -36,8 +37,7 @@ import { NextRequest, NextResponse } from "next/server";
  * Simply set `FORCE_MODERN_ONLY = true` or remove the fallback branches in this file.
  */
 
-const LARAVEL_API =
-  process.env.LARAVEL_API_URL || "https://admin.totthobox.com/api";
+const LARAVEL_API = API_URL;
 
 const REQUEST_TIMEOUT_MS = 3500; // Short 3.5s timeout to keep proxy lightweight
 const CAPABILITY_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes cache

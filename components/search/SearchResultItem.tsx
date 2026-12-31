@@ -1,7 +1,17 @@
 "use client";
 
-import { ChevronRightIcon } from "@heroicons/react/24/outline";
+import { useState } from "react";
 import Image from "next/image";
+import { ChevronRightIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowLeftRight,
+  BookOpen,
+  Calendar,
+  FileText,
+  Globe,
+  Phone,
+  Wrench,
+} from "lucide-react";
 import type { SearchItem } from "@/types/search";
 
 function highlightMatch(text: string, query: string) {
@@ -41,6 +51,21 @@ function highlightMatch(text: string, query: string) {
   );
 }
 
+function SearchItemFallbackIcon({ type }: { type?: string }) {
+  const t = (type || "").toLowerCase();
+  if (t === "tool") return <Wrench className="size-4 text-[var(--accent-ink)]" aria-hidden="true" />;
+  if (t === "converter") return <ArrowLeftRight className="size-4 text-[var(--accent-ink)]" aria-hidden="true" />;
+  if (t === "country" || t === "world_clock" || t === "dialing_code")
+    return <Globe className="size-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />;
+  if (t === "calendar" || t === "holiday")
+    return <Calendar className="size-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />;
+  if (t === "contact" || t === "emergency")
+    return <Phone className="size-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />;
+  if (t === "article" || t === "community" || t === "question")
+    return <FileText className="size-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />;
+  return <BookOpen className="size-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />;
+}
+
 interface SearchResultItemProps {
   item: SearchItem;
   index: number;
@@ -58,13 +83,16 @@ export default function SearchResultItem({
   onSelect,
   onHover,
 }: SearchResultItemProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const showThumbnail = Boolean(item._search_image) && !imgFailed;
+
   return (
     <button
       type="button"
       data-search-index={index}
       onClick={onSelect}
       onMouseEnter={onHover}
-      className={`group flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-lg)] px-3 py-2.5 text-left transition-colors duration-100 focus:outline-none focus:ring-2 focus:ring-zinc-300/60 dark:focus:ring-zinc-600 ${
+      className={`group flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-lg)] px-3 py-2.5 text-left transition-colors duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
         selected
           ? "bg-zinc-100/90 dark:bg-zinc-800/70"
           : "hover:bg-zinc-50 dark:hover:bg-zinc-400/10"
@@ -72,33 +100,30 @@ export default function SearchResultItem({
       aria-current={selected ? "true" : undefined}
     >
       <div
-        className={`flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border text-sm transition-colors ${
+        className={`flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border transition-colors ${
           selected
-            ? "border-zinc-300/70 bg-white dark:border-zinc-600 dark:bg-zinc-400/10"
-            : "border-zinc-200/70 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-400/10"
+            ? "border-zinc-300/70 bg-white dark:border-zinc-600 dark:bg-zinc-800"
+            : "border-zinc-200/70 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/50"
         }`}
       >
-        {item._search_image ? (
+        {showThumbnail ? (
           <Image
-            src={item._search_image}
+            src={item._search_image as string}
             alt=""
-            width={32}
-            height={32}
+            width={36}
+            height={36}
             loading="lazy"
+            onError={() => setImgFailed(true)}
             className="size-full object-cover"
           />
-        ) : item._search_icon ? (
-          <span aria-hidden="true">{item._search_icon}</span>
         ) : (
-          <span className="text-xs font-bold text-zinc-400 dark:text-zinc-600">
-            {item._search_title?.charAt(0)?.toUpperCase() || "?"}
-          </span>
+          <SearchItemFallbackIcon type={item._search_type} />
         )}
       </div>
 
       <span className="min-w-0 flex-1">
         <span
-          className={`block truncate text-[13.5px] font-medium leading-snug ${
+          className={`block truncate text-sm font-medium leading-snug ${
             selected
               ? "text-zinc-950 dark:text-white"
               : "text-zinc-800 dark:text-zinc-200"
@@ -107,17 +132,18 @@ export default function SearchResultItem({
           {highlightMatch(item._search_title, query)}
         </span>
         {item._search_subtitle && (
-          <span className="mt-0.5 block truncate text-[11.5px] text-zinc-400 dark:text-zinc-500">
+          <span className="mt-0.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">
             {item._search_subtitle}
           </span>
         )}
       </span>
 
-      <span className="hidden shrink-0 rounded-md border border-zinc-200/70 bg-zinc-50 px-2 py-0.5 text-[10.5px] font-medium text-zinc-400 sm:block dark:border-zinc-800 dark:bg-zinc-400/10 dark:text-zinc-500">
+      <span className="hidden shrink-0 rounded-md border border-zinc-200/70 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-500 sm:block dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400">
         {item._search_label}
       </span>
 
       <ChevronRightIcon
+        aria-hidden="true"
         className={`size-3.5 shrink-0 transition-[transform,color] duration-100 ${
           selected
             ? "translate-x-0.5 text-zinc-500 dark:text-zinc-300"

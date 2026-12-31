@@ -10,7 +10,14 @@ export const metadata: Metadata = {
   title: "বিশ্ব ঘড়ি ও আন্তর্জাতিক টাইমজোন কনভার্টার",
   description:
     "বিশ্বের প্রধান শহরগুলোর রিয়েল-টাইম লাইভ সময়, দিন-রাত্রির স্ট্যাটাস এবং যেকোনো দেশের সাথে স্থানীয় সময়ের পার্থক্য সহজে রূপান্তর করুন।",
-  alternates: { canonical: "https://totthobox.com/international/world-clock" },
+  alternates: {
+    canonical: "https://totthobox.com/international/world-clock",
+    languages: {
+      "bn-BD": "https://totthobox.com/international/world-clock",
+      bn: "https://totthobox.com/international/world-clock",
+      "x-default": "https://totthobox.com/international/world-clock",
+    },
+  },
   openGraph: {
     title: "বিশ্ব ঘড়ি ও টাইমজোন কনভার্টার | Totthobox",
     description: "বিশ্বের প্রধান শহরগুলোর লাইভ সময় ও আন্তর্জাতিক টাইমজোন কনভার্সন টুল।",

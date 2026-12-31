@@ -2,18 +2,27 @@ import type { Metadata } from "next";
 import LandAreaConverter from "@/components/converter/LandAreaConverter";
 import ToolGuide from "@/components/ToolGuide";
 import { landConverterGuide } from "@/lib/content/converters/land";
+import ToolStructuredData from "@/components/seo/ToolStructuredData";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/converter/land" },
+  alternates: {
+    canonical: "https://totthobox.com/converter/land",
+    languages: {
+      "bn-BD": "https://totthobox.com/converter/land",
+      bn: "https://totthobox.com/converter/land",
+      "x-default": "https://totthobox.com/converter/land",
+    },
+  },
   title: "শতাংশ থেকে কাঠা ও বিঘা হিসাব ক্যালকুলেটর",
   description:
-    "৪ শতাংশ কত কাঠা বা ২০ শতাংশ কত কাঠা? ১ শতাংশ = ০.৬০৫ কাঠা ও ১ বিঘা = ২০ কাঠা হিসেবে শতাংশ থেকে কাঠা ও কাঠা থেকে শতাংশ রূপান্তরের পূর্ণাঙ্গ চার্ট ও হিসাব দেখুন।",
+    "৪ শতাংশ বা ২০ শতাংশ কত কাঠা? ১ শতাংশ = ০.৬০৫ কাঠা ও ১ বিঘা = ২০ কাঠা হিসেবে শতাংশ থেকে কাঠা কনভার্টার ও পূর্ণাঙ্গ হিসাব চার্ট দেখুন।",
   openGraph: {
     title: "শতাংশ থেকে কাঠা ও বিঘা হিসাব ক্যালকুলেটর | Totthobox",
     description:
-      "৪ শতাংশ কত কাঠা বা ২০ শতাংশ কত কাঠা? ১ শতাংশ = ০.৬০৫ কাঠা ও ১ বিঘা = ২০ কাঠা হিসেবে শতাংশ থেকে কাঠা ও কাঠা থেকে শতাংশ রূপান্তরের পূর্ণাঙ্গ চার্ট ও হিসাব দেখুন।",
+      "৪ শতাংশ বা ২০ শতাংশ কত কাঠা? ১ শতাংশ = ০.৬০৫ কাঠা ও ১ বিঘা = ২০ কাঠা হিসেবে শতাংশ থেকে কাঠা কনভার্টার ও পূর্ণাঙ্গ হিসাব চার্ট দেখুন।",
     type: "website",
     locale: "bn_BD",
     siteName: "Totthobox",
@@ -24,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "শতাংশ থেকে কাঠা ও বিঘা হিসাব ক্যালকুলেটর | Totthobox",
     description:
-      "৪ শতাংশ কত কাঠা বা ২০ শতাংশ কত কাঠা? ১ শতাংশ = ০.৬০৫ কাঠা ও ১ বিঘা = ২০ কাঠা হিসেবে শতাংশ থেকে কাঠা ও কাঠা থেকে শতাংশ রূপান্তরের পূর্ণাঙ্গ চার্ট ও হিসাব দেখুন।",
+      "৪ শতাংশ বা ২০ শতাংশ কত কাঠা? ১ শতাংশ = ০.৬০৫ কাঠা ও ১ বিঘা = ২০ কাঠা হিসেবে শতাংশ থেকে কাঠা কনভার্টার ও পূর্ণাঙ্গ হিসাব চার্ট দেখুন।",
     images: [{ url: "https://totthobox.com/og-image.png", alt: "Totthobox" }],
   },
 };
@@ -44,6 +53,18 @@ const bighaCommonList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 50, 100];
 export default function LandAreaConverterPage() {
   return (
     <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "কনভার্টার", item: "https://totthobox.com/services#converter" },
+          { name: "জমির মাপ কনভার্টার", item: "https://totthobox.com/converter/land" },
+        ]}
+      />
+      <ToolStructuredData
+        name="জমির মাপ কনভার্টার"
+        description="৪ শতাংশ বা ২০ শতাংশ কত কাঠা? ১ শতাংশ = ০.৬০৫ কাঠা ও ১ বিঘা = ২০ কাঠা হিসেবে শতাংশ থেকে কাঠা কনভার্টার ও পূর্ণাঙ্গ হিসাব চার্ট দেখুন।"
+        url="https://totthobox.com/converter/land"
+      />
       <div className="max-w-2xl mx-auto">
         <LandAreaConverter />
       </div>

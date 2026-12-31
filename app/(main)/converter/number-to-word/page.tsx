@@ -2,11 +2,20 @@ import type { Metadata } from "next";
 import NumberToWordConverter from "./NumberToWordConverter";
 import ToolGuide from "@/components/ToolGuide";
 import { numberToWordConverterGuide } from "@/lib/content/converters/number-to-word";
+import ToolStructuredData from "@/components/seo/ToolStructuredData";
+import BreadcrumbStructuredData from "@/components/seo/BreadcrumbStructuredData";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://totthobox.com/converter/number-to-word" },
+  alternates: {
+    canonical: "https://totthobox.com/converter/number-to-word",
+    languages: {
+      "bn-BD": "https://totthobox.com/converter/number-to-word",
+      bn: "https://totthobox.com/converter/number-to-word",
+      "x-default": "https://totthobox.com/converter/number-to-word",
+    },
+  },
   title: "অংক থেকে কথায় বাংলা - সংখ্যা থেকে কথায় রূপান্তর",
   description:
     "অংক থেকে কথায় বাংলা রূপান্তর করুন সহজে। ব্যাংক চেক, দলিল ও ভাউচারের জন্য সংখ্যা থেকে কথায় টাকা লেখার সঠিক ফরম্যাট ও বাস্তব উদাহরণ জানুন তথ্যবক্সে।",
@@ -32,6 +41,18 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-12">
+      <BreadcrumbStructuredData
+        items={[
+          { name: "হোম", item: "https://totthobox.com" },
+          { name: "কনভার্টার", item: "https://totthobox.com/services#converter" },
+          { name: "সংখ্যা থেকে কথায় কনভার্টার", item: "https://totthobox.com/converter/number-to-word" },
+        ]}
+      />
+      <ToolStructuredData
+        name="সংখ্যা থেকে কথায় কনভার্টার"
+        description="অংক থেকে কথায় বাংলা কনভার্টার করুন সহজে। ব্যাংক চেক, দলিল ও ভাউচারের জন্য সংখ্যা থেকে কথায় টাকা লেখার সঠিক ফরম্যাট ও বাস্তব উদাহরণ জানুন তথ্যবক্সে।"
+        url="https://totthobox.com/converter/number-to-word"
+      />
       <NumberToWordConverter />
 
       {/* অংক থেকে কথায় সরাসরি নির্দেশিকা ও ব্যাংক চেক স্টাইল উদাহরণ */}

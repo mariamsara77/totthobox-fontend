@@ -2,17 +2,15 @@ import type { Metadata } from "next";
 import PracticeClient from "@/components/practices/practiceClient";
 import ToolGuide from "@/components/ToolGuide";
 import { writingPracticeContent } from "@/lib/content/tools/writing-practice";
+import { buildAlternates } from "@/lib/seo/metadata-helpers";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title:
-    "লেখা প্র্যাকটিস ও ড্রয়িং টুল - হাতের লেখা শেখার অনলাইন মাধ্যম",
+  title: "লেখা প্র্যাকটিস ও হাতের লেখা শেখার অনলাইন টুল",
   description:
     "অনলাইন ড্রয়িং ও রাইটিং টুলে বাংলা ও ইংরেজি অক্ষর লেখা প্র্যাকটিস করুন। শিশুদের হাতের লেখা উন্নত করা ও ডিজিটাল ড্রয়িংয়ের জন্য সহজ মাধ্যম।",
-  alternates: {
-    canonical: "https://totthobox.com/tools/writing-practice",
-  },
+  alternates: buildAlternates("/tools/writing-practice"),
   openGraph: {
     title: "লেখা প্র্যাকটিস ও ড্রয়িং টুল | তথ্যবক্স",
     description:
